@@ -1,14 +1,22 @@
 name: Release & Publish
 
+# Publishing is a decision, not a side effect of merging: run this from the
+# Actions tab (Run workflow, branch main) when main holds something to release.
 on:
-  push:
-    branches:
-      - main
+  workflow_dispatch:
+    inputs:
+      release-as:
+        description: >-
+          Version bump. "auto" picks it from the commits since the last tag
+          (while 0.x: feat → patch, feat! → minor). Or patch, minor, major,
+          or an exact version such as 0.5.0.
+        required: true
+        default: auto
 
 jobs:
   release:
     runs-on: ubuntu-latest
-    if: "!startsWith(github.event.head_commit.message, 'chore(release):')"
+    if: github.ref == 'refs/heads/main'
     environment: release
     permissions:
       contents: write
@@ -28,8 +36,10 @@ jobs:
       - name: Upgrade npm for trusted publishing
         run: npm install -g npm@latest
 
+      # The committed lockfile is the build: it pins style-dictionary, which
+      # decides every byte of dist/.
       - name: Install dependencies
-        run: rm -f package-lock.json && npm install
+        run: npm ci
 
       - name: Build
         run: npm run build
@@ -43,7 +53,14 @@ jobs:
           git config user.email "github-actions[bot]@users.noreply.github.com"
 
       - name: Release (bump version, changelog, tag)
-        run: npx commit-and-tag-version
+        env:
+          RELEASE_AS: ${{ inputs.release-as }}
+        run: |
+          if [ "$RELEASE_AS" = "auto" ]; then
+            npx commit-and-tag-version
+          else
+            npx commit-and-tag-version --release-as "$RELEASE_AS"
+          fi
 
       # Authenticates via OIDC trusted publishing (no token). Requires the
       # id-token: write permission above and the trusted publisher configured on

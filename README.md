@@ -292,6 +292,10 @@ npm run test           # snapshot tests + contrast gate against dist/
 npm run test:update    # updates snapshots after intentional changes
 ```
 
+### Releasing
+
+Merging to `main` does not publish. To release, run **Release & Publish** from the Actions tab on `main`. `release-as` defaults to `auto`, which picks the bump from conventional commits since the last tag (while 0.x, `feat` → patch and `feat!` → minor). It also takes `patch`, `minor`, `major` or an exact version. The workflow installs from the committed `package-lock.json`, so the published `dist/` is built with the pinned `style-dictionary`. To change that version, update the lockfile in a PR and review the snapshot diff.
+
 ### Local development
 
 Preview all tokens (colors, spacing, typography, radii, elevation) across every brand, theme, and mode in the browser:
