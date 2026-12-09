@@ -251,12 +251,43 @@ Breakpoints (`semantic.breakpoint`: sm 640, md 768, lg 1024, xl 1280) can't be u
 
 **Contrast gate.** `__tests__/contrast.test.ts` fails the build if any Puente text pair drops below 4.5:1, or a control border, focus ring or button fill below 3:1, in light or dark. It prints the same report for the other brands without failing. `preview/contrast.html` shows every brand × mode with rendered swatches and live ratios. See [docs/a11y-tokens.md](docs/a11y-tokens.md) for the values and why they changed in 0.4.0.
 
+### Building your own brand from the package
+
+An app with its own brand can build it against dLite's globals straight from npm, without cloning this repo. `style-dictionary` is a peer dependency, so your app's copy is used:
+
+```sh
+npm install --save-dev style-dictionary-dlite-tokens style-dictionary
+npx dlite-tokens build --brand ./brand/acme.tokens.json --out ./brand/generated
+```
+
+Or from code:
+
+```js
+import { buildBrand } from 'style-dictionary-dlite-tokens';
+
+await buildBrand({ brandFile: './brand/acme.tokens.json', outDir: './brand/generated' });
+// → { brands: ['acme'], outDir: '/abs/path/brand/generated' }
+```
+
+The brand file has the same shape as the files in `tokens/brands/`: a top-level key that names the brand, `"$extends": "{global}"` (or a bundled brand such as `{puente}`), and `themes.<theme>.modes` with `light` and `dark`. The name can't be a tier (`global`, `primitive`, `semantic`) or a bundled brand name. Relative paths resolve against the current directory. Output is the same as for an in-repo brand:
+
+```
+<out>/web/<brand>/<theme>/variables.css        # light
+<out>/web/<brand>/<theme>/variables.dark.css   # dark
+<out>/web/<brand>/<theme>/{reset,utilities,primitives,semantics,components}.css
+<out>/web/custom-media.css                     # breakpoints, all brands
+<out>/web/breakpoints.json
+<out>/rn/<brand>/<theme>/{light,dark,index}.js (+ .d.ts)
+```
+
+`buildBrand` creates `outDir` and overwrites the files it writes. It deletes nothing else. Outside brands get no packaged fonts, so load your own.
+
 ### Build commands
 
 ```sh
 npm install
-npm run build          # generates dist/
-npm run clean          # removes dist/
+npm run build          # compiles build/ to lib/, then generates dist/
+npm run clean          # removes dist/ and lib/
 npm run test           # snapshot tests + contrast gate against dist/
 npm run test:update    # updates snapshots after intentional changes
 ```

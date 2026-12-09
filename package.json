@@ -8,9 +8,23 @@
   },
   "type": "module",
   "files": [
-    "dist"
+    "dist",
+    "lib",
+    "!lib/index.*",
+    "!lib/manifest",
+    "!lib/a11y",
+    "tokens/globals",
+    "tokens/brands"
   ],
+  "bin": {
+    "dlite-tokens": "lib/cli.js"
+  },
   "exports": {
+    ".": {
+      "types": "./lib/api.d.ts",
+      "default": "./lib/api.js"
+    },
+    "./package.json": "./package.json",
     "./web/*": "./dist/web/*",
     "./rn/*": {
       "types": "./dist/rn/*/index.d.ts",
@@ -26,13 +40,20 @@
     }
   },
   "scripts": {
-    "build": "tsx ./build/index.ts",
-    "clean": "rm -rf dist",
+    "build": "npm run build:lib && node lib/index.js",
+    "clean": "rm -rf dist lib",
     "preview": "npm run build && vite --config preview/vite.config.ts",
     "build:preview": "npm run build && vite build --config preview/vite.config.ts",
     "test": "vitest run",
     "test:update": "vitest run --update",
-    "prepare": "husky"
+    "prepare": "husky",
+    "build:lib": "rm -rf lib && tsc -p tsconfig.build.json"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "peerDependencies": {
+    "style-dictionary": "^5.3.3"
   },
   "devDependencies": {
     "@commitlint/cli": "^20.4.4",

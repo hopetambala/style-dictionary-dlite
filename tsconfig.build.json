@@ -1,0 +1,13 @@
+{
+  // Compiles build/ to lib/ so the published package runs on plain Node (no tsx).
+  // Node refuses to strip types under node_modules, so shipping .ts is not an option.
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "noEmit": false,
+    "rootDir": "build",
+    "outDir": "lib",
+    "declaration": true,
+    "rewriteRelativeImportExtensions": true
+  },
+  "include": ["build/**/*.ts"]
+}
