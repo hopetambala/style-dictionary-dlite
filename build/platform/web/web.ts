@@ -1,7 +1,7 @@
+import { PACKAGED_FONT_BRANDS } from '../../fonts.ts';
+
 /** @param distDir absolute output root; files land under `<distDir>/web/`. */
 export function webPlatform(brandName: string, theme: string, mode: string, distDir: string) {
-  const brandsWithPackagedFonts = new Set(['kooky', 'puente', 'survivor']);
-
   return {
     web: {
       brandName,
@@ -17,7 +17,7 @@ export function webPlatform(brandName: string, theme: string, mode: string, dist
               {
                 destination: 'reset.css',
                 format: 'css/reset',
-                options: { brandName, includeFontsImport: brandsWithPackagedFonts.has(brandName) },
+                options: { brandName, includeFontsImport: PACKAGED_FONT_BRANDS.has(brandName) },
               },
               {
                 destination: 'utilities.css',

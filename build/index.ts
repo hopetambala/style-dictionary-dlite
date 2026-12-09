@@ -4,6 +4,7 @@ import type { TokenTree } from './types.ts';
 import { loadTokenFiles, discoverThemes } from './tokens.ts';
 import { resolveDocument, buildWeb, buildWebGlobal, buildReactNative } from './generate.ts';
 import { generateManifest } from './manifest/index.ts';
+import { BRAND_FONT_CONFIGS, expectedFontFiles, buildFontFaceCss } from './fonts.ts';
 import { PACKAGE_ROOT, GLOBALS_DIR, BRANDS_DIR, FONTS_DIR, TIER_KEYS } from './paths.ts';
 
 /**
@@ -37,120 +38,6 @@ await buildWebGlobal(resolved, DIST);
 await buildReactNative(resolved, brandNames, DIST);
 
 console.log('\n==============================================');
-
-type FontFormat = {
-  extension: 'woff2' | 'ttf';
-  format: 'woff2' | 'truetype';
-};
-
-type FontFace = {
-  suffix: string;
-  weight: number;
-  style: 'normal' | 'italic';
-};
-
-type BrandFontConfig = {
-  family: string;
-  filePrefix: string;
-  formats: FontFormat[];
-  faces: FontFace[];
-};
-
-const BRAND_FONT_CONFIGS: Record<string, BrandFontConfig[]> = {
-  kooky: [
-    {
-      family: 'Recoleta',
-      filePrefix: 'Recoleta',
-      formats: [
-        { extension: 'woff2', format: 'woff2' },
-        { extension: 'ttf', format: 'truetype' },
-      ],
-      faces: [
-        { suffix: 'Regular', weight: 400, style: 'normal' },
-        { suffix: 'Medium', weight: 500, style: 'normal' },
-        { suffix: 'Bold', weight: 700, style: 'normal' },
-        { suffix: 'Black', weight: 900, style: 'normal' },
-      ],
-    },
-  ],
-  puente: [
-    {
-      family: 'Plus Jakarta Sans',
-      filePrefix: 'PlusJakartaSans',
-      formats: [
-        { extension: 'woff2', format: 'woff2' },
-      ],
-      faces: [
-        { suffix: 'Regular', weight: 400, style: 'normal' },
-        { suffix: 'Bold', weight: 700, style: 'normal' },
-      ],
-    },
-  ],
-  survivor: [
-    {
-      family: 'Fraunces',
-      filePrefix: 'Fraunces',
-      formats: [
-        { extension: 'woff2', format: 'woff2' },
-      ],
-      faces: [
-        { suffix: 'Regular', weight: 400, style: 'normal' },
-        { suffix: 'Bold', weight: 700, style: 'normal' },
-      ],
-    },
-  ],
-  sneaks: [
-    {
-      family: 'Space Grotesk',
-      filePrefix: 'SpaceGrotesk',
-      formats: [
-        { extension: 'woff2', format: 'woff2' },
-      ],
-      faces: [
-        { suffix: 'Medium', weight: 500, style: 'normal' },
-        { suffix: 'SemiBold', weight: 600, style: 'normal' },
-        { suffix: 'Bold', weight: 700, style: 'normal' },
-      ],
-    },
-    {
-      family: 'Inter',
-      filePrefix: 'Inter',
-      formats: [
-        { extension: 'woff2', format: 'woff2' },
-      ],
-      faces: [
-        { suffix: 'Regular', weight: 400, style: 'normal' },
-        { suffix: 'Bold', weight: 700, style: 'normal' },
-      ],
-    },
-  ],
-};
-
-function expectedFontFiles(config: BrandFontConfig): string[] {
-  return config.faces.flatMap((face) =>
-    config.formats.map((fontFormat) => `${config.filePrefix}-${face.suffix}.${fontFormat.extension}`),
-  );
-}
-
-function buildFontFaceCss(config: BrandFontConfig): string {
-  const blocks = config.faces.map((face) => {
-    const src = config.formats
-      .map(
-        (fontFormat) =>
-          `url('../../fonts/${config.filePrefix}-${face.suffix}.${fontFormat.extension}') format('${fontFormat.format}')`,
-      )
-      .join(',\n       ');
-
-    return `@font-face {
-  font-family: '${config.family}';
-  src: ${src};
-  font-weight: ${face.weight};
-  font-style: ${face.style};
-}`;
-  });
-
-  return `/* ${config.family} font faces */\n${blocks.join('\n\n')}\n`;
-}
 
 // ── Font distribution for configured web brands ──
 console.log('\nHandling font distribution...');
