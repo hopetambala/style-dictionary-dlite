@@ -1,22 +1,41 @@
 name: Release & Publish
 
-# Publishing is a decision, not a side effect of merging: run this from the
-# Actions tab (Run workflow, branch main) when main holds something to release.
+# Every push to main is checked, but only releasable changes publish:
+# scripts/release-plan.mjs looks at the commits since the last tag and releases
+# for feat, fix, perf, revert or a breaking change. A docs or ci merge publishes
+# nothing. A `Release-As: x.y.z` commit footer pins the version.
 on:
-  workflow_dispatch:
-    inputs:
-      release-as:
-        description: >-
-          Version bump. "auto" picks it from the commits since the last tag
-          (while 0.x: feat → patch, feat! → minor). Or patch, minor, major,
-          or an exact version such as 0.5.0.
-        required: true
-        default: auto
+  push:
+    branches:
+      - main
 
 jobs:
-  release:
+  plan:
     runs-on: ubuntu-latest
-    if: github.ref == 'refs/heads/main'
+    if: "!startsWith(github.event.head_commit.message, 'chore(release):')"
+    permissions:
+      contents: read
+    outputs:
+      release: ${{ steps.plan.outputs.release }}
+      release_as: ${{ steps.plan.outputs.release_as }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          fetch-tags: true
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Decide whether to release
+        id: plan
+        run: node scripts/release-plan.mjs
+
+  release:
+    needs: plan
+    if: needs.plan.outputs.release == 'true'
+    runs-on: ubuntu-latest
     environment: release
     permissions:
       contents: write
@@ -54,12 +73,12 @@ jobs:
 
       - name: Release (bump version, changelog, tag)
         env:
-          RELEASE_AS: ${{ inputs.release-as }}
+          RELEASE_AS: ${{ needs.plan.outputs.release_as }}
         run: |
-          if [ "$RELEASE_AS" = "auto" ]; then
-            npx commit-and-tag-version
-          else
+          if [ -n "$RELEASE_AS" ]; then
             npx commit-and-tag-version --release-as "$RELEASE_AS"
+          else
+            npx commit-and-tag-version
           fi
 
       # Authenticates via OIDC trusted publishing (no token). Requires the

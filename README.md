@@ -294,7 +294,11 @@ npm run test:update    # updates snapshots after intentional changes
 
 ### Releasing
 
-Merging to `main` does not publish. To release, run **Release & Publish** from the Actions tab on `main`. `release-as` defaults to `auto`, which picks the bump from conventional commits since the last tag (while 0.x, `feat` → patch and `feat!` → minor). It also takes `patch`, `minor`, `major` or an exact version. The workflow installs from the committed `package-lock.json`, so the published `dist/` is built with the pinned `style-dictionary`. To change that version, update the lockfile in a PR and review the snapshot diff.
+Releases are automatic but selective. On every push to `main`, `scripts/release-plan.mjs` reads the commits since the last tag. It releases only if one of them is `feat`, `fix`, `perf`, `revert` or breaking (`!` or a `BREAKING CHANGE:` footer). Then `commit-and-tag-version` bumps the version, writes the changelog and tags, and the workflow publishes to npm. A `docs`, `ci`, `chore`, `test` or `refactor` merge publishes nothing; its commits ride along in the next release.
+
+- **Version:** while 0.x, `feat` → patch and `feat!` → minor. To pick the version yourself, add a `Release-As: 0.5.0` footer to any commit in the PR (it must be above the current version).
+- **Squash merges** commit the PR title, so CI lints PR titles with commitlint. Title a PR `feat: …` or `fix: …` when it should release.
+- The workflow installs from the committed `package-lock.json`, so `dist/` is built with the pinned `style-dictionary`. To change that version, update the lockfile in a PR and review the snapshot diff.
 
 ### Local development
 

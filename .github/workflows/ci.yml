@@ -4,6 +4,8 @@ on:
   pull_request:
     branches:
       - main
+    # edited: re-check when the PR title changes
+    types: [opened, synchronize, reopened, edited]
 
 jobs:
   ci:
@@ -19,6 +21,14 @@ jobs:
       # decides every byte of dist/.
       - name: Install dependencies
         run: npm ci
+
+      # A squash merge commits the PR title, and the release gate
+      # (scripts/release-plan.mjs) reads it: a feat/fix title releases, anything
+      # else doesn't. Hold the title to the same rules as commits.
+      - name: Lint PR title
+        env:
+          PR_TITLE: ${{ github.event.pull_request.title }}
+        run: printf '%s\n' "$PR_TITLE" | npx commitlint
 
       - name: Build
         run: npm run build

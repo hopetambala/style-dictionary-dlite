@@ -51,6 +51,7 @@ describe('npm pack contents', () => {
     ['the preview manifest', /^dist\/web\/manifest\.json$/],
     ['Claude config', /^\.claude\//],
     ['CI config', /^\.github\//],
+    ['repo scripts', /^scripts\//],
   ])('does not ship %s', (_label, pattern) => {
     expect(files.filter((f) => pattern.test(f))).toEqual([]);
   });
