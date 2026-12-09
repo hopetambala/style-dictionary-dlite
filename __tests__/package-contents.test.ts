@@ -36,6 +36,7 @@ describe('npm pack contents', () => {
     'dist/web/puente/default/variables.css',
     'dist/rn/puente/default/index.js',
     'package.json',
+    'LICENSE',
   ])('ships %s', (file) => {
     expect(files).toContain(file);
   });
@@ -47,6 +48,7 @@ describe('npm pack contents', () => {
     ['TypeScript build sources', /^build\//],
     ['the repo build script (it deletes dist/)', /^lib\/index\./],
     ['repo-only build helpers', /^lib\/(manifest|a11y)\//],
+    ['the preview manifest', /^dist\/web\/manifest\.json$/],
     ['Claude config', /^\.claude\//],
     ['CI config', /^\.github\//],
   ])('does not ship %s', (_label, pattern) => {
