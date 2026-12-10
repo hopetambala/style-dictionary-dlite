@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented in this file. See [commit-and-tag-version](https://github.com/absolute-version/commit-and-tag-version) for commit guidelines.
 
+## [0.5.0](https://github.com/hopetambala/style-dictionary-dlite/compare/v0.4.0...v0.5.0) (2026-12-10)
+
+
+### Features
+
+* build outside brands from the npm package (dlite-tokens CLI, buildBrand API) ([#14](https://github.com/hopetambala/style-dictionary-dlite/issues/14)) ([7167233](https://github.com/hopetambala/style-dictionary-dlite/commit/716723311b503bea53f26110ee4710648f3b2cea))
+
 ## [0.4.0](https://github.com/hopetambala/style-dictionary-dlite/compare/v0.3.10...v0.4.0) (2026-11-12)
 
 
