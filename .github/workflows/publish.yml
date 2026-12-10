@@ -1,14 +1,41 @@
 name: Release & Publish
 
+# Every push to main is checked, but only releasable changes publish:
+# scripts/release-plan.mjs looks at the commits since the last tag and releases
+# for feat, fix, perf, revert or a breaking change. A docs or ci merge publishes
+# nothing. A `Release-As: x.y.z` commit footer pins the version.
 on:
   push:
     branches:
       - main
 
 jobs:
-  release:
+  plan:
     runs-on: ubuntu-latest
     if: "!startsWith(github.event.head_commit.message, 'chore(release):')"
+    permissions:
+      contents: read
+    outputs:
+      release: ${{ steps.plan.outputs.release }}
+      release_as: ${{ steps.plan.outputs.release_as }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          fetch-tags: true
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Decide whether to release
+        id: plan
+        run: node scripts/release-plan.mjs
+
+  release:
+    needs: plan
+    if: needs.plan.outputs.release == 'true'
+    runs-on: ubuntu-latest
     environment: release
     permissions:
       contents: write
@@ -25,11 +52,15 @@ jobs:
           registry-url: https://registry.npmjs.org
 
       # OIDC trusted publishing requires npm >= 11.5.1; Node 22 ships npm 10.x.
+      # Pinned to 11 rather than latest so a new npm major can't change how the
+      # lockfile installs (npm ci is tested on npm 10 and 11).
       - name: Upgrade npm for trusted publishing
-        run: npm install -g npm@latest
+        run: npm install -g npm@^11.5.1
 
+      # The committed lockfile is the build: it pins style-dictionary, which
+      # decides every byte of dist/.
       - name: Install dependencies
-        run: rm -f package-lock.json && npm install
+        run: npm ci
 
       - name: Build
         run: npm run build
@@ -43,7 +74,14 @@ jobs:
           git config user.email "github-actions[bot]@users.noreply.github.com"
 
       - name: Release (bump version, changelog, tag)
-        run: npx commit-and-tag-version
+        env:
+          RELEASE_AS: ${{ needs.plan.outputs.release_as }}
+        run: |
+          if [ -n "$RELEASE_AS" ]; then
+            npx commit-and-tag-version --release-as "$RELEASE_AS"
+          else
+            npx commit-and-tag-version
+          fi
 
       # Authenticates via OIDC trusted publishing (no token). Requires the
       # id-token: write permission above and the trusted publisher configured on

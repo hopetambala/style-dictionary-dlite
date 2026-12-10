@@ -10,11 +10,13 @@ const DIST_RN = path.resolve('dist/rn');
  *   Kooky    → Recoleta
  *   Puente   → Plus Jakarta Sans
  *   Survivor → Fraunces
+ *   Sneaks   → Space Grotesk
  */
 const BRAND_HEADING_FONTS: Record<string, string> = {
   kooky: 'Recoleta',
   puente: 'Plus Jakarta Sans',
   survivor: 'Fraunces',
+  sneaks: 'Space Grotesk',
 };
 
 /**
@@ -22,11 +24,13 @@ const BRAND_HEADING_FONTS: Record<string, string> = {
  *   Kooky    → Recoleta  (same as heading)
  *   Puente   → Source Serif 4  (global default)
  *   Survivor → Source Serif 4  (global default)
+ *   Sneaks   → Inter
  */
 const BRAND_BODY_FONTS: Record<string, string> = {
   kooky: 'Recoleta',
   puente: 'Source Serif 4',
   survivor: 'Source Serif 4',
+  sneaks: 'Inter',
 };
 
 beforeAll(() => {
@@ -199,6 +203,31 @@ describe('Web: reset.css imports fonts', () => {
       test(`${brand}/${theme}/reset.css imports fonts.css`, () => {
         const css = fs.readFileSync(resetPath, 'utf-8');
         expect(css).toContain("@import './fonts/fonts.css'");
+      });
+    }
+  }
+});
+
+// ────────────────────────────────────────────────
+// 4a. Shipped fonts.css and the reset.css import agree, for every brand in dist/
+//     (not just the ones listed above, so a new font brand can't slip through)
+// ────────────────────────────────────────────────
+describe('Web: fonts.css ships if and only if reset.css imports it', () => {
+  const brands = fs.existsSync(DIST_WEB)
+    ? fs.readdirSync(DIST_WEB, { withFileTypes: true }).filter((d) => d.isDirectory()).map((d) => d.name)
+    : [];
+
+  for (const brand of brands) {
+    const themes = fs.readdirSync(path.join(DIST_WEB, brand), { withFileTypes: true })
+      .filter((d) => d.isDirectory() && fs.existsSync(path.join(DIST_WEB, brand, d.name, 'reset.css')))
+      .map((d) => d.name);
+
+    for (const theme of themes) {
+      test(`${brand}/${theme}`, () => {
+        const imports = fs.readFileSync(path.join(DIST_WEB, brand, theme, 'reset.css'), 'utf-8')
+          .includes("@import './fonts/fonts.css'");
+        const ships = fs.existsSync(path.join(DIST_WEB, brand, theme, 'fonts', 'fonts.css'));
+        expect({ imports, ships }).toEqual({ imports: ships, ships });
       });
     }
   }
