@@ -1,0 +1,1011 @@
+{
+  "altadena-bagel-co": {
+    "$description": "Altadena Bagel Co., a Saturday-only bagel bakery in Altadena, CA. One ink (deli blue #23508E) on crumb, with bagel browns for the rest. Brooklyn-inspired. Altadena-made.",
+    "$extends": "{global}",
+    "typography": {
+      "font-heading": {
+        "$type": "fontFamily",
+        "$value": "Barlow Condensed",
+        "$description": "Set in caps: numbers, dates, prices, headlines."
+      },
+      "font-body": {
+        "$type": "fontFamily",
+        "$value": "Barlow"
+      },
+      "font-script": {
+        "$type": "fontFamily",
+        "$value": "Oleo Script Swash Caps",
+        "$description": "The wordmark and names only (Plain, Everything, The Half). One script phrase per surface; never slogans or long headlines."
+      },
+      "font-hand": {
+        "$type": "fontFamily",
+        "$value": "Permanent Marker",
+        "$description": "Stands in for the Sharpie: names on tickets and the menu board."
+      }
+    },
+    "border": {
+      "radius-md": {
+        "$type": "dimension",
+        "$value": "6px",
+        "$description": "Cards and the order panel, as on altadenabagelco.com."
+      }
+    },
+    "themes": {
+      "default": {
+        "modes": {
+          "light": {
+            "color": {
+              "$type": "color",
+              "primary": {
+                "$value": {
+                  "colorSpace": "srgb",
+                  "components": [
+                    0.1373,
+                    0.3137,
+                    0.5569
+                  ],
+                  "hex": "#23508e"
+                },
+                "$description": "Deli blue, the only ink. In dark mode the ink flips to crumb on blue.",
+                "$extensions": {
+                  "mode": {
+                    "dark": {
+                      "colorSpace": "srgb",
+                      "components": [
+                        0.9529,
+                        0.9176,
+                        0.8588
+                      ],
+                      "hex": "#f3eadb"
+                    }
+                  }
+                }
+              },
+              "secondary": {
+                "$value": {
+                  "colorSpace": "srgb",
+                  "components": [
+                    0.7725,
+                    0.6078,
+                    0.4118
+                  ],
+                  "hex": "#c59b69"
+                },
+                "$description": "Kraft, the bag."
+              },
+              "brand": {
+                "$value": {
+                  "colorSpace": "srgb",
+                  "components": [
+                    0.1373,
+                    0.3137,
+                    0.5569
+                  ],
+                  "hex": "#23508e"
+                },
+                "$description": "Deli blue. Use for the stamp, tickets and anything that signs as Altadena Bagel Co.",
+                "$extensions": {
+                  "mode": {
+                    "dark": {
+                      "colorSpace": "srgb",
+                      "components": [
+                        0.9529,
+                        0.9176,
+                        0.8588
+                      ],
+                      "hex": "#f3eadb"
+                    }
+                  }
+                }
+              },
+              "background": {
+                "$value": {
+                  "colorSpace": "srgb",
+                  "components": [
+                    0.9529,
+                    0.9176,
+                    0.8588
+                  ],
+                  "hex": "#f3eadb"
+                },
+                "$description": "Crumb. Dark mode is the deli blue ground.",
+                "$extensions": {
+                  "mode": {
+                    "dark": {
+                      "colorSpace": "srgb",
+                      "components": [
+                        0.0706,
+                        0.1765,
+                        0.3294
+                      ],
+                      "hex": "#122d54"
+                    }
+                  }
+                }
+              },
+              "foreground": {
+                "$value": {
+                  "colorSpace": "srgb",
+                  "components": [
+                    0.1686,
+                    0.1137,
+                    0.0784
+                  ],
+                  "hex": "#2b1d14"
+                },
+                "$description": "Malt.",
+                "$extensions": {
+                  "mode": {
+                    "dark": {
+                      "colorSpace": "srgb",
+                      "components": [
+                        0.9529,
+                        0.9176,
+                        0.8588
+                      ],
+                      "hex": "#f3eadb"
+                    }
+                  }
+                }
+              },
+              "muted": {
+                "$value": {
+                  "colorSpace": "srgb",
+                  "components": [
+                    0.4,
+                    0.302,
+                    0.2314
+                  ],
+                  "hex": "#664d3b"
+                },
+                "$extensions": {
+                  "mode": {
+                    "dark": {
+                      "colorSpace": "srgb",
+                      "components": [
+                        0.6627,
+                        0.7255,
+                        0.8196
+                      ],
+                      "hex": "#a9b9d1"
+                    }
+                  }
+                }
+              },
+              "border": {
+                "$value": {
+                  "colorSpace": "srgb",
+                  "components": [
+                    0.8863,
+                    0.8275,
+                    0.7333
+                  ],
+                  "hex": "#e2d3bb"
+                },
+                "$extensions": {
+                  "mode": {
+                    "dark": {
+                      "colorSpace": "srgb",
+                      "components": [
+                        0.1804,
+                        0.3216,
+                        0.5333
+                      ],
+                      "hex": "#2e5288"
+                    }
+                  }
+                }
+              },
+              "border-subtle": {
+                "$value": {
+                  "colorSpace": "srgb",
+                  "components": [
+                    0.9216,
+                    0.8745,
+                    0.8
+                  ],
+                  "hex": "#ebdfcc"
+                },
+                "$extensions": {
+                  "mode": {
+                    "dark": {
+                      "colorSpace": "srgb",
+                      "components": [
+                        0.1412,
+                        0.2824,
+                        0.4706
+                      ],
+                      "hex": "#244878"
+                    }
+                  }
+                }
+              },
+              "border-emphasis": {
+                "$value": {
+                  "colorSpace": "srgb",
+                  "components": [
+                    0.7725,
+                    0.6078,
+                    0.4118
+                  ],
+                  "hex": "#c59b69"
+                },
+                "$extensions": {
+                  "mode": {
+                    "dark": {
+                      "colorSpace": "srgb",
+                      "components": [
+                        0.2902,
+                        0.4353,
+                        0.6471
+                      ],
+                      "hex": "#4a6fa5"
+                    }
+                  }
+                }
+              },
+              "border-control": {
+                "$value": {
+                  "colorSpace": "srgb",
+                  "components": [
+                    0.6118,
+                    0.3725,
+                    0.1804
+                  ],
+                  "hex": "#9c5f2e"
+                },
+                "$description": "Crust in light mode. 3:1 on every surface.",
+                "$extensions": {
+                  "mode": {
+                    "dark": {
+                      "colorSpace": "srgb",
+                      "components": [
+                        0.5608,
+                        0.651,
+                        0.7843
+                      ],
+                      "hex": "#8fa6c8"
+                    }
+                  }
+                }
+              },
+              "success": {
+                "$value": {
+                  "colorSpace": "srgb",
+                  "components": [
+                    0.0,
+                    0.3843,
+                    0.0627
+                  ],
+                  "hex": "#006210"
+                },
+                "$extensions": {
+                  "mode": {
+                    "dark": {
+                      "colorSpace": "srgb",
+                      "components": [
+                        0.7098,
+                        0.8157,
+                        0.5608
+                      ],
+                      "hex": "#b5d08f"
+                    }
+                  }
+                }
+              },
+              "warning": {
+                "$value": {
+                  "colorSpace": "srgb",
+                  "components": [
+                    0.4784,
+                    0.3098,
+                    0.0
+                  ],
+                  "hex": "#7a4f00"
+                },
+                "$extensions": {
+                  "mode": {
+                    "dark": {
+                      "colorSpace": "srgb",
+                      "components": [
+                        0.9686,
+                        0.8667,
+                        0.4078
+                      ],
+                      "hex": "#f7dd68"
+                    }
+                  }
+                }
+              },
+              "error": {
+                "$value": {
+                  "colorSpace": "srgb",
+                  "components": [
+                    0.6588,
+                    0.1882,
+                    0.0588
+                  ],
+                  "hex": "#a8300f"
+                },
+                "$extensions": {
+                  "mode": {
+                    "dark": {
+                      "colorSpace": "srgb",
+                      "components": [
+                        0.9451,
+                        0.6941,
+                        0.5961
+                      ],
+                      "hex": "#f1b198"
+                    }
+                  }
+                }
+              },
+              "surface-base": {
+                "$value": {
+                  "colorSpace": "srgb",
+                  "components": [
+                    0.9843,
+                    0.9647,
+                    0.9333
+                  ],
+                  "hex": "#fbf6ee"
+                },
+                "$description": "Paper.",
+                "$extensions": {
+                  "mode": {
+                    "dark": {
+                      "colorSpace": "srgb",
+                      "components": [
+                        0.0863,
+                        0.2157,
+                        0.4
+                      ],
+                      "hex": "#163766"
+                    }
+                  }
+                }
+              },
+              "surface-sunken": {
+                "$value": {
+                  "colorSpace": "srgb",
+                  "components": [
+                    0.9216,
+                    0.8745,
+                    0.7961
+                  ],
+                  "hex": "#ebdfcb"
+                },
+                "$extensions": {
+                  "mode": {
+                    "dark": {
+                      "colorSpace": "srgb",
+                      "components": [
+                        0.0588,
+                        0.149,
+                        0.2824
+                      ],
+                      "hex": "#0f2648"
+                    }
+                  }
+                }
+              },
+              "surface-raised": {
+                "$value": {
+                  "colorSpace": "srgb",
+                  "components": [
+                    1.0,
+                    0.9922,
+                    0.9725
+                  ],
+                  "hex": "#fffdf8"
+                },
+                "$description": "Card.",
+                "$extensions": {
+                  "mode": {
+                    "dark": {
+                      "colorSpace": "srgb",
+                      "components": [
+                        0.1137,
+                        0.2667,
+                        0.4745
+                      ],
+                      "hex": "#1d4479"
+                    }
+                  }
+                }
+              },
+              "text-primary": {
+                "$value": {
+                  "colorSpace": "srgb",
+                  "components": [
+                    0.1686,
+                    0.1137,
+                    0.0784
+                  ],
+                  "hex": "#2b1d14"
+                },
+                "$description": "Malt on crumb; crumb on blue.",
+                "$extensions": {
+                  "mode": {
+                    "dark": {
+                      "colorSpace": "srgb",
+                      "components": [
+                        0.9529,
+                        0.9176,
+                        0.8588
+                      ],
+                      "hex": "#f3eadb"
+                    }
+                  }
+                }
+              },
+              "text-secondary": {
+                "$value": {
+                  "colorSpace": "srgb",
+                  "components": [
+                    0.2902,
+                    0.2118,
+                    0.1569
+                  ],
+                  "hex": "#4a3628"
+                },
+                "$extensions": {
+                  "mode": {
+                    "dark": {
+                      "colorSpace": "srgb",
+                      "components": [
+                        0.8863,
+                        0.8353,
+                        0.7529
+                      ],
+                      "hex": "#e2d5c0"
+                    }
+                  }
+                }
+              },
+              "text-tertiary": {
+                "$value": {
+                  "colorSpace": "srgb",
+                  "components": [
+                    0.4,
+                    0.302,
+                    0.2314
+                  ],
+                  "hex": "#664d3b"
+                },
+                "$extensions": {
+                  "mode": {
+                    "dark": {
+                      "colorSpace": "srgb",
+                      "components": [
+                        0.6627,
+                        0.7255,
+                        0.8196
+                      ],
+                      "hex": "#a9b9d1"
+                    }
+                  }
+                }
+              },
+              "text-on-brand": {
+                "$value": {
+                  "colorSpace": "srgb",
+                  "components": [
+                    0.9529,
+                    0.9176,
+                    0.8588
+                  ],
+                  "hex": "#f3eadb"
+                },
+                "$description": "Crumb on deli blue, the wordmark's own colors.",
+                "$extensions": {
+                  "mode": {
+                    "dark": {
+                      "colorSpace": "srgb",
+                      "components": [
+                        0.1686,
+                        0.1137,
+                        0.0784
+                      ],
+                      "hex": "#2b1d14"
+                    }
+                  }
+                }
+              },
+              "text-on-primary": {
+                "$value": {
+                  "colorSpace": "srgb",
+                  "components": [
+                    0.9529,
+                    0.9176,
+                    0.8588
+                  ],
+                  "hex": "#f3eadb"
+                },
+                "$extensions": {
+                  "mode": {
+                    "dark": {
+                      "colorSpace": "srgb",
+                      "components": [
+                        0.1686,
+                        0.1137,
+                        0.0784
+                      ],
+                      "hex": "#2b1d14"
+                    }
+                  }
+                }
+              },
+              "text-link": {
+                "$value": "{color.action-primary}"
+              },
+              "action-primary": {
+                "$value": {
+                  "colorSpace": "srgb",
+                  "components": [
+                    0.1373,
+                    0.3137,
+                    0.5569
+                  ],
+                  "hex": "#23508e"
+                },
+                "$extensions": {
+                  "mode": {
+                    "dark": {
+                      "colorSpace": "srgb",
+                      "components": [
+                        0.8314,
+                        0.6941,
+                        0.5176
+                      ],
+                      "hex": "#d4b184"
+                    }
+                  }
+                },
+                "$description": "Deli blue buttons with crumb labels. Dark mode buttons are light kraft with malt labels."
+              },
+              "action-primary-hover": {
+                "$value": {
+                  "colorSpace": "srgb",
+                  "components": [
+                    0.0863,
+                    0.2157,
+                    0.4
+                  ],
+                  "hex": "#163766"
+                },
+                "$extensions": {
+                  "mode": {
+                    "dark": {
+                      "colorSpace": "srgb",
+                      "components": [
+                        0.8902,
+                        0.7804,
+                        0.6235
+                      ],
+                      "hex": "#e3c79f"
+                    }
+                  }
+                }
+              },
+              "action-primary-active": {
+                "$value": {
+                  "colorSpace": "srgb",
+                  "components": [
+                    0.0863,
+                    0.2157,
+                    0.4
+                  ],
+                  "hex": "#163766"
+                },
+                "$extensions": {
+                  "mode": {
+                    "dark": {
+                      "colorSpace": "srgb",
+                      "components": [
+                        0.8902,
+                        0.7804,
+                        0.6235
+                      ],
+                      "hex": "#e3c79f"
+                    }
+                  }
+                }
+              },
+              "action-secondary": {
+                "$value": {
+                  "colorSpace": "srgb",
+                  "components": [
+                    0.902,
+                    0.8431,
+                    0.749
+                  ],
+                  "hex": "#e6d7bf"
+                },
+                "$extensions": {
+                  "mode": {
+                    "dark": {
+                      "colorSpace": "srgb",
+                      "components": [
+                        0.1137,
+                        0.2667,
+                        0.4745
+                      ],
+                      "hex": "#1d4479"
+                    }
+                  }
+                }
+              },
+              "action-secondary-active": {
+                "$value": {
+                  "colorSpace": "srgb",
+                  "components": [
+                    0.851,
+                    0.7686,
+                    0.6392
+                  ],
+                  "hex": "#d9c4a3"
+                },
+                "$extensions": {
+                  "mode": {
+                    "dark": {
+                      "colorSpace": "srgb",
+                      "components": [
+                        0.1412,
+                        0.3137,
+                        0.549
+                      ],
+                      "hex": "#24508c"
+                    }
+                  }
+                }
+              },
+              "focus-ring": {
+                "$value": "{color.action-primary}",
+                "$description": "Follows action-primary: deli blue on crumb, light kraft on blue."
+              },
+              "feedback-info": {
+                "$value": {
+                  "colorSpace": "srgb",
+                  "components": [
+                    0.1373,
+                    0.3137,
+                    0.5569
+                  ],
+                  "hex": "#23508e"
+                },
+                "$extensions": {
+                  "mode": {
+                    "dark": {
+                      "colorSpace": "srgb",
+                      "components": [
+                        0.7608,
+                        0.8392,
+                        0.9608
+                      ],
+                      "hex": "#c2d6f5"
+                    }
+                  }
+                }
+              },
+              "feedback-success": {
+                "$value": {
+                  "colorSpace": "srgb",
+                  "components": [
+                    0.0,
+                    0.3843,
+                    0.0627
+                  ],
+                  "hex": "#006210"
+                },
+                "$extensions": {
+                  "mode": {
+                    "dark": {
+                      "colorSpace": "srgb",
+                      "components": [
+                        0.7098,
+                        0.8157,
+                        0.5608
+                      ],
+                      "hex": "#b5d08f"
+                    }
+                  }
+                }
+              },
+              "feedback-success-active": {
+                "$value": {
+                  "colorSpace": "srgb",
+                  "components": [
+                    0.0431,
+                    0.3216,
+                    0.1373
+                  ],
+                  "hex": "#0b5223"
+                },
+                "$extensions": {
+                  "mode": {
+                    "dark": {
+                      "colorSpace": "srgb",
+                      "components": [
+                        0.7725,
+                        0.8471,
+                        0.6549
+                      ],
+                      "hex": "#c5d8a7"
+                    }
+                  }
+                }
+              },
+              "feedback-warning": {
+                "$value": {
+                  "colorSpace": "srgb",
+                  "components": [
+                    0.4784,
+                    0.3098,
+                    0.0
+                  ],
+                  "hex": "#7a4f00"
+                },
+                "$extensions": {
+                  "mode": {
+                    "dark": {
+                      "colorSpace": "srgb",
+                      "components": [
+                        0.9686,
+                        0.8667,
+                        0.4078
+                      ],
+                      "hex": "#f7dd68"
+                    }
+                  }
+                }
+              },
+              "feedback-danger": {
+                "$value": {
+                  "colorSpace": "srgb",
+                  "components": [
+                    0.6588,
+                    0.1882,
+                    0.0588
+                  ],
+                  "hex": "#a8300f"
+                },
+                "$extensions": {
+                  "mode": {
+                    "dark": {
+                      "colorSpace": "srgb",
+                      "components": [
+                        0.9451,
+                        0.6941,
+                        0.5961
+                      ],
+                      "hex": "#f1b198"
+                    }
+                  }
+                }
+              },
+              "feedback-danger-active": {
+                "$value": {
+                  "colorSpace": "srgb",
+                  "components": [
+                    0.5569,
+                    0.1569,
+                    0.0549
+                  ],
+                  "hex": "#8e280e"
+                },
+                "$extensions": {
+                  "mode": {
+                    "dark": {
+                      "colorSpace": "srgb",
+                      "components": [
+                        0.9608,
+                        0.7804,
+                        0.7098
+                      ],
+                      "hex": "#f5c7b5"
+                    }
+                  }
+                }
+              },
+              "feedback-success-bg": {
+                "$value": {
+                  "colorSpace": "srgb",
+                  "components": [
+                    0.9059,
+                    0.9451,
+                    0.7961
+                  ],
+                  "hex": "#e7f1cb"
+                },
+                "$extensions": {
+                  "mode": {
+                    "dark": {
+                      "colorSpace": "srgb",
+                      "components": [
+                        0.0275,
+                        0.2235,
+                        0.1333
+                      ],
+                      "hex": "#073922"
+                    }
+                  }
+                }
+              },
+              "feedback-success-fg": {
+                "$value": {
+                  "colorSpace": "srgb",
+                  "components": [
+                    0.0,
+                    0.3843,
+                    0.0627
+                  ],
+                  "hex": "#006210"
+                },
+                "$extensions": {
+                  "mode": {
+                    "dark": {
+                      "colorSpace": "srgb",
+                      "components": [
+                        0.7725,
+                        0.8471,
+                        0.6549
+                      ],
+                      "hex": "#c5d8a7"
+                    }
+                  }
+                }
+              },
+              "feedback-danger-bg": {
+                "$value": {
+                  "colorSpace": "srgb",
+                  "components": [
+                    0.9843,
+                    0.9098,
+                    0.8824
+                  ],
+                  "hex": "#fbe8e1"
+                },
+                "$extensions": {
+                  "mode": {
+                    "dark": {
+                      "colorSpace": "srgb",
+                      "components": [
+                        0.4196,
+                        0.1098,
+                        0.0431
+                      ],
+                      "hex": "#6b1c0b"
+                    }
+                  }
+                }
+              },
+              "feedback-danger-fg": {
+                "$value": {
+                  "colorSpace": "srgb",
+                  "components": [
+                    0.6588,
+                    0.1882,
+                    0.0588
+                  ],
+                  "hex": "#a8300f"
+                },
+                "$extensions": {
+                  "mode": {
+                    "dark": {
+                      "colorSpace": "srgb",
+                      "components": [
+                        0.9451,
+                        0.6941,
+                        0.5961
+                      ],
+                      "hex": "#f1b198"
+                    }
+                  }
+                }
+              },
+              "feedback-warning-bg": {
+                "$value": {
+                  "colorSpace": "srgb",
+                  "components": [
+                    0.9804,
+                    0.9373,
+                    0.7725
+                  ],
+                  "hex": "#faefc5"
+                },
+                "$extensions": {
+                  "mode": {
+                    "dark": {
+                      "colorSpace": "srgb",
+                      "components": [
+                        0.3843,
+                        0.2431,
+                        0.0
+                      ],
+                      "hex": "#623e00"
+                    }
+                  }
+                }
+              },
+              "feedback-warning-fg": {
+                "$value": {
+                  "colorSpace": "srgb",
+                  "components": [
+                    0.3843,
+                    0.2431,
+                    0.0
+                  ],
+                  "hex": "#623e00"
+                },
+                "$extensions": {
+                  "mode": {
+                    "dark": {
+                      "colorSpace": "srgb",
+                      "components": [
+                        0.9686,
+                        0.8667,
+                        0.4078
+                      ],
+                      "hex": "#f7dd68"
+                    }
+                  }
+                }
+              },
+              "feedback-info-bg": {
+                "$value": {
+                  "colorSpace": "srgb",
+                  "components": [
+                    0.8902,
+                    0.9176,
+                    0.9569
+                  ],
+                  "hex": "#e3eaf4"
+                },
+                "$extensions": {
+                  "mode": {
+                    "dark": {
+                      "colorSpace": "srgb",
+                      "components": [
+                        0.0588,
+                        0.149,
+                        0.2824
+                      ],
+                      "hex": "#0f2648"
+                    }
+                  }
+                }
+              },
+              "feedback-info-fg": {
+                "$value": {
+                  "colorSpace": "srgb",
+                  "components": [
+                    0.0863,
+                    0.2157,
+                    0.4
+                  ],
+                  "hex": "#163766"
+                },
+                "$extensions": {
+                  "mode": {
+                    "dark": {
+                      "colorSpace": "srgb",
+                      "components": [
+                        0.8588,
+                        0.902,
+                        0.9686
+                      ],
+                      "hex": "#dbe6f7"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "dark": {}
+        }
+      }
+    }
+  }
+}

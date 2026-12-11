@@ -214,6 +214,8 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
 | `font-body` | Source Serif 4 | Body text, paragraphs |
 | `font-mono` | Source Code Pro | Code, data tables |
 
+Brands that package their own fonts set `font-heading` and `font-body` to them; `reset.css` imports the faces from `./fonts/fonts.css`. Altadena Bagel Co. also adds `font-script` (Oleo Script Swash Caps, for the wordmark and names only) and `font-hand` (Permanent Marker, for handwriting on tickets). Its font licenses ship next to the files in `web/altadena-bagel-co/fonts/`.
+
 ### Motion
 
 Animation values (durations, spring presets, easing, scale, opacity) ship under the
@@ -249,7 +251,7 @@ Breakpoints (`semantic.breakpoint`: sm 640, md 768, lg 1024, xl 1280) can't be u
 - `web/custom-media.css`: `@custom-media --tk-dlite-bp-{sm,md,lg,xl}-up` (`min-width`) and `-down` (`max-width: <bp - 0.02px>`, so `-up` and `-down` never overlap). Needs [postcss-custom-media](https://github.com/csstools/postcss-plugins/tree/main/plugins/postcss-custom-media) or native support.
 - `web/breakpoints.json`: `{ "sm": 640, "md": 768, "lg": 1024, "xl": 1280 }` for JS, such as an MUI theme.
 
-**Contrast gate.** `__tests__/contrast.test.ts` fails the build if any Puente text pair drops below 4.5:1, or a control border, focus ring or button fill below 3:1, in light or dark. It prints the same report for the other brands without failing. `preview/contrast.html` shows every brand × mode with rendered swatches and live ratios. See [docs/a11y-tokens.md](docs/a11y-tokens.md) for the values and why they changed in 0.4.0.
+**Contrast gate.** `__tests__/contrast.test.ts` fails the build if any Puente or Altadena Bagel Co. text pair drops below 4.5:1, or a control border, focus ring or button fill below 3:1, in light or dark. It prints the same report for the other brands without failing. `preview/contrast.html` shows every brand × mode with rendered swatches and live ratios. See [docs/a11y-tokens.md](docs/a11y-tokens.md) for the values and why they changed in 0.4.0.
 
 ### Building your own brand from the package
 

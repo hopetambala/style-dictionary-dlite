@@ -11,8 +11,10 @@ const DIST_RN = path.resolve('dist/rn');
  *   Puente   → Plus Jakarta Sans
  *   Survivor → Fraunces
  *   Sneaks   → Space Grotesk
+ *   Altadena Bagel Co. → Barlow Condensed
  */
 const BRAND_HEADING_FONTS: Record<string, string> = {
+  'altadena-bagel-co': 'Barlow Condensed',
   kooky: 'Recoleta',
   puente: 'Plus Jakarta Sans',
   survivor: 'Fraunces',
@@ -25,8 +27,10 @@ const BRAND_HEADING_FONTS: Record<string, string> = {
  *   Puente   → Source Serif 4  (global default)
  *   Survivor → Source Serif 4  (global default)
  *   Sneaks   → Inter
+ *   Altadena Bagel Co. → Barlow
  */
 const BRAND_BODY_FONTS: Record<string, string> = {
+  'altadena-bagel-co': 'Barlow',
   kooky: 'Recoleta',
   puente: 'Source Serif 4',
   survivor: 'Source Serif 4',
@@ -141,6 +145,13 @@ describe('Web: @font-face declarations', () => {
 // ────────────────────────────────────────────────
 describe('Web: font asset files exist', () => {
   const BRAND_FONT_FILES: Record<string, string[]> = {
+    'altadena-bagel-co': [
+      'BarlowCondensed-Medium.woff2', 'BarlowCondensed-SemiBold.woff2', 'BarlowCondensed-Bold.woff2', 'BarlowCondensed-ExtraBold.woff2',
+      'Barlow-Regular.woff2', 'Barlow-Medium.woff2', 'Barlow-SemiBold.woff2', 'Barlow-Bold.woff2',
+      'OleoScriptSwashCaps-Regular.woff2', 'OleoScriptSwashCaps-Bold.woff2',
+      'PermanentMarker-Regular.woff2',
+      'Barlow-OFL.txt', 'BarlowCondensed-OFL.txt', 'OleoScriptSwashCaps-OFL.txt', 'PermanentMarker-Apache-2.0.txt',
+    ],
     kooky: [
       'Recoleta-Regular.woff2', 'Recoleta-Medium.woff2', 'Recoleta-Bold.woff2', 'Recoleta-Black.woff2',
       'Recoleta-Regular.ttf', 'Recoleta-Medium.ttf', 'Recoleta-Bold.ttf', 'Recoleta-Black.ttf',
@@ -314,5 +325,27 @@ describe('Source tokens: heading font values', () => {
     const brandLevel = raw.survivor?.typography?.['font-heading']?.['$value'];
     const themeLevel = raw.survivor?.themes?.default?.modes?.light?.typography?.['font-heading']?.['$value'];
     expect(brandLevel ?? themeLevel).toBe('Fraunces');
+  });
+});
+
+// ────────────────────────────────────────────────
+// 5. Altadena Bagel Co. ships its script and handwriting faces
+// ────────────────────────────────────────────────
+describe('Web: Altadena Bagel Co. script and hand fonts', () => {
+  const themeDir = path.join(DIST_WEB, 'altadena-bagel-co', 'default');
+
+  for (const variant of ['variables.css', 'variables.dark.css']) {
+    test(`${variant} sets font-script and font-hand`, () => {
+      const css = fs.readFileSync(path.join(themeDir, variant), 'utf-8');
+      expect(extractCSSVar(css, '--tk-dlite-semantic-typography-font-script')).toBe('Oleo Script Swash Caps');
+      expect(extractCSSVar(css, '--tk-dlite-semantic-typography-font-hand')).toBe('Permanent Marker');
+    });
+  }
+
+  test('fonts.css declares every family the brand uses', () => {
+    const fontsCss = fs.readFileSync(path.join(themeDir, 'fonts', 'fonts.css'), 'utf-8');
+    for (const family of ['Barlow Condensed', 'Barlow', 'Oleo Script Swash Caps', 'Permanent Marker']) {
+      expect(fontsCss).toContain(`font-family: '${family}'`);
+    }
   });
 });
