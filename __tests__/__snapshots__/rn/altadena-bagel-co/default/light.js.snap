@@ -362,7 +362,7 @@ export const light = {
   "tkDliteSemanticBreakpointXl": 1280,
   "tkDliteSemanticBorderRadiusNone": 0,
   "tkDliteSemanticBorderRadiusSm": 4,
-  "tkDliteSemanticBorderRadiusMd": 6,
+  "tkDliteSemanticBorderRadiusMd": 4,
   "tkDliteSemanticBorderRadiusLg": 12,
   "tkDliteSemanticBorderRadiusFull": 9999,
   "tkDliteSemanticBorderWeightThin": 1,
