@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented in this file. See [commit-and-tag-version](https://github.com/absolute-version/commit-and-tag-version) for commit guidelines.
 
+## [0.5.2](https://github.com/hopetambala/style-dictionary-dlite/compare/v0.5.1...v0.5.2) (2026-12-11)
+
+
+### Bug Fixes
+
+* use 4px medium corners in the Altadena Bagel Co. brand ([#16](https://github.com/hopetambala/style-dictionary-dlite/issues/16)) ([7cfe199](https://github.com/hopetambala/style-dictionary-dlite/commit/7cfe19980441a96f6c09a0b3f33fd5b126faa97b))
+
 ## [0.5.1](https://github.com/hopetambala/style-dictionary-dlite/compare/v0.5.0...v0.5.1) (2026-12-11)
 
 
