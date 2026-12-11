@@ -26,8 +26,8 @@
     "border": {
       "radius-md": {
         "$type": "dimension",
-        "$value": "6px",
-        "$description": "Cards and the order panel, as on altadenabagelco.com."
+        "$value": "{primitive.dimension.radius.200}",
+        "$description": "Crisp deli-counter corners, like the paper ticket."
       }
     },
     "themes": {

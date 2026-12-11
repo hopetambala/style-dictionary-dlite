@@ -366,7 +366,7 @@
   --tk-dlite-semantic-breakpoint-xl: 1280px;
   --tk-dlite-semantic-border-radius-none: 0px;
   --tk-dlite-semantic-border-radius-sm: 4px;
-  --tk-dlite-semantic-border-radius-md: 6px; /** Cards and the order panel, as on altadenabagelco.com. */
+  --tk-dlite-semantic-border-radius-md: 4px; /** Crisp deli-counter corners, like the paper ticket. */
   --tk-dlite-semantic-border-radius-lg: 0.75rem;
   --tk-dlite-semantic-border-radius-full: 9999px;
   --tk-dlite-semantic-border-weight-thin: 1px;
