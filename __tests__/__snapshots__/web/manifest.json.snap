@@ -1,6 +1,11 @@
 {
   "brands": [
     {
+      "name": "altadena-bagel-co/default",
+      "path": "altadena-bagel-co/default",
+      "label": "Altadena Bagel Co"
+    },
+    {
       "name": "kooky/default",
       "path": "kooky/default",
       "label": "Kooky"

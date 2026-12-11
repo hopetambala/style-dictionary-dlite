@@ -75,6 +75,13 @@ for (const [brandName, fontConfigs] of Object.entries(BRAND_FONT_CONFIGS)) {
     }
   }
 
+  for (const license of fontConfigs.flatMap((config) => (config.license ? [config.license] : []))) {
+    const src = path.join(fontSourceDir, 'licenses', license);
+    if (!fs.existsSync(src)) throw new Error(`${brandName} font license missing: assets/fonts/licenses/${license}`);
+    fs.copyFileSync(src, path.join(fontBrandDir, license));
+    console.log(`✔︎ Copied license: ${license} to ${fontBrandDir}`);
+  }
+
   const themes = [...new Set(discoverThemes(resolved[brandName] as TokenTree).map((combo) => combo.theme))];
   const fontFaceCss = fontConfigs.map(buildFontFaceCss).join('\n');
 

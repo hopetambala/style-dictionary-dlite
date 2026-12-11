@@ -13,13 +13,13 @@ import {
 /**
  * Contrast gate (WCAG 2.2 AA).
  *
- * Puente is gated: every pair in CONTRAST_PAIRS must meet AA in light and dark,
- * with no exceptions. The other brands get a printed report only, because their
- * colours are owned by their own brand files.
+ * Puente and Altadena Bagel Co. are gated: every pair in CONTRAST_PAIRS must
+ * meet AA in light and dark, with no exceptions. The other brands get a printed
+ * report only, because their colours are owned by their own brand files.
  */
 
 const DIST_WEB = path.resolve('dist/web');
-const GATED_BRAND = 'puente';
+const GATED_BRANDS = ['puente', 'altadena-bagel-co'];
 
 function readMode(brand: string, theme: string, mode: string): Record<string, string> {
   const file = path.join(DIST_WEB, brand, theme, mode === 'light' ? 'variables.css' : `variables.${mode}.css`);
@@ -65,10 +65,10 @@ describe('contrast math', () => {
   });
 });
 
-describe(`${GATED_BRAND} meets WCAG 2.2 AA`, () => {
+describe.each(GATED_BRANDS)('%s meets WCAG 2.2 AA', (gatedBrand) => {
   for (const mode of ['light', 'dark']) {
     describe(mode, () => {
-      const colors = readMode(GATED_BRAND, 'default', mode);
+      const colors = readMode(gatedBrand, 'default', mode);
       const results = evaluatePairs(colors);
 
       test('defines every token the gate needs', () => {
@@ -99,7 +99,7 @@ describe('contrast report (other brands, not gated)', () => {
   test('prints failing pairs', () => {
     const lines: string[] = [];
     for (const { brand, theme, mode } of combos()) {
-      if (brand === GATED_BRAND) continue;
+      if (GATED_BRANDS.includes(brand)) continue;
       const fails = evaluatePairs(readMode(brand, theme, mode)).filter((r) => r.level === 'fail');
       lines.push(`${brand}/${theme} ${mode}: ${fails.length} below AA`);
       for (const r of fails) {

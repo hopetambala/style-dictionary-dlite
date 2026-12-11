@@ -20,6 +20,8 @@ export type BrandFontConfig = {
   filePrefix: string;
   formats: FontFormat[];
   faces: FontFace[];
+  /** License file in assets/fonts/licenses/, copied next to the fonts in dist. */
+  license?: string;
 };
 
 export const BRAND_FONT_CONFIGS: Record<string, BrandFontConfig[]> = {
@@ -88,6 +90,59 @@ export const BRAND_FONT_CONFIGS: Record<string, BrandFontConfig[]> = {
         { suffix: 'Regular', weight: 400, style: 'normal' },
         { suffix: 'Bold', weight: 700, style: 'normal' },
       ],
+    },
+  ],
+  'altadena-bagel-co': [
+    {
+      family: 'Barlow Condensed',
+      filePrefix: 'BarlowCondensed',
+      formats: [
+        { extension: 'woff2', format: 'woff2' },
+      ],
+      faces: [
+        { suffix: 'Medium', weight: 500, style: 'normal' },
+        { suffix: 'SemiBold', weight: 600, style: 'normal' },
+        { suffix: 'Bold', weight: 700, style: 'normal' },
+        { suffix: 'ExtraBold', weight: 800, style: 'normal' },
+      ],
+      license: 'BarlowCondensed-OFL.txt',
+    },
+    {
+      family: 'Barlow',
+      filePrefix: 'Barlow',
+      formats: [
+        { extension: 'woff2', format: 'woff2' },
+      ],
+      faces: [
+        { suffix: 'Regular', weight: 400, style: 'normal' },
+        { suffix: 'Medium', weight: 500, style: 'normal' },
+        { suffix: 'SemiBold', weight: 600, style: 'normal' },
+        { suffix: 'Bold', weight: 700, style: 'normal' },
+      ],
+      license: 'Barlow-OFL.txt',
+    },
+    {
+      family: 'Oleo Script Swash Caps',
+      filePrefix: 'OleoScriptSwashCaps',
+      formats: [
+        { extension: 'woff2', format: 'woff2' },
+      ],
+      faces: [
+        { suffix: 'Regular', weight: 400, style: 'normal' },
+        { suffix: 'Bold', weight: 700, style: 'normal' },
+      ],
+      license: 'OleoScriptSwashCaps-OFL.txt',
+    },
+    {
+      family: 'Permanent Marker',
+      filePrefix: 'PermanentMarker',
+      formats: [
+        { extension: 'woff2', format: 'woff2' },
+      ],
+      faces: [
+        { suffix: 'Regular', weight: 400, style: 'normal' },
+      ],
+      license: 'PermanentMarker-Apache-2.0.txt',
     },
   ],
 };
