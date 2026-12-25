@@ -46,6 +46,7 @@
     "preview": "npm run build && vite --config preview/vite.config.ts",
     "build:preview": "npm run build && vite build --config preview/vite.config.ts",
     "test": "vitest run",
+    "test:browser": "playwright test",
     "test:update": "vitest run --update",
     "prepare": "husky",
     "build:lib": "rm -rf lib && tsc -p tsconfig.build.json"
@@ -59,6 +60,7 @@
   "devDependencies": {
     "@commitlint/cli": "^20.4.4",
     "@commitlint/config-conventional": "^20.4.4",
+    "@playwright/test": "^1.66.1",
     "@types/node": "^25.5.0",
     "commit-and-tag-version": "^12.6.1",
     "husky": "^9.1.7",

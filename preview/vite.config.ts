@@ -8,6 +8,7 @@ export default defineConfig({
   server: {
     open: '/index.html',
   },
+  preview: { open: false },
   build: {
     outDir: path.resolve(__dirname, '../preview-dist'),
     emptyOutDir: true,
