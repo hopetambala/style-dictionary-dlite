@@ -10,7 +10,6 @@
   "type": "module",
   "files": [
     "dist",
-    "!dist/web/manifest.json",
     "lib",
     "!lib/index.*",
     "!lib/manifest",
