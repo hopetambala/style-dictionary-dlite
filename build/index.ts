@@ -9,8 +9,8 @@ import { PACKAGE_ROOT, GLOBALS_DIR, BRANDS_DIR, FONTS_DIR, TIER_KEYS } from './p
 
 /**
  * The repo build: every brand in tokens/brands into <package root>/dist, plus
- * packaged fonts and the preview manifest. Not shipped in the npm package (it
- * deletes dist/); outside brands go through buildBrand() in build/api.ts.
+ * packaged fonts and the public brand/theme catalog. This script stays private
+ * because it deletes dist/. Outside brands use buildBrand() in build/api.ts.
  */
 
 const DIST = path.join(PACKAGE_ROOT, 'dist');
@@ -96,5 +96,4 @@ for (const [brandName, fontConfigs] of Object.entries(BRAND_FONT_CONFIGS)) {
 console.log('\n==============================================');
 console.log('\nBuild completed!');
 
-// Generate preview manifest (brand/theme discovery for the preview app)
 generateManifest(DIST_WEB);

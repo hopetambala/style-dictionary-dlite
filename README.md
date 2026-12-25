@@ -119,6 +119,7 @@ At build time, `build.ts`:
 dist/web/
 ├── custom-media.css               ← breakpoints as @custom-media (all brands)
 ├── breakpoints.json               ← breakpoints as px numbers, for JS
+├── manifest.json                  ← catalog of bundled brands and themes
 ├── puente/
 │   └── default/
 │       ├── variables.css          ← light mode CSS custom properties
@@ -175,6 +176,26 @@ dist/web/
 | components.css | `cl-dlite-` | `.cl-dlite-btn-primary` |
 
 ## Usage
+
+### Discovering bundled brands and themes
+
+Import the public catalog from `style-dictionary-dlite-tokens/web/manifest.json` to build a theme picker or enumerate stylesheets at build time.
+
+```js
+import catalog from 'style-dictionary-dlite-tokens/web/manifest.json' with { type: 'json' };
+
+const themes = catalog.brands.map(({ path, label }) => ({
+  label,
+  stylesheet: `style-dictionary-dlite-tokens/web/${path}/variables.css`,
+}));
+```
+
+The `brands` array contains one entry per bundled brand/theme pair. Light and dark modes share an entry.
+
+- `name` and `path` both identify the theme as `<brand>/<theme>`, such as `survivor/jungle` or `puente/default`. Use `path` relative to `web/` to locate its stylesheets.
+- `label` is the display name, such as `Survivor Jungle` or `Puente`.
+
+Brands built separately with `buildBrand` or the CLI do not change the catalog.
 
 ### Loading fonts
 

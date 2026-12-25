@@ -2,9 +2,8 @@ import fs from 'node:fs';
 import path from 'node:path';
 
 /**
- * Scan dist/web/ to discover all brand/theme combos and write manifest.json
- * for the preview app. Only includes directories that contain token output
- * (identified by presence of variables.css).
+ * Write the brand/theme catalog for package consumers and the preview app.
+ * Only directories containing variables.css represent a theme.
  */
 export function generateManifest(webDir = 'dist/web'): void {
   const manifest: { brands: { name: string; path: string; label: string }[] } = { brands: [] };
