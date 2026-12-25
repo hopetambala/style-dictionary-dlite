@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented in this file. See [commit-and-tag-version](https://github.com/absolute-version/commit-and-tag-version) for commit guidelines.
 
+## [0.5.3](https://github.com/hopetambala/style-dictionary-dlite/compare/v0.5.2...v0.5.3) (2026-12-25)
+
+
+### Bug Fixes
+
+* restore web/manifest.json in the npm package ([#17](https://github.com/hopetambala/style-dictionary-dlite/issues/17)) ([46fe1d0](https://github.com/hopetambala/style-dictionary-dlite/commit/46fe1d000b49c530004da13f3f4ff9fd7cd2074f))
+
 ## [0.5.2](https://github.com/hopetambala/style-dictionary-dlite/compare/v0.5.1...v0.5.2) (2026-12-11)
 
 
