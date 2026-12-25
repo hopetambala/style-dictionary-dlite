@@ -30,8 +30,14 @@ jobs:
           PR_TITLE: ${{ github.event.pull_request.title }}
         run: printf '%s\n' "$PR_TITLE" | npx commitlint
 
-      - name: Build
-        run: npm run build
+      - name: Build tokens and demo pages
+        run: npm run build:preview
 
       - name: Run tests
         run: npm test
+
+      - name: Install headless Chromium
+        run: npx playwright install --with-deps --only-shell chromium
+
+      - name: Test demo pages
+        run: npm run test:browser

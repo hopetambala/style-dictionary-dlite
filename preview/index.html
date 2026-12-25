@@ -243,6 +243,7 @@
   <div class="sep"></div>
   <a href="./contrast.html" style="color:var(--tk-dlite-semantic-color-text-link, var(--tk-dlite-semantic-color-action-primary));font-weight:600">Contrast report</a>
 </div>
+<div id="theme-error" role="alert"></div>
 
 <section id="sec-semantic-colors">
   <h2>Semantic Colors</h2>
@@ -311,6 +312,7 @@
   async function loadCSS(url) {
     if (cache[url]) return cache[url];
     const res = await fetch(url);
+    if (!res.ok) throw new Error(`${res.status} ${url}`);
     const text = await res.text();
     cache[url] = text;
     return text;
@@ -424,35 +426,31 @@
 
   // ── Theme switching ──
   let currentData = null;
+  let selection = 0;
+  const themeError = document.getElementById('theme-error');
 
   async function applyTheme() {
+    const request = ++selection;
+    const brandPath = brandSelect.value;
+    const mode = modeSelect.value;
+    const dir = base + `web/${brandPath}/`;
+    themeError.textContent = '';
     try {
-      const brandPath = brandSelect.value;
-      const mode = modeSelect.value;
-      const lightCSS = await loadCSS(base + `web/${brandPath}/variables.css`);
-      tokenStyle.textContent = lightCSS;
+      const [lightCSS, darkCSS, fontsCSS] = await Promise.all([
+        loadCSS(dir + 'variables.css'),
+        mode === 'dark' ? loadCSS(dir + 'variables.dark.css') : '',
+        loadCSS(dir + 'fonts/fonts.css').catch(() => ''),
+      ]);
 
-      // Load brand font-face CSS via fetch and resolve relative font URLs to absolute
-      try {
-        const brandName = brandPath.split('/')[0];
-        let fontsCSS = await loadCSS(base + `web/${brandPath}/fonts/fonts.css`);
-        fontsCSS = fontsCSS.replaceAll('../../fonts/', base + `web/${brandName}/fonts/`);
-        tokenFonts.textContent = fontsCSS;
-      } catch { tokenFonts.textContent = ''; }
-      if (mode === 'dark') {
-        const darkCSS = await loadCSS(base + `web/${brandPath}/variables.dark.css`);
-        darkStyle.textContent = darkCSS;
-        // Merge dark overrides on top of light
-        const allVars = { ...parseVarsFromCSS(lightCSS), ...parseVarsFromCSS(darkCSS) };
-        currentData = categorize(allVars);
-      } else {
-        darkStyle.textContent = '';
-        currentData = categorize(parseVarsFromCSS(lightCSS));
-      }
+      // Apply a complete theme in one pass, only if it is still selected.
+      if (request !== selection) return;
+      tokenStyle.textContent = lightCSS;
+      darkStyle.textContent = darkCSS;
+      tokenFonts.textContent = fontsCSS.replaceAll('../../fonts/', base + `web/${brandPath.split('/')[0]}/fonts/`);
+      currentData = categorize({ ...parseVarsFromCSS(lightCSS), ...parseVarsFromCSS(darkCSS) });
       renderAll();
     } catch (err) {
-      document.querySelector('.grid').innerHTML =
-        `<p style="color:red;grid-column:1/-1">Failed to load tokens: ${err.message}</p>`;
+      if (request === selection) themeError.textContent = `Failed to load tokens: ${err.message}`;
     }
   }
 
@@ -675,15 +673,13 @@
   }
 
   function renderAll() {
-    requestAnimationFrame(() => {
-      renderBrandSignature();
-      renderSemanticColors();
-      renderPrimitivePalettes();
-      renderSpacing();
-      renderTypography();
-      renderRadii();
-      renderElevation();
-    });
+    renderBrandSignature();
+    renderSemanticColors();
+    renderPrimitivePalettes();
+    renderSpacing();
+    renderTypography();
+    renderRadii();
+    renderElevation();
   }
 
   // ── Init ──

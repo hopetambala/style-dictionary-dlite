@@ -340,6 +340,15 @@ To build the static preview site (same page deployed to GitHub Pages):
 npm run build:preview
 ```
 
+Pull request CI runs Playwright against this production build under the GitHub Pages base path. After `npm run build:preview`, run the same checks locally with the following commands.
+
+```sh
+npx playwright install --only-shell chromium  # once per Playwright version
+npm run test:browser
+```
+
+The browser tests cover every bundled theme in both modes, delayed responses during rapid switching, navigation between the demos, and the contrast report filters.
+
 The live preview is available at **https://hopetambala.github.io/style-dictionary-dlite/**. The contrast report is at `contrast.html` on the same site.
 
 ## Adding a new brand
