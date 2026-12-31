@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented in this file. See [commit-and-tag-version](https://github.com/absolute-version/commit-and-tag-version) for commit guidelines.
 
+## [0.5.4](https://github.com/hopetambala/style-dictionary-dlite/compare/v0.5.3...v0.5.4) (2026-12-31)
+
+
+### Features
+
+* **cli:** add scaffolding and CI checks in npm workspaces ([#19](https://github.com/hopetambala/style-dictionary-dlite/issues/19)) ([ae29af5](https://github.com/hopetambala/style-dictionary-dlite/commit/ae29af5578a2e5130ae69c301749b97558353b71))
+
 ## [0.5.3](https://github.com/hopetambala/style-dictionary-dlite/compare/v0.5.2...v0.5.3) (2026-12-25)
 
 
