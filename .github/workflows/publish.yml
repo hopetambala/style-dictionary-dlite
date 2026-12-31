@@ -35,6 +35,8 @@ jobs:
   release:
     needs: plan
     if: needs.plan.outputs.release == 'true'
+    outputs:
+      commit: ${{ steps.push.outputs.commit }}
     runs-on: ubuntu-latest
     environment: release
     permissions:
@@ -90,4 +92,60 @@ jobs:
         run: npm publish --workspaces=false --provenance --access public
 
       - name: Push release commit and tag
-        run: git push origin main --follow-tags
+        id: push
+        run: |
+          git push origin main --follow-tags
+          echo "commit=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+
+  # Rerun this job alone if a registry or Pages cache outlasts the retries.
+  verify:
+    needs: release
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    permissions:
+      contents: read
+      actions: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ needs.release.outputs.commit }}
+          fetch-depth: 2
+          persist-credentials: false
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Rebuild the published commit and its preview
+        id: build
+        run: |
+          test "$(git rev-parse HEAD^)" = "$GITHUB_SHA"
+          npm ci --no-audit --no-fund
+          npm run build:preview
+          npx playwright install --with-deps --only-shell chromium
+
+      - name: Install npm latest and exercise the public package
+        timeout-minutes: 14
+        run: node --import tsx scripts/verify/npm.ts
+
+      - name: Wait for the matching deployment and compare every live file
+        id: pages
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
+        timeout-minutes: 15
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: node --import tsx scripts/verify/pages.ts
+
+      - name: Run browser tests on production
+        if: ${{ !cancelled() && steps.pages.outcome == 'success' }}
+        run: npm run test:browser -- --config playwright.live.config.ts
+
+      - uses: actions/upload-artifact@v4
+        if: ${{ !cancelled() }}
+        with:
+          name: release-verification-${{ github.run_attempt }}
+          path: |
+            verification/
+            test-results/
+          retention-days: 30

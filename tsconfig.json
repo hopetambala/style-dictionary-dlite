@@ -11,6 +11,6 @@
     "resolveJsonModule": true,
     "allowImportingTsExtensions": true
   },
-  "include": ["build/**/*.ts", "__tests__/**/*.ts", "cli/*.test.ts"],
+  "include": ["build/**/*.ts", "__tests__/**/*.ts", "cli/*.test.ts", "scripts/verify/**/*.ts"],
   "exclude": ["node_modules", "dist"]
 }
