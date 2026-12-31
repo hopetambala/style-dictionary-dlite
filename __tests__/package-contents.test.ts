@@ -20,9 +20,11 @@ beforeAll(() => {
   }
   // Exercise package exports against the tarball, outside the repo.
   consumer = fs.mkdtempSync(path.join(os.tmpdir(), 'dlite-pack-'));
-  const out = execFileSync('npm', ['pack', '--json', '--ignore-scripts', '--pack-destination', consumer], {
-    encoding: 'utf-8',
-  });
+  // npm 10 can run prepare during pack even with --ignore-scripts. Keep
+  // Husky from changing hooks or adding console text to the JSON in an archive.
+  const out = execFileSync('npm', [
+    'pack', '--json', '--ignore-scripts', '--foreground-scripts=false', '--pack-destination', consumer,
+  ], { encoding: 'utf-8', env: { ...process.env, HUSKY: '0' } });
   const [pkg] = JSON.parse(out);
   expect(pkg.name).toBe('style-dictionary-dlite-tokens');
   files = (pkg.files as { path: string }[]).map((f) => f.path).sort();
@@ -41,6 +43,9 @@ describe('npm pack contents', () => {
     'lib/api.d.ts',
     'lib/cli.js',
     'lib/commands.js',
+    'lib/registry.js',
+    'lib/config.js',
+    'lib/templates.js',
     'lib/a11y/contrast.js',
     'lib/generate.js',
     'lib/paths.js',
@@ -99,6 +104,11 @@ describe('npm pack contents', () => {
     const css = require.resolve('style-dictionary-dlite-tokens/web/puente/default/variables.css');
     const cli = 'node_modules/style-dictionary-dlite-tokens/lib/cli.js';
     expect(run(cli, 'lint', '--css', css)).toContain('AA');
+    fs.writeFileSync(path.join(consumer, 'dlite.config.json'), JSON.stringify({
+      'scaffold component': { out: 'components', template: 'react' },
+    }));
+    run(cli, 'scaffold', 'component', 'sample');
+    expect(fs.readFileSync(path.join(consumer, 'components/sample/sample.tsx'), 'utf8')).toContain('function Sample(');
   });
 
   test('the CLI is executable through bin', () => {

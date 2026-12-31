@@ -38,8 +38,10 @@ jobs:
       - name: Build both workspaces and demo pages
         run: npm run build:preview
 
-      - name: Test tokens, CLI and npm tarball
-        run: npm test
+      - name: Test types, tokens, CLI and npm tarball
+        run: |
+          npm run test:types
+          npm test
 
       - name: Install headless Chromium
         run: npx playwright install --with-deps --only-shell chromium

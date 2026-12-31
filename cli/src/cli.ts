@@ -3,103 +3,85 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { parseArgs } from 'node:util';
 import { PACKAGE_ROOT } from './paths.js';
-import { checkBrand, lintContrast, scaffoldBrand, scaffoldComponent, InvalidName } from './commands.js';
+import { UsageError } from './commands.js';
+import { defaultsFor } from './config.js';
+import { commandNames, registry, type Fields } from './registry.js';
 
-const USAGE = `Usage: dlite-tokens build --brand <file.tokens.json> --out <dir>
-       dlite-tokens check --brand <file.tokens.json> --out <dir>
-       dlite-tokens scaffold brand <name> --out <dir>
-       dlite-tokens scaffold component <name> --out <dir>
-       dlite-tokens lint --css <variables.css>
+function help(names = commandNames) {
+  const usage = names.map(name => {
+    const { fields, description } = registry[name];
+    const args = Object.entries(fields).map(([key, field]) => {
+      if (field === 'argument') return `<${key}>`;
+      if (field === 'path') return `--${key} <${key === 'out' ? 'dir' : 'file'}>`;
+      return `[--${key} ${field.join('|')}]`;
+    });
+    return `dlite-tokens ${name} ${args.join(' ')}\n         ${description}`;
+  });
+  const list = names.some(name => 'template' in registry[name].fields)
+    ? '--list-templates  List choices for a scaffold command\n'
+    : '';
+  return `Usage: ${usage.join('\n       ')}
 
-build     Compile a brand to web/ and rn/ under the output directory.
-check     Fail on missing or changed build output without modifying it.
-scaffold  Create a brand file or HTML/CSS component. Use lower-kebab-case.
-lint      Check semantic colors in one mode against dLite's AA contrast pairs.
-
--h, --help      Show this help
--v, --version   Print the package version`;
-
-function version(): string {
-  return JSON.parse(fs.readFileSync(path.join(PACKAGE_ROOT, 'package.json'), 'utf-8')).version;
+--config <file>   Read defaults from a JSON file (default: ./dlite.config.json)
+${list}-h, --help        Show help
+-v, --version     Print the package version`;
 }
 
-function usage(message: string) {
-  console.error(`${message}\n\n${USAGE}`);
-  return 2;
+function parse(argv: string[]) {
+  const options = Object.fromEntries(Object.values(registry).flatMap(({ fields }) =>
+    Object.entries(fields).filter(([, field]) => field !== 'argument').map(([key]) => [key, { type: 'string' as const }]),
+  ));
+  return parseArgs({
+    args: argv,
+    allowPositionals: true,
+    options: {
+      ...options,
+      config: { type: 'string' },
+      'list-templates': { type: 'boolean' },
+      help: { type: 'boolean', short: 'h' },
+      version: { type: 'boolean', short: 'v' },
+    },
+  });
 }
 
-async function main(argv: string[]): Promise<number> {
+async function main(argv: string[]) {
   let parsed;
   try {
-    parsed = parseArgs({
-      args: argv,
-      allowPositionals: true,
-      options: {
-        brand: { type: 'string' },
-        out: { type: 'string' },
-        css: { type: 'string' },
-        help: { type: 'boolean', short: 'h' },
-        version: { type: 'boolean', short: 'v' },
-      },
-    });
-  } catch (err) {
-    return usage((err as Error).message);
+    parsed = parse(argv);
+  } catch (error) {
+    throw new UsageError((error as Error).message);
   }
+  const { positionals, values } = parsed;
+  const { help: showHelp, version: showVersion, config, 'list-templates': list, ...flags } = values;
+  const name = commandNames.find(key => key.split(' ').every((word, i) => positionals[i] === word));
+  if (showHelp) return help(name ? [name] : commandNames);
+  const version: string = JSON.parse(fs.readFileSync(path.join(PACKAGE_ROOT, 'package.json'), 'utf8')).version;
+  if (showVersion) return version;
+  if (!name) throw new UsageError(positionals.length ? `Unknown command: ${positionals.join(' ')}` : 'Missing command');
 
-  const { values, positionals } = parsed;
-  if (values.help || values.version) {
-    console.log(values.help ? USAGE : version());
-    return 0;
-  }
-
-  const [command, kind, name] = positionals;
-  const { brand, out, css } = values;
-  try {
-    switch (command) {
-      case 'build':
-      case 'check': {
-        if (positionals.length !== 1 || !brand || !out || css !== undefined) {
-          return usage(`${command} needs both --brand and --out`);
-        }
-        const options = { brandFile: brand, outDir: out };
-        if (command === 'check') {
-          const differences = await checkBrand(options);
-          if (differences.length) throw new Error(differences.join('\n'));
-          console.log(`Build output matches ${out}`);
-        } else {
-          const { buildBrand } = await import('./api.js');
-          const result = await buildBrand(options);
-          console.log(`\nBuilt ${result.brands.join(', ')} with style-dictionary-dlite-tokens ${version()} into ${result.outDir}`);
-        }
-        break;
-      }
-      case 'scaffold': {
-        if (positionals.length !== 3 || !out || brand !== undefined || css !== undefined ||
-            (kind !== 'brand' && kind !== 'component')) {
-          return usage('scaffold needs brand or component, a name and --out');
-        }
-        const created = kind === 'brand' ? scaffoldBrand(name, out) : scaffoldComponent(name, out);
-        console.log(`Created ${created}`);
-        break;
-      }
-      case 'lint': {
-        if (positionals.length !== 1 || !css || out !== undefined || brand !== undefined) {
-          return usage('lint needs --css');
-        }
-        const errors = lintContrast(fs.readFileSync(css, 'utf8'));
-        if (errors.length) throw new Error(`${css}\n${errors.join('\n')}`);
-        console.log(`${css} passes dLite's AA contrast checks`);
-        break;
-      }
-      default:
-        return usage(command ? `Unknown command: ${command}` : 'Missing command');
+  const command = registry[name];
+  const fields: Fields = command.fields;
+  const args = positionals.slice(name.split(' ').length);
+  if (list) {
+    if (!Array.isArray(fields.template) || args.length || Object.keys(flags).length) {
+      throw new UsageError('Use --list-templates with a scaffold command and no other arguments');
     }
-    return 0;
-  } catch (err) {
-    if (err instanceof InvalidName) return usage(err.message);
-    console.error(`\ndlite-tokens: ${(err as Error).message}`);
-    return 1;
+    return fields.template.join('\n');
   }
+
+  const input = defaultsFor(name, config);
+  Object.assign(input, flags);
+  for (const [key, field] of Object.entries(fields)) {
+    if (field === 'argument' && args.length) input[key] = args.shift()!;
+  }
+  if (args.length) throw new UsageError(`Unexpected argument: ${args[0]}`);
+  return command.invoke(input, version);
 }
 
-process.exitCode = await main(process.argv.slice(2));
+try {
+  console.log(await main(process.argv.slice(2)));
+} catch (error) {
+  const usage = error instanceof UsageError;
+  console.error(`dlite-tokens: ${(error as Error).message}${usage ? '\n\n' + help() : ''}`);
+  process.exitCode = usage ? 2 : 1;
+}

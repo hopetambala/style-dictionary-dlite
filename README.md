@@ -332,6 +332,32 @@ npx dlite-tokens lint --css brand/generated/web/acme/default/variables.dark.css
 
 `check` builds in a temporary directory and compares each expected web and React Native file byte for byte. It reports missing or changed files, ignores extra files and leaves your output directory untouched. `lint` checks one generated stylesheet against the contrast report’s AA pairs. It fails on missing hex colors and low contrast. Exit codes are `0` for success, `1` for failed checks or file and build errors, and `2` for invalid arguments.
 
+#### Templates
+
+Run `npx dlite-tokens scaffold component --list-templates` or `npx dlite-tokens scaffold brand --list-templates` to see the choices. Templates ship with the CLI and run offline.
+
+| Command | Default | Alternative |
+| --- | --- | --- |
+| `scaffold component` | `html` writes an HTML fragment and CSS | `--template react` writes a named TSX component and imports its CSS. Use a React project with the automatic JSX runtime. |
+| `scaffold brand` | `puente` | `--template altadena-bagel-co` changes the inherited brand. Provide fonts in your app. |
+
+#### Project defaults
+
+Place `dlite.config.json` in the directory where you run the CLI, or pass `--config path/to/config.json`. Each optional section takes the same options as the matching command. Keep names for new components and brands on the command line.
+
+```json
+{
+  "build": { "brand": "brand/acme.tokens.json", "out": "brand/generated" },
+  "lint": { "css": "brand/generated/web/acme/default/variables.css" },
+  "scaffold brand": { "out": "brand" },
+  "scaffold component": { "out": "src/components", "template": "react" }
+}
+```
+
+With that file, `npx dlite-tokens build` compiles Acme, `npx dlite-tokens check` verifies it and `npx dlite-tokens scaffold component order-card` creates a React component. Use `--template html` to override the default for one invocation.
+
+`check` inherits `build` settings and accepts its own `"check"` section for overrides. Explicit flags win. Paths in JSON resolve from the config directory. Paths on the command line resolve from the working directory. Invalid JSON, unknown commands or options, empty values and unsupported templates fail before any writes. Use `npx dlite-tokens build --help` for command-specific usage.
+
 ### Workspaces
 
 | Workspace | Responsibility |
@@ -339,7 +365,17 @@ npx dlite-tokens lint --css brand/generated/web/acme/default/variables.dark.css
 | `@dlite/design-system` in `build/` | Token compiler, transforms, formats, public `buildBrand()` API and contrast rules |
 | `@dlite/cli` in `cli/` | Argument parsing, scaffolding, build comparison and contrast checks |
 
-Both npm workspaces are private. The root owns the lockfile, `tokens/`, `assets/`, preview and the single npm release. `npm run build:lib` compiles the design system first, then the CLI against its declarations. Both emit into `lib/` so the installed command and API use the same compiler. Command handlers live in `cli/src/commands.ts` separately from terminal parsing so a future MCP adapter can reuse them.
+Both npm workspaces are private. The root owns the lockfile, `tokens/`, `assets/`, preview and the single npm release. `npm run build:lib` compiles the design system first, then the CLI against its declarations. Both emit into `lib/` so the installed command and API use the same compiler.
+
+The private workspace exports a typed command registry. Each entry in `cli/src/registry.ts` defines its inputs, description, handler and terminal formatting. The CLI derives help, options, configuration validation and template choices from those entries. Other workspaces can use the same handlers directly after `npm run build:lib`.
+
+```ts
+import { registry } from '@dlite/cli';
+
+const { errors } = await registry.lint.run({ css: 'dist/web/puente/default/variables.css' });
+```
+
+Direct calls accept resolved options and return structured data. The terminal adapter reads project defaults and handles printing and exit codes. This keeps the registry usable by a future MCP adapter.
 
 ### Build commands
 
@@ -349,6 +385,7 @@ npm run build          # compiles both workspaces to lib/, then generates dist/
 npm run dlite -- --help  # run the compiled CLI from the repo root
 npm run clean          # removes dist/ and lib/
 npm test               # CLI, npm tarball, token snapshots, contrast and release tests
+npm run test:types     # type-check tests and registry inputs and results
 npm run test:update    # updates snapshots after intentional changes
 ```
 

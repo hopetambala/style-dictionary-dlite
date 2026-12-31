@@ -95,3 +95,74 @@ test.each([
   expect(run(...args).status).toBe(2);
   expect(fs.existsSync(path.join(cwd, 'unsafe'))).toBe(false);
 });
+
+test('scoped help and template discovery follow each command', () => {
+  const help = run('scaffold', 'component', '--help');
+  expect(help.status).toBe(0);
+  expect(help.stdout).toContain('--template');
+  expect(help.stdout).not.toContain('--brand');
+  expect(run('build', '--help').stdout).not.toContain('--list-templates');
+  for (const [kind, choices] of [['component', ['html', 'react']], ['brand', ['puente', 'altadena-bagel-co']]] as const) {
+    const list = run('scaffold', kind, '--list-templates');
+    expect(list.status, list.stderr).toBe(0);
+    expect(list.stdout.trim().split('\n')).toEqual(choices);
+  }
+});
+
+test('templates generate token-based TSX and an alternate brand without changing defaults', () => {
+  const component = run('scaffold', 'component', 'item-card', '--template', 'react', '--out', 'templates');
+  expect(component.status, component.stderr).toBe(0);
+  const dir = path.join(cwd, 'templates/item-card');
+  expect(fs.readdirSync(dir).sort()).toEqual(['item-card.css', 'item-card.tsx']);
+  const tsx = fs.readFileSync(path.join(dir, 'item-card.tsx'), 'utf8');
+  expect(tsx).toContain('function ItemCard(');
+  expect(tsx).toContain("import './item-card.css'");
+  expect(tsx).toContain('className="item-card"');
+  expect(fs.readFileSync(path.join(dir, 'item-card.css'), 'utf8')).toContain('--tk-dlite-semantic-color-text-primary');
+  const brand = run('scaffold', 'brand', 'deli', '--template', 'altadena-bagel-co', '--out', 'templates');
+  expect(brand.status, brand.stderr).toBe(0);
+  expect(JSON.parse(fs.readFileSync(path.join(cwd, 'templates/deli.tokens.json'), 'utf8')).deli.$extends)
+    .toBe('{altadena-bagel-co}');
+});
+
+test('config paths are relative to the file, flags to cwd and check inherits build options', () => {
+  const project = path.join(cwd, 'project');
+  fs.mkdirSync(project);
+  fs.writeFileSync(path.join(project, 'dlite.config.json'), JSON.stringify({
+    build: { brand: 'demo.tokens.json', out: 'generated' },
+    'scaffold brand': { out: '.' },
+    'scaffold component': { out: 'ui', template: 'react' },
+    lint: { css: 'generated/web/demo/default/variables.css' },
+  }));
+  const args = ['--config', 'project/dlite.config.json'];
+  for (const command of [['scaffold', 'brand', 'demo'], ['build'], ['check'], ['lint']]) {
+    const result = run(...command, ...args);
+    expect(result.status, result.stderr).toBe(0);
+  }
+  const result = run('scaffold', 'component', 'sample', ...args, '--out', 'override', '--template', 'html');
+  expect(result.status, result.stderr).toBe(0);
+  expect(fs.existsSync(path.join(cwd, 'override/sample/sample.html'))).toBe(true);
+  expect(fs.existsSync(path.join(project, 'ui'))).toBe(false);
+}, 20_000);
+
+test('discovers a config in the working directory', () => {
+  const config = path.join(cwd, 'dlite.config.json');
+  fs.writeFileSync(config, JSON.stringify({ 'scaffold component': { template: 'react', out: 'auto' } }));
+  try {
+    const result = run('scaffold', 'component', 'example');
+    expect(result.status, result.stderr).toBe(0);
+    expect(fs.existsSync(path.join(cwd, 'auto/example/example.tsx'))).toBe(true);
+  } finally {
+    fs.unlinkSync(config);
+  }
+});
+
+test.each(['{', '[]', '{"typo":{}}', '{"build":{"css":"bad"}}', '{"build":{"out":false}}',
+  '{"scaffold component":{"template":"../bad"}}', '{"scaffold brand":{"name":"x"}}', '{"__proto__":{}}'])
+('invalid config %s prevents writes', (contents) => {
+  fs.writeFileSync(path.join(cwd, 'bad.json'), contents);
+  const invalid = run('scaffold', 'component', 'sample', '--out', 'unused', '--config', 'bad.json');
+  expect(invalid.status).toBe(2);
+  expect(invalid.stderr).toContain('bad.json');
+  expect(fs.existsSync(path.join(cwd, 'unused'))).toBe(false);
+});

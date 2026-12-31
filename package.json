@@ -50,6 +50,7 @@
     "preview": "npm run build && vite --config preview/vite.config.ts",
     "build:preview": "npm run build && vite build --config preview/vite.config.ts",
     "test": "vitest run",
+    "test:types": "tsc --noEmit",
     "test:browser": "playwright test",
     "test:update": "vitest run --update",
     "prepare": "husky",

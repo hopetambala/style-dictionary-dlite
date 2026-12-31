@@ -2,6 +2,7 @@
   "name": "@dlite/cli",
   "private": true,
   "type": "module",
+  "exports": "./index.js",
   "scripts": {
     "build": "tsc -p tsconfig.json",
     "test": "vitest run"
