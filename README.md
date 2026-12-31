@@ -328,6 +328,16 @@ On `main`, Pages deploys `preview-dist/`. The release workflow checks commits si
 
 During 0.x, `feat` bumps the patch version and `feat!` bumps the minor version. A `Release-As: x.y.z` footer can specify a higher version. The workflow updates the [changelog](https://github.com/hopetambala/style-dictionary-dlite/blob/main/CHANGELOG.md), tags the release and publishes only the root package. Keep the lockfile committed so CI uses the reviewed Style Dictionary version.
 
+#### Verifying a release
+
+After npm publishes and GitHub receives the tag, the [release workflow](https://github.com/hopetambala/style-dictionary-dlite/actions/workflows/publish.yml) runs a read-only `verify` job. Pull requests and pushes that skip publishing skip these production checks.
+
+- **npm** installs `latest` in a fresh app, checks the version, tarball integrity and provenance against the release, and compares every installed file with the rebuilt package. It exercises the CLI, JavaScript API, React Native exports and a Vite app in Chromium.
+- **Compatibility** compares the previous npm version with the new one, including the Operation Santa fixture and brands extending each bundled brand. Removed paths fail verification. Added files and changed values appear in the report. Vite's content-hashed filenames may change.
+- **Pages** waits for the deployment from the same push, compares every file in `preview-dist/` with its live URL and runs the browser suite on both production pages. A separate pass loads both pages without mocking requests.
+
+Open the job summary for counts and download the `release-verification` artifact for file hashes, differences and browser screenshots. Artifacts last 30 days. Registry and CDN updates can take several minutes. If verification fails after retries, check the reported version, deployment and failing paths. **Rerun only the failed verification job** once the issue clears. The package is already public. A code fix needs a new release.
+
 ## License
 
 Distributed under the [MIT License](https://github.com/hopetambala/style-dictionary-dlite/blob/main/LICENSE).

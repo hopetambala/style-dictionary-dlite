@@ -3,3 +3,5 @@ preview-dist/
 node_modules/
 lib/
 test-results/
+
+/verification/
