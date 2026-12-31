@@ -69,11 +69,11 @@ export const registry = {
       return `Build output matches ${out}`;
     },
   ),
-  'scaffold brand': command('Create a brand with light and dark modes.',
+  'scaffold brand': command('Create a brand extending {global} with light and dark modes.',
     { name: 'argument', out: 'path', template: brandTemplates },
     ({ name, out, template }) => scaffoldBrand(name, out, template), created,
   ),
-  'scaffold component': command('Create a component using semantic CSS variables.',
+  'scaffold component': command('Create plain HTML and CSS using semantic variables.',
     { name: 'argument', out: 'path', template: componentChoices },
     ({ name, out, template }) => scaffoldComponent(name, out, template), created,
   ),

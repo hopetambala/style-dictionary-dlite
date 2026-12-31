@@ -318,11 +318,13 @@ npx dlite-tokens build --brand brand/acme.tokens.json --out brand/generated
 npx dlite-tokens scaffold component order-card --out src/components
 ```
 
-- `scaffold brand` creates `brand/acme.tokens.json` with a default theme and light and dark modes. It extends `{puente}` so the starter passes the contrast checks. You can change `$extends` and override individual tokens.
-- `scaffold component` creates `order-card/order-card.html` and `order-card/order-card.css` under the output directory. Load the CSS alongside your brand’s `variables.css` and use the HTML fragment in your app.
+- `scaffold brand` creates `brand/acme.tokens.json` with a default theme and light and dark modes. It inherits `{global}` with empty light and dark overrides. Add your own tokens under `themes.default.modes`.
+- `scaffold component` creates `order-card/order-card.html` and `order-card/order-card.css` under the output directory. Load the CSS alongside your brand’s `variables.css` and use the plain HTML fragment in any app.
 - Both scaffolds accept lowercase names like `acme` or `order-card` and refuse to overwrite existing work. Brand names must be distinct from bundled brands and token tiers. Brand, theme and mode names in a token file must each be a single path segment.
 
-For an app that commits generated files, run these commands after `npm ci` in CI. Run `check` before any step that regenerates those files.
+For an app that commits generated files, run `check` after `npm ci` and before any step that regenerates those files.
+
+**Contrast on a new brand.** The unmodified global colors build successfully. The AA linter flags warning text on the light warning background (4.36:1) and danger text on the dark raised and sunken surfaces (4.46:1). Customize `feedback-warning-fg` and `feedback-danger` in your brand and run `lint` on both modes before using it as a required CI check.
 
 ```sh
 npx dlite-tokens check --brand brand/acme.tokens.json --out brand/generated
@@ -332,14 +334,7 @@ npx dlite-tokens lint --css brand/generated/web/acme/default/variables.dark.css
 
 `check` builds in a temporary directory and compares each expected web and React Native file byte for byte. It reports missing or changed files, ignores extra files and leaves your output directory untouched. `lint` checks one generated stylesheet against the contrast report’s AA pairs. It fails on missing hex colors and low contrast. Exit codes are `0` for success, `1` for failed checks or file and build errors, and `2` for invalid arguments.
 
-#### Templates
-
-Run `npx dlite-tokens scaffold component --list-templates` or `npx dlite-tokens scaffold brand --list-templates` to see the choices. Templates ship with the CLI and run offline.
-
-| Command | Default | Alternative |
-| --- | --- | --- |
-| `scaffold component` | `html` writes an HTML fragment and CSS | `--template react` writes a named TSX component and imports its CSS. Use a React project with the automatic JSX runtime. |
-| `scaffold brand` | `puente` | `--template altadena-bagel-co` changes the inherited brand. Provide fonts in your app. |
+The CLI ships two offline templates. `scaffold brand` uses `global` and `scaffold component` uses `html`. Run either command with `--list-templates` to inspect its template.
 
 #### Project defaults
 
@@ -350,11 +345,11 @@ Place `dlite.config.json` in the directory where you run the CLI, or pass `--con
   "build": { "brand": "brand/acme.tokens.json", "out": "brand/generated" },
   "lint": { "css": "brand/generated/web/acme/default/variables.css" },
   "scaffold brand": { "out": "brand" },
-  "scaffold component": { "out": "src/components", "template": "react" }
+  "scaffold component": { "out": "src/components" }
 }
 ```
 
-With that file, `npx dlite-tokens build` compiles Acme, `npx dlite-tokens check` verifies it and `npx dlite-tokens scaffold component order-card` creates a React component. Use `--template html` to override the default for one invocation.
+With that file, `npx dlite-tokens build` compiles Acme, `npx dlite-tokens check` verifies it and `npx dlite-tokens scaffold component order-card` creates HTML and CSS under `src/components/order-card/`.
 
 `check` inherits `build` settings and accepts its own `"check"` section for overrides. Explicit flags win. Paths in JSON resolve from the config directory. Paths on the command line resolve from the working directory. Invalid JSON, unknown commands or options, empty values and unsupported templates fail before any writes. Use `npx dlite-tokens build --help` for command-specific usage.
 

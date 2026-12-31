@@ -14,7 +14,9 @@ test('the workspace exposes typed commands independently of argv and the process
   expectTypeOf(registry.build.run).returns.toEqualTypeOf<Promise<BuildBrandResult>>();
   expectTypeOf(registry.check.run).returns.toEqualTypeOf<Promise<string[]>>();
   expectTypeOf(registry['scaffold component'].run).parameter(0)
-    .toEqualTypeOf<{ name: string; out: string; template?: 'html' | 'react' }>();
+    .toEqualTypeOf<{ name: string; out: string; template?: 'html' }>();
+  expectTypeOf(registry['scaffold brand'].run).parameter(0)
+    .toEqualTypeOf<{ name: string; out: string; template?: 'global' }>();
   const result = await registry['scaffold component'].run({ name: 'card', out: output });
   expect(result).toEqual({ created: path.join(output, 'card') });
   expect(fs.existsSync(path.join(result.created, 'card.html'))).toBe(true);
@@ -33,6 +35,7 @@ test('registry rejects invalid inputs from non-CLI callers before writing', asyn
 
 test('direct builds return structured results without logging to the host process', async () => {
   const { created } = await registry['scaffold brand'].run({ name: 'sample', out: output });
+  expect(JSON.parse(fs.readFileSync(created, 'utf8')).sample.$extends).toBe('{global}');
   const out = path.join(output, 'generated');
   const log = vi.spyOn(console, 'log').mockImplementation(() => {});
   try {

@@ -105,10 +105,14 @@ describe('npm pack contents', () => {
     const cli = 'node_modules/style-dictionary-dlite-tokens/lib/cli.js';
     expect(run(cli, 'lint', '--css', css)).toContain('AA');
     fs.writeFileSync(path.join(consumer, 'dlite.config.json'), JSON.stringify({
-      'scaffold component': { out: 'components', template: 'react' },
+      'scaffold component': { out: 'components', template: 'html' },
+      'scaffold brand': { out: 'brands' },
     }));
     run(cli, 'scaffold', 'component', 'sample');
-    expect(fs.readFileSync(path.join(consumer, 'components/sample/sample.tsx'), 'utf8')).toContain('function Sample(');
+    expect(fs.readdirSync(path.join(consumer, 'components/sample')).sort()).toEqual(['sample.css', 'sample.html']);
+    run(cli, 'scaffold', 'brand', 'sample');
+    const brand = JSON.parse(fs.readFileSync(path.join(consumer, 'brands/sample.tokens.json'), 'utf8'));
+    expect(brand.sample.$extends).toBe('{global}');
   });
 
   test('the CLI is executable through bin', () => {
