@@ -1,0 +1,104 @@
+.showcase { width: 100%; max-width: 630px; margin: auto; container-type: inline-size }
+.deck { aspect-ratio: 600/430; position: relative; isolation: isolate; --ink: #191915; color: var(--ink) }
+.deck::before {
+  content: '';
+  position: absolute;
+  inset: 74% 1% 3% 5%;
+  border-radius: 50%;
+  transform: rotate(-3deg);
+  background: radial-gradient(circle, var(--ink) 24%, transparent 28%) 0 0/4px 4px;
+  mask-image: radial-gradient(closest-side, black 55%, transparent 100%);
+}
+.sheet {
+  width: 80%;
+  aspect-ratio: 1.54;
+  position: absolute;
+  border: max(1.75px, .43cqw) solid;
+  border-radius: 3cqw;
+  box-shadow: .52cqw .95cqw var(--ink);
+  overflow: hidden;
+}
+.sheet::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: url(./art/grain.svg);
+  opacity: .15;
+  mix-blend-mode: multiply;
+  pointer-events: none;
+}
+.back { background: #ab95ff; transform: rotate(11deg); top: 10%; left: 14% }
+.middle { background: #7adac0; transform: rotate(2deg); top: 13%; left: 10.5% }
+.back::before, .middle::before {
+  content: '';
+  position: absolute;
+  inset: 4.9% 3.2%;
+  border: .22cqw solid;
+  border-radius: 1.3cqw;
+}
+.specimen {
+  top: 17%;
+  left: 6%;
+  padding: 3.9cqw 4.5cqw;
+  background-color: var(--card, #ffe578);
+  text-align: left;
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  transform: rotate(-7deg);
+  transition: transform .28s;
+}
+.edition, .typeface, #palette, #serial { display: flex; align-items: center }
+.edition { justify-content: space-between; font-size: 3.5cqw }
+#serial, #font { font: bold 2.25cqw/1 var(--mono); letter-spacing: .065em; text-transform: uppercase }
+#serial::before {
+  content: '';
+  width: 3.8cqw;
+  aspect-ratio: 1;
+  margin-right: 1.5cqw;
+  background: currentColor;
+  mask: url(./art/mark.svg) center/cover;
+}
+.identity { align-self: center; padding-bottom: 1.65cqw; font-weight: 700; font-family: var(--face), serif }
+#brand { font-size: var(--size); line-height: .99; letter-spacing: -.033em; margin-left: -.038em; display: block; max-width: 42cqw }
+#palette { gap: 1cqw; margin-top: 3.2cqw }
+#palette span { width: 5.6cqw; height: 5.6cqw; border: max(1px,.29cqw) solid; border-radius: 50% }
+#illustration { position: absolute; width: 41%; top: 12%; right: 2.2% }
+.typeface { border-top: .22cqw solid; gap: 1.7cqw; padding-top: 1.8cqw }
+.typeface b { font: 700 4.4cqw/1 var(--face), serif; letter-spacing: -.05em }
+#font { font-size: 2cqw }
+.typeface::after {
+  content: '';
+  height: 4.2cqw;
+  width: 15.4cqw;
+  margin-left: auto;
+  background: repeating-linear-gradient(90deg, currentColor 0 .28cqw, transparent .28cqw .6cqw, currentColor .6cqw 1.3cqw, transparent 1.3cqw 1.6cqw, currentColor 1.6cqw 1.85cqw, transparent 1.85cqw 2.4cqw, currentColor 2.4cqw 2.85cqw, transparent 2.85cqw 3.1cqw);
+}
+.controls, #indicators { display: flex; align-items: center; justify-content: center }
+.controls { margin-top: 4cqw; gap: 17px }
+.controls > button {
+  width: 41px;
+  height: 41px;
+  border: 1px solid;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+}
+.controls > button:first-child .arrow { transform: rotate(180deg) }
+.controls > button:hover { color: var(--paper); background-color: var(--ink); border-color: var(--ink) }
+#indicators button { width: 24px; height: 40px; display: grid; place-items: center }
+#indicators button::before { content: ''; width: 9px; height: 9px; border-radius: 50%; background: #cccac3 }
+#indicators button:hover::before { background: var(--ink) }
+#indicators [aria-pressed=true]::before { background: var(--accent); width: 12px; height: 12px }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%) }
+@media (prefers-reduced-motion: no-preference) {
+  .specimen:hover { transform: rotate(-5deg) translateY(-1.5cqw) }
+  .specimen.deal { animation: deal .32s ease-out }
+  @keyframes deal { from { transform: rotate(0deg) translate(2cqw, -2cqw) } }
+}
+@media (max-width: 850px) {
+  .showcase { max-width: 510px }
+}
+
+[data-brand] .back { background: var(--primary) }
+[data-brand] .middle { background: var(--secondary) }
+[data-brand="sneaks"] .middle { background: #e0e0e0 }

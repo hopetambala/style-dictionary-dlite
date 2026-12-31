@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 220 234" stroke="#191915" fill="#fffcf0" stroke-linecap="round" stroke-linejoin="round" stroke-width="3.6">
+  <defs>
+    <pattern id="dots" width="3.6" height="3.6" patternUnits="userSpaceOnUse"><circle cx="1.8" cy="1.8" r="1.15" fill="#191915" stroke="none"/></pattern>
+    <path id="star" d="M0-15Q1.5-1.7 11 0 1.5 1.3 0 15-1.5 1.3-11 0-1.5-1.7 0-15Z" stroke-width="1.6" fill="#191915"/>
+  </defs>
+  <use href="#star" x="25" y="48"/>
+  <use href="#star" x="177" y="30"/>
+  <use href="#star" transform="translate(194 46) scale(.54)"/>
+  <use href="#star" transform="translate(195 153) scale(.72)"/>
+  <use href="#star" transform="translate(21 175) scale(.55)"/>
+  <ellipse cx="104" cy="216" rx="74" ry="5" fill="#191915" stroke="none"/>
+  <!-- Stride and arms -->
+  <path d="M95 132Q91 168 56 178m55-46q-1 35 30 55M61 96q-45 1-35 37m118-29q31 40 45-1" fill="none" stroke-width="10"/>
+  <path d="m55 166 12 21-10 5-14-22Z"/>
+  <path d="M56 167c4-4 19 17 13 21-7 5-20-14-13-21Z"/>
+  <path d="M51 162q-5-5-13-2c-13 5-9 27-1 39 11 18 29 15 34 8 5-9-4-22-17-21 4-15-1-22-3-24Z"/>
+  <path d="M38 160c-10 14 6 54 33 44M55 183l-8 3m11 0-7 4M28 184l-8-1m10 7-15 2" fill="none" stroke-width="2.6"/>
+  <path d="m124 183 17-14 13 14-18 11Z"/>
+  <path d="M122 181c-5-6 18-21 23-15s-18 21-23 15Z"/>
+  <path d="M130 191c-4-6 11-19 17-16l6 2c-2-18 20-19 27-7 8 15-3 27-17 35-9 5-17 7-21 3Z"/>
+  <path d="M138 203c15-1 43-20 39-36m-28 13 7 4m-4-7 7 3" fill="none" stroke-width="2.6"/>
+  <!-- Cuffs and gloves -->
+  <path d="M20 135c-12 7-4 24 4 23 4 6 13 4 13 0 8 4 15-5 11-11 5-2 6-8 0-13l-11-6Z"/>
+  <path d="m25 158-2-7m14 7-2-8m13-3q-7 1-11-6" fill="none" stroke-width="2.6"/>
+  <rect x="13" y="124" width="27" height="10" rx="5" transform="rotate(-16 26 129)"/>
+  <path d="M176 102c-4-4-12-15-6-21 4-4 10 1 13 4l6-17c4-11 13-7 11 2l-3 11c16-11 22 1 12 8 7 4 2 13-6 15l-8 6Z"/>
+  <path d="M183 85q11 5 5 13m21-9c-4-4-15 1-12 7 1 3 5 3 8 1" fill="none" stroke-width="2.7"/>
+  <rect x="171" y="102" width="29" height="10" rx="5" transform="rotate(23 185 107)"/>
+  <!-- Daisy -->
+  <path d="M81 34C72 3 115-5 119 28c16-30 50-4 29 20 34-7 39 37 6 37 31 15 6 51-20 29 8 32-36 39-37 6-14 32-52 7-29-19-33 9-40-35-7-36C29 51 54 14 81 34Z" transform="translate(-4 7) rotate(-8 108 75) scale(1.01)"/>
+  <path d="M52 85q5 19 20 18l4-12m-9 20q-10 25 19 21l1-17m10 10q13 25 32 3l-5-15m6 4q25 12 29-9l-18-8" fill="url(#dots)" stroke="none"/>
+  <g transform="rotate(9 104 82)">
+    <circle cx="104" cy="82" r="43" fill="#ffcf31"/>
+    <path d="M65 68a42 42 0 0 0 76 34Q87 140 65 68Z" fill="url(#dots)" stroke="none"/>
+    <g fill="#191915" stroke="none">
+      <ellipse cx="94" cy="73" rx="5.4" ry="12"/>
+      <ellipse cx="117" cy="73" rx="5.4" ry="12"/>
+      <ellipse cx="80" cy="88" rx="8" ry="4.7" fill="#ff8f72"/>
+      <ellipse cx="132" cy="88" rx="8" ry="4.7" fill="#ff8f72"/>
+    </g>
+    <path d="M81 91q24 38 49-1m-53 4 7-6m42-1 7 6" fill="none"/>
+  </g>
+</svg>

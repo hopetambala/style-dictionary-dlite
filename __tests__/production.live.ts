@@ -2,8 +2,8 @@ import { expect, test } from '@playwright/test';
 import { readFileSync } from 'node:fs';
 
 // The regular suite simulates failed and delayed requests. This pass leaves
-// every live request alone, including fonts, and records both rendered pages.
-test('the catalog and contrast report load without request or page errors', async ({ page }, info) => {
+// every live request alone, including fonts, and records each rendered page.
+test('all dLite pages load without request or page errors', async ({ page }, info) => {
   const { brands } = JSON.parse(readFileSync('dist/web/manifest.json', 'utf8'));
   const errors: string[] = [];
   page.on('pageerror', error => errors.push(error.message));
@@ -13,6 +13,18 @@ test('the catalog and contrast report load without request or page errors', asyn
   });
 
   await page.goto('./', { waitUntil: 'networkidle' });
+  await expect(page.getByRole('link', { name: 'Explore Kooky tokens' })).toBeVisible();
+  await page.screenshot({ path: info.outputPath('home.png') });
+  await page.getByRole('link', { name: 'Get the CLI' }).click();
+  await page.waitForLoadState('networkidle');
+  await expect(page.getByRole('heading', { name: 'Install the CLI' })).toBeVisible();
+  await page.screenshot({ path: info.outputPath('cli.png') });
+  await page.getByRole('link', { name: 'Design System', exact: true }).click();
+  await page.waitForLoadState('networkidle');
+  await expect(page.locator('#value')).toHaveText(/^#[a-f0-9]{6}$/i);
+  await page.screenshot({ path: info.outputPath('design-system.png') });
+  await page.getByRole('link', { name: 'Token catalog', exact: true }).first().click();
+  await page.waitForLoadState('networkidle');
   await expect(page.locator('#brand-select option')).toHaveCount(brands.length);
   await expect(page.locator('#brand-signature .chip')).toBeVisible();
   await page.screenshot({ path: info.outputPath('catalog.png') });

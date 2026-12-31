@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 220 234" stroke="#191915" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" fill="#fff7db">
+  <defs>
+    <pattern id="dots" width="4" height="4" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1.15" stroke="none" fill="#191915"/></pattern>
+    <path id="bun" fill-rule="evenodd" d="M28 118c0-45 29-75 81-75 47 0 84 24 84 68 0 41-32 68-83 68-43 0-82-19-82-61Zm64-5c0 15 37 16 37-1 0-15-37-13-37 1Z"/>
+    <path id="star" d="M0-15Q1-2 11 0 1 2 0 15-1 2-11 0-1-2 0-15Z" fill="#191915" stroke-width="2"/>
+  </defs>
+  <ellipse cx="106" cy="214" rx="73" ry="5" fill="#191915" stroke="none"/>
+  <g transform="rotate(-12 110 111)">
+    <use href="#bun" y="23" fill="#e79447"/>
+    <use href="#bun" y="22" fill="url(#dots)"/>
+    <use href="#bun" y="11"/>
+    <use href="#bun" fill="#f7b766"/>
+    <path d="M31 107q-2 63 69 69 73 4 90-51-41 40-81 36-56-1-78-54Z" fill="url(#dots)" stroke="none"/>
+    <path d="M53 85l-3 4m13-17 4 2m17-12 4-2m22 1 4 2m26 0 3 4m20 10-4 3m14 11 3 2M70 94l4 1m24-15-2 3m25 0 4-1m19 13-4 3m34 19 2-3m-123 3 4-1m9 21 3 3m18 4 4-2m34 6 4-1m17-11 4 1" stroke="#fffbed" stroke-width="5.5"/>
+    <path d="M49 98l-2 4m13-15 1 3m15-19 3 3m10-3 4-1m11-15 2 2m26 10-4 2m22-1 4 2m-33-17 5 2m18 28 3 2m16 17 3-3m-62 46 3 3m-27-14 3-2m76-8 3 2" stroke-width="3.5"/>
+  </g>
+  <use href="#star" x="34" y="50"/>
+  <use href="#star" x="183" y="32"/>
+  <use href="#star" transform="translate(195 174) scale(.7)"/>
+  <path d="m83 32-4-12m12 9 4-15m-24 24-9-7" fill="none"/>
+</svg>

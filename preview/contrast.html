@@ -3,7 +3,9 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>dlite Contrast</title>
+  <title>Contrast report · dLite Design System</title>
+  <link rel="stylesheet" href="./brand.css">
+  <link rel="license" href="./fonts/SourceSerif4-OFL.txt" title="Source Serif 4 font license">
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700&family=Source+Code+Pro:wght@400;500&display=swap" rel="stylesheet" />
@@ -24,6 +26,9 @@
     *, *::before, *::after { box-sizing: border-box; }
     body { margin: 0; background: var(--page-bg); color: var(--page-fg); font: 15px/1.5 'Plus Jakarta Sans', system-ui, sans-serif; }
     a { color: inherit; }
+    :root[data-brand] { --page-bg: var(--ground, var(--paper)); --page-fg: var(--ink); --page-muted: var(--ink); --page-card: white; --page-line: #b0b0aa; --ok: #166534; --ok-bg: #dcfce7; --aaa: #1e3a8a; --aaa-bg: #dbeafe; --bad: #991b1b; --bad-bg: #fee2e2; color-scheme: light }
+    [data-brand] header h1 { font-family: var(--heading), sans-serif; color: var(--accent, var(--primary)) }
+    [data-brand] header p { font-family: var(--body), serif }
     .wrap { max-width: 1400px; margin: 0 auto; padding: 24px 16px 64px; display: grid; gap: 24px; }
     header { display: grid; gap: 8px; }
     h1 { margin: 0; font-size: clamp(22px, 3vw, 30px); line-height: 1.2; }
@@ -90,7 +95,7 @@
       <p class="lede">Every brand × mode, painted with its built tokens. Ratios are WCAG 2.2 contrast, computed live from <code>dist/web/*/variables*.css</code>.
         Text needs 4.5:1 (AA) or 7:1 (AAA). Control boundaries, focus rings and button fills need 3:1 against the surface.
         Rows marked “not defined” use the fallback a consumer would reach for today.</p>
-      <p class="lede"><a href="./index.html">← Token preview</a></p>
+      <p class="lede"><a href="./catalog.html">← Token preview</a> · <a href="./design-system.html#accessibility">Accessibility guide</a> · <a href="./">dLite home</a></p>
     </header>
     <div class="controls" role="group" aria-label="Filters">
       <label>Brand <select id="brand"><option value="">All brands</option></select></label>
