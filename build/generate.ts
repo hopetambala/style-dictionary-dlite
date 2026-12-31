@@ -2,7 +2,7 @@ import StyleDictionary from 'style-dictionary';
 import fs from 'node:fs';
 import path from 'node:path';
 import type { TokenTree } from './types.ts';
-import { resolveExtends, extractTokens, discoverThemes } from './tokens.ts';
+import { deepMerge, resolveExtends, extractTokens, discoverThemes } from './tokens.ts';
 import './transforms/index.ts';
 import './formats/index.ts';
 import { webPlatform, webGlobalPlatform, reactNativePlatform } from './platform/index.ts';
@@ -14,7 +14,21 @@ import { webPlatform, webGlobalPlatform, reactNativePlatform } from './platform/
  */
 
 export function resolveDocument(doc: TokenTree): TokenTree {
-  return resolveExtends(doc, doc) as TokenTree;
+  // These brands shipped the original semantic colors before global added
+  // its AA overrides. Preserve only those inherited tokens. Apply them before
+  // resolving $extends so descendants inherit the same colors and explicit
+  // brand and theme choices still win.
+  const colors = (doc.semantic as TokenTree | undefined)?.color as TokenTree | undefined;
+  const root = { ...doc };
+  if (colors) {
+    const warning = { 'feedback-warning-fg': colors['feedback-warning-fg'] };
+    const feedback = { ...warning, 'feedback-danger': colors['feedback-danger'] };
+    for (const [name, color] of Object.entries({ kooky: warning, sneaks: feedback, survivor: feedback })) {
+      const brand = doc[name] as TokenTree | undefined;
+      if (brand?.$extends === '{global}') root[name] = deepMerge({ color }, brand);
+    }
+  }
+  return resolveExtends(root, root) as TokenTree;
 }
 
 function sortedCombos(brand: TokenTree) {
@@ -24,19 +38,19 @@ function sortedCombos(brand: TokenTree) {
 }
 
 /** CSS per brand/theme/mode under `<distDir>/web/<brand>/<theme>/`. */
-export async function buildWeb(resolved: TokenTree, brandNames: string[], distDir: string): Promise<void> {
+export async function buildWeb(resolved: TokenTree, brandNames: string[], distDir: string, quiet = false): Promise<void> {
   const primitives = (resolved.primitive ?? {}) as TokenTree;
 
   for (const brandName of brandNames) {
     for (const { theme, mode } of sortedCombos(resolved[brandName] as TokenTree)) {
-      console.log(`\n==============================================`);
-      console.log(`\nProcessing web: [${brandName}] [${theme}] [${mode}]`);
+      if (!quiet) console.log(`\n==============================================\n\nProcessing web: [${brandName}] [${theme}] [${mode}]`);
 
       const tokens = extractTokens(resolved, brandName, theme, mode, primitives);
 
       const sd = new StyleDictionary({
         tokens,
         usesDtcg: true,
+        log: { verbosity: quiet ? 'silent' : 'default' },
         platforms: webPlatform(brandName, theme, mode, distDir),
       } as any);
 
@@ -46,20 +60,20 @@ export async function buildWeb(resolved: TokenTree, brandNames: string[], distDi
 }
 
 /** Brand-independent web outputs: `<distDir>/web/custom-media.css` and `breakpoints.json`. */
-export async function buildWebGlobal(resolved: TokenTree, distDir: string): Promise<void> {
-  console.log(`\n==============================================`);
-  console.log(`\nProcessing web: [global]`);
+export async function buildWebGlobal(resolved: TokenTree, distDir: string, quiet = false): Promise<void> {
+  if (!quiet) console.log(`\n==============================================\n\nProcessing web: [global]`);
   const semantic = (resolved.semantic ?? {}) as TokenTree;
   const sd = new StyleDictionary({
     tokens: { breakpoint: structuredClone(semantic.breakpoint) },
     usesDtcg: true,
+    log: { verbosity: quiet ? 'silent' : 'default' },
     platforms: webGlobalPlatform(distDir),
   } as any);
   await sd.buildAllPlatforms();
 }
 
 /** Combined JS + .d.ts per brand/theme under `<distDir>/rn/<brand>/<theme>/`. */
-export async function buildReactNative(resolved: TokenTree, brandNames: string[], distDir: string): Promise<void> {
+export async function buildReactNative(resolved: TokenTree, brandNames: string[], distDir: string, quiet = false): Promise<void> {
   const primitives = (resolved.primitive ?? {}) as TokenTree;
 
   for (const brandName of brandNames) {
@@ -72,8 +86,7 @@ export async function buildReactNative(resolved: TokenTree, brandNames: string[]
 
     for (const theme of Array.from(themeMap.keys()).sort()) {
       const modes = themeMap.get(theme)!.sort();
-      console.log(`\n==============================================`);
-      console.log(`\nProcessing react-native: [${brandName}] [${theme}]`);
+      if (!quiet) console.log(`\n==============================================\n\nProcessing react-native: [${brandName}] [${theme}]`);
 
       // Build each mode to a temp JSON file
       for (const mode of modes) {
@@ -82,6 +95,7 @@ export async function buildReactNative(resolved: TokenTree, brandNames: string[]
         const sd = new StyleDictionary({
           tokens,
           usesDtcg: true,
+          log: { verbosity: quiet ? 'silent' : 'default' },
           platforms: reactNativePlatform(brandName, theme, mode, distDir),
         } as any);
 
@@ -138,10 +152,10 @@ export async function buildReactNative(resolved: TokenTree, brandNames: string[]
       // Clean up temp files
       fs.rmSync(tmpDir, { recursive: true, force: true });
 
-      for (const mode of modes) {
-        console.log(`✔︎ rn/${brandName}/${theme}/${mode}.js`);
+      if (!quiet) {
+        for (const mode of modes) console.log(`✔︎ rn/${brandName}/${theme}/${mode}.js`);
+        console.log(`✔︎ rn/${brandName}/${theme}/index.js`);
       }
-      console.log(`✔︎ rn/${brandName}/${theme}/index.js`);
     }
   }
 }

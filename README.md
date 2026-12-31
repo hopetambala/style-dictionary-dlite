@@ -1,185 +1,118 @@
-[![Release & Publish](https://github.com/hopetambala/style-dictionary-dlite/actions/workflows/publish.yml/badge.svg)](https://github.com/hopetambala/style-dictionary-dlite/actions/workflows/publish.yml)
-# dLite Tokens and CSS classes — Multi-Brand, Multi-Theme Design Foundation
+<a id="readme-top"></a>
 
-[Head to this page to checkout what's available!](https://hopetambala.github.io/style-dictionary-dlite/)
+<div align="center">
+  <h1>dLite</h1>
+  <p>Design tokens, CSS classes and typed React Native values for multi-brand apps.</p>
+  <p>
+    <a href="https://www.npmjs.com/package/style-dictionary-dlite-tokens"><img src="https://img.shields.io/npm/v/style-dictionary-dlite-tokens" alt="Latest npm version"></a>
+    <a href="https://github.com/hopetambala/style-dictionary-dlite/actions/workflows/publish.yml"><img src="https://github.com/hopetambala/style-dictionary-dlite/actions/workflows/publish.yml/badge.svg" alt="Release and publish status"></a>
+    <a href="https://github.com/hopetambala/style-dictionary-dlite/actions/workflows/pages.yml"><img src="https://github.com/hopetambala/style-dictionary-dlite/actions/workflows/pages.yml/badge.svg" alt="Preview deployment status"></a>
+  </p>
+  <p>
+    <strong><a href="https://hopetambala.github.io/style-dictionary-dlite/">Explore the token catalog</a></strong>
+    · <a href="https://hopetambala.github.io/style-dictionary-dlite/contrast.html">Compare contrast</a>
+    · <a href="#dlite-cli">CLI guide</a>
+    · <a href="https://github.com/hopetambala/style-dictionary-dlite/issues/new?labels=bug">Report a bug</a>
+    · <a href="https://github.com/hopetambala/style-dictionary-dlite/issues/new?labels=enhancement">Request a feature</a>
+  </p>
+</div>
 
-Design tokens built with [Style Dictionary v5](https://styledictionary.com/) following the [W3C Design Tokens Format Module 2025.10](https://www.designtokens.org/tr/2025.10/format/) spec, including the [DTCG 2025.10 Color Module](https://www.designtokens.org/tr/2025.10/color/) (sRGB object format).
+<details>
+  <summary>Table of Contents</summary>
+  <ol>
+    <li><a href="#about-the-project">About the project</a></li>
+    <li><a href="#getting-started">Getting started</a></li>
+    <li>
+      <a href="#usage">Usage</a>
+      <ul>
+        <li><a href="#web">Web</a> and <a href="#react-native">React Native</a></li>
+        <li><a href="#discovering-bundled-brands-and-themes">Brands and themes</a></li>
+        <li><a href="#dlite-cli">dLite CLI</a> and <a href="#project-defaults">project defaults</a></li>
+        <li><a href="#building-your-own-brand-from-the-package">Build a brand with JavaScript</a></li>
+        <li><a href="#accessibility-and-layout-tokens">Accessibility and layout</a></li>
+      </ul>
+    </li>
+    <li><a href="#architecture">Architecture</a></li>
+    <li><a href="#roadmap">Roadmap</a></li>
+    <li><a href="#contributing">Contributing</a> and <a href="#releasing">releasing</a></li>
+    <li><a href="#license">License</a></li>
+    <li><a href="#contact">Contact</a></li>
+    <li><a href="#acknowledgments">Acknowledgments</a></li>
+  </ol>
+</details>
 
-## Architecture
+## About the Project
 
-```
-tokens/
-├── globals/
-│   ├── primitives.tokens.json   ← Raw values grouped by DTCG type
-│   ├── semantic.tokens.json     ← Semantic decisions referencing primitives
-│   └── global.tokens.json       ← Composes semantic via $extends
-└── brands/
-    ├── puente.tokens.json       ← Brand: $extends global, themes + modes
-    └── survivor.tokens.json     ← Brand: $extends global, themes + modes
-```
+dLite lets you switch a product’s visual identity without renaming tokens in your components. For example, a heading can use `--tk-dlite-semantic-color-text-primary` across every brand, theme and mode. The active stylesheet supplies its value.
 
-### Token Tiers
+The package includes five brands and seven themes, each with light and dark modes. You can use the compiled files directly or [build your own brand](#dlite-cli) from the shared defaults.
 
-**Primitives** — Context-free raw values organized by DTCG specification type:
+### Built With
 
-| Group | `$type` | Examples |
-|-------|---------|----------|
-| `primitive.color` | `color` | white, black, neutral.100–900, blue, green, red, etc. |
-| `primitive.dimension` | `dimension` | font-size, letter-spacing, radius |
-| `primitive.fontWeight` | `fontWeight` | regular (400), medium, semibold, bold |
-| `primitive.number` | `number` | opacity, line-height |
-| `primitive.shadow` | `shadow` | 100, 200, 300, 400 |
+[Style Dictionary 5](https://styledictionary.com/) compiles the tokens. [TypeScript](https://www.typescriptlang.org/) powers the compiler and CLI. [Vite](https://vite.dev/) builds the interactive catalog and contrast report.
 
-Colors use the DTCG 2025.10 sRGB object format:
+## Getting Started
 
-```json
-{
-  "$value": {
-    "colorSpace": "srgb",
-    "components": [0.1176, 0.3843, 0.9098],
-    "hex": "#1e62e8"
-  }
-}
-```
+### Prerequisites
 
-**Semantic** — Purpose-driven tokens that reference primitives. Dark mode values are co-located on each token via `$extensions.mode`:
+Use Node.js 22 or newer and npm. For local development with Vite, use Node.js 22.12 or newer.
 
-```json
-{
-  "primary": {
-    "$value": "{primitive.color.blue.500}",
-    "$extensions": { "mode": { "dark": "{primitive.color.blue.400}" } }
-  }
-}
-```
+### Installation
 
-The `$value` is the default (light). `$extensions.mode.dark` only appears when the dark value differs.
+Install the package and its Style Dictionary peer in your app.
 
-**Global** — Composes primitives + semantic via `$extends`, serving as the inheritance root for all brands.
-
-### Brands, Themes, and Modes
-
-| Concept | Description | Example |
-|---------|-------------|---------|
-| **Brand** | A company or product | puente, survivor |
-| **Theme** | A visual variation | default, winter-holiday |
-| **Mode** | Light/dark appearance | light, dark |
-
-- **Globals** have modes (light/dark) but no themes
-- **Brands** have themes, and each theme has modes
-
-```json
-{
-  "survivor": {
-    "$extends": "{global}",
-    "themes": {
-      "default": {
-        "modes": {
-          "light": {},
-          "dark": {}
-        }
-      },
-      "winter-holiday": {
-        "modes": {
-          "light": {
-            "color": {
-              "$type": "color",
-              "primary": {
-                "$value": "{primitive.color.green.600}",
-                "$extensions": { "mode": { "dark": "{primitive.color.green.400}" } }
-              },
-              "secondary": {
-                "$value": "{primitive.color.yellow.600}",
-                "$extensions": { "mode": { "dark": "{primitive.color.yellow.400}" } }
-              }
-            }
-          },
-          "dark": {}
-        }
-      }
-    }
-  }
-}
+```sh
+npm install style-dictionary-dlite-tokens "style-dictionary@^5.3.3"
 ```
 
-### How it works
-
-At build time, `build.ts`:
-
-1. Loads all `.tokens.json` files into a single document
-2. Resolves chained `$extends` references (deep merge per W3C spec §6.4)
-3. For each brand, discovers all theme × mode combinations
-4. Applies inline `$extensions.mode` overrides for the current mode (both on global tokens and brand theme overrides)
-5. Merges brand theme overrides on top of the resolved globals
-6. Feeds the resolved token set to Style Dictionary for platform output (CSS, React Native)
-
-### Output
-
-```
-dist/web/
-├── custom-media.css               ← breakpoints as @custom-media (all brands)
-├── breakpoints.json               ← breakpoints as px numbers, for JS
-├── manifest.json                  ← catalog of bundled brands and themes
-├── puente/
-│   └── default/
-│       ├── variables.css          ← light mode CSS custom properties
-│       ├── variables.dark.css     ← dark mode
-│       ├── reset.css              ← global CSS reset
-│       ├── utilities.css          ← pure CSS utilities (layout, text)
-│       ├── primitives.css         ← primitive token classes (colors, weights)
-│       ├── semantics.css          ← semantic token classes (spacing, typography)
-│       └── components.css         ← compound component classes (buttons, inputs)
-└── survivor/
-    ├── default/
-    │   ├── variables.css
-    │   ├── variables.dark.css
-    │   ├── reset.css
-    │   ├── utilities.css
-    │   ├── primitives.css
-    │   ├── semantics.css
-    │   └── components.css
-    ├── jungle/
-    │   ├── variables.css
-    │   ├── variables.dark.css
-    │   ├── reset.css
-    │   ├── utilities.css
-    │   ├── primitives.css
-    │   ├── semantics.css
-    │   └── components.css
-    └── winter-holiday/
-        ├── variables.css
-        ├── variables.dark.css
-        ├── reset.css
-        ├── utilities.css
-        ├── primitives.css
-        ├── semantics.css
-        └── components.css
-```
-
-### Naming Convention
-
-**CSS variables** use a fixed `tk-dlite` prefix with the token tier:
-
-```css
---tk-dlite-primitive-color-blue-500: #3d80fc;
---tk-dlite-semantic-color-primary: #3d80fc;
---tk-dlite-semantic-typography-size-400: 1rem;
-```
-
-**CSS classes** use prefixes based on their source:
-
-| File | Prefix | Example |
-|------|--------|---------|
-| utilities.css | `cl-dlite-` | `.cl-dlite-flex` |
-| primitives.css | `cl-dlite-prim-` | `.cl-dlite-prim-bg-blue-500` |
-| semantics.css | `cl-dlite-sem-` | `.cl-dlite-sem-p-400` |
-| components.css | `cl-dlite-` | `.cl-dlite-btn-primary` |
+If you’re working on dLite itself, start with [local development](#local-development).
 
 ## Usage
 
+### Web
+
+In an app that bundles CSS imports, load a theme’s variables and the layers you need. This example uses Puente’s light theme.
+
+```js
+import 'style-dictionary-dlite-tokens/web/puente/default/variables.css';
+import 'style-dictionary-dlite-tokens/web/puente/default/reset.css';
+import 'style-dictionary-dlite-tokens/web/puente/default/components.css';
+```
+
+```html
+<button type="button" class="cl-dlite-btn cl-dlite-btn-primary">Save</button>
+```
+
+For dark mode, replace `variables.css` with `variables.dark.css`. Both set properties on `:root`, so load one at a time. To switch brands, change `puente/default` in all three imports.
+
+#### Naming convention
+
+| File | What it provides | Example |
+| --- | --- | --- |
+| `variables.css` or `variables.dark.css` | Primitive and semantic properties | `--tk-dlite-semantic-color-text-primary` |
+| `reset.css` | Global defaults and bundled font faces | Body typography |
+| `utilities.css` | Layout helpers | `.cl-dlite-flex` |
+| `primitives.css` | Classes for individual values | `.cl-dlite-prim-font-bold` |
+| `semantics.css` | Classes for semantic decisions | `.cl-dlite-sem-p-400` |
+| `components.css` | Component styles | `.cl-dlite-btn-primary` |
+
+#### Loading fonts
+
+Bundled themes import `./fonts/fonts.css` through `reset.css`. To skip the global reset, import the theme’s `fonts/fonts.css` directly. Check which faces it includes. Puente ships Plus Jakarta Sans for headings. Load Source Serif 4 for body text and Source Code Pro for monospace text if you want those faces. Supply your own fonts for custom brands.
+
+### React Native
+
+```js
+import { tokens } from 'style-dictionary-dlite-tokens/rn/puente/default';
+
+const textColor = tokens.light.tkDliteSemanticColorTextPrimary;
+```
+
+Each theme exports `tokens`, `light` and `dark` with TypeScript declarations. To import just one mode, use a path such as `style-dictionary-dlite-tokens/rn/puente/default/dark` with the named export `dark`.
+
 ### Discovering bundled brands and themes
 
-Import the public catalog from `style-dictionary-dlite-tokens/web/manifest.json` to build a theme picker or enumerate stylesheets at build time.
+Use the manifest to populate a theme picker. Each entry has a display `label` and a `path` relative to `web/`. The `name` matches the path. Both modes share one entry.
 
 ```js
 import catalog from 'style-dictionary-dlite-tokens/web/manifest.json' with { type: 'json' };
@@ -190,75 +123,71 @@ const themes = catalog.brands.map(({ path, label }) => ({
 }));
 ```
 
-The `brands` array contains one entry per bundled brand/theme pair. Light and dark modes share an entry.
+The default themes are `altadena-bagel-co/default`, `kooky/default`, `puente/default`, `sneaks/default` and `survivor/default`. Survivor also includes `survivor/jungle` and `survivor/winter-holiday`.
 
-- `name` and `path` both identify the theme as `<brand>/<theme>`, such as `survivor/jungle` or `puente/default`. Use `path` relative to `web/` to locate its stylesheets.
-- `label` is the display name, such as `Survivor Jungle` or `Puente`.
+### dLite CLI
 
-Brands built separately with `buildBrand` or the CLI do not change the catalog.
+Run `npx dlite-tokens --help` to see the commands in your installed version. Version 0.5.3 supports `build`. If your version lacks scaffolding, `check` or `lint`, follow [local development](#local-development) and replace `npx dlite-tokens` with `npm run dlite --` in the checkout.
 
-### Loading fonts
-
-The design system uses three Google Fonts that consumers must load. Add to your HTML `<head>`:
-
-```html
-<link rel="preconnect" href="https://fonts.googleapis.com" />
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-<link
-  href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Source+Serif+4:wght@400;500;600;700&family=Source+Code+Pro:wght@400;500&display=swap"
-  rel="stylesheet"
-/>
+```sh
+npx dlite-tokens scaffold brand acme --out brand
+npx dlite-tokens build --brand brand/acme.tokens.json --out brand/generated
+npx dlite-tokens scaffold component order-card --out src/components
 ```
 
-Or with a framework like Next.js (using `next/font/google`):
+- `scaffold brand` writes `brand/acme.tokens.json`. The brand extends `{global}`. Its `default` theme starts with empty light and dark overrides.
+- `build` writes CSS to `brand/generated/web/acme/default/` and JavaScript and declarations to `brand/generated/rn/acme/default/`.
+- `scaffold component` creates `order-card.html` and `order-card.css` in `src/components/order-card/`. Load the CSS with your theme’s variables and place the HTML fragment in your app.
 
-```tsx
-// app/layout.tsx
-import { Plus_Jakarta_Sans, Source_Serif_4, Source_Code_Pro } from 'next/font/google';
+Use lowercase kebab-case names starting with a letter. Brand names must be distinct from bundled brands and the `global`, `primitive` and `semantic` tiers. Both scaffolds refuse overwrites. Pass `--list-templates` to either scaffold command to see its offline template (`global` for brands, `html` for components).
 
-const heading = Plus_Jakarta_Sans({ subsets: ['latin'], variable: '--font-heading' });
-const body = Source_Serif_4({ subsets: ['latin'], variable: '--font-body' });
-const mono = Source_Code_Pro({ subsets: ['latin'], variable: '--font-mono' });
+#### Checking generated files in CI
 
-export default function RootLayout({ children }: { children: React.ReactNode }) {
-  return (
-    <html className={`${heading.variable} ${body.variable} ${mono.variable}`}>
-      <body>{children}</body>
-    </html>
-  );
+If you commit generated files, run `check` after `npm ci` and **before rebuilding**. It builds in a temporary directory, compares expected files byte for byte and reports missing or changed files. It ignores extra files and leaves your working tree untouched.
+
+```sh
+npx dlite-tokens check --brand brand/acme.tokens.json --out brand/generated
+npx dlite-tokens lint --css brand/generated/web/acme/default/variables.css
+npx dlite-tokens lint --css brand/generated/web/acme/default/variables.dark.css
+```
+
+`lint` checks one stylesheet for missing hex colors and insufficient contrast. The CLI exits with `0` on success, `1` on failed checks or file and build errors, and `2` on invalid arguments.
+
+#### Project defaults
+
+Save `dlite.config.json` in your working directory or pass `--config path/to/config.json`.
+
+```json
+{
+  "build": { "brand": "brand/acme.tokens.json", "out": "brand/generated" },
+  "lint": { "css": "brand/generated/web/acme/default/variables.css" },
+  "scaffold brand": { "out": "brand" },
+  "scaffold component": { "out": "src/components" }
 }
 ```
 
-| Token | Font | Role |
-|-------|------|------|
-| `font-heading` | Plus Jakarta Sans | Headings, labels, UI chrome |
-| `font-body` | Source Serif 4 | Body text, paragraphs |
-| `font-mono` | Source Code Pro | Code, data tables |
+Now `npx dlite-tokens build` compiles Acme and `npx dlite-tokens check` verifies it. `check` inherits `build` settings unless you supply a `"check"` section. Explicit flags win. Config paths resolve from the config file’s directory and flag paths from the working directory. Supply scaffold names on the command line.
 
-Brands that package their own fonts set `font-heading` and `font-body` to them; `reset.css` imports the faces from `./fonts/fonts.css`. Altadena Bagel Co. also adds `font-script` (Oleo Script Swash Caps, for the wordmark and names only) and `font-hand` (Permanent Marker, for handwriting on tickets). Its font licenses ship next to the files in `web/altadena-bagel-co/fonts/`.
+### Building your own brand from the package
 
-### Motion
+Use the same compiler in a Node.js ES module with the [brand file](#adding-a-new-brand) from the previous steps.
 
-Animation values (durations, spring presets, easing, scale, opacity) ship under the
-`semantic.motion.*` tokens — as `--tk-dlite-semantic-motion-*` CSS vars on web and
-`tkDliteSemanticMotion*` keys in the React Native output. Platform-specific usage guides:
+```js
+import { buildBrand } from 'style-dictionary-dlite-tokens';
 
-- [Motion usage — Web (pure CSS)](docs/MOTION_USAGE_WEB.md)
-- [Motion usage — React Native (Reanimated)](docs/MOTION_USAGE_REACT_NATIVE.md)
+const { brands, outDir } = await buildBrand({
+  brandFile: './brand/acme.tokens.json',
+  outDir: './brand/generated',
+});
+```
+
+`brands` contains `['acme']` and `outDir` is absolute. Both the API and CLI create the output directory and replace only files they generate. Custom builds leave the bundled manifest unchanged and omit font assets.
 
 ### Accessibility and layout tokens
 
-Every brand ships these semantic tokens (web names shown; React Native uses the camelCase `tkDliteSemantic*` keys):
+A new `{global}` brand passes all 55 dLite AA contrast checks per mode. Run `lint` on both stylesheets after changing colors. The [contrast report](https://hopetambala.github.io/style-dictionary-dlite/contrast.html) shows each bundled theme’s measured pairs. Tests enforce 4.5:1 for text and 3:1 for non-text pairs in Puente and Altadena Bagel Co. and report results for the other bundled brands.
 
-| Token | Use | Puente light / dark |
-|-------|-----|---------------------|
-| `--tk-dlite-semantic-color-text-link` | Inline link text. Follows `action-primary`. | #1b5fdb / #70a1fc |
-| `--tk-dlite-semantic-color-border-control` | Boundary of inputs, checkboxes and radios (3:1, WCAG 1.4.11). Decorative dividers keep `color-border`. | #6e6e6e / #6e6e6e |
-| `--tk-dlite-semantic-color-focus-ring` | Focus indicator colour (3:1 against the surface). | #1b5fdb / #a3c3fd |
-| `--tk-dlite-semantic-focus-ring-width` / `-offset` | Focus outline width and offset. | 2px / 2px |
-| `--tk-dlite-semantic-color-action-primary-hover` | Primary button hover fill. | #0a46b6 / #a3c3fd |
-| `--tk-dlite-semantic-sizing-target-min` | Minimum pointer target (WCAG 2.5.8). | 24px |
-| `--tk-dlite-semantic-sizing-target-comfortable` | Comfortable touch target. | 44px |
+**Upgrading from 0.5.3** affects two inherited colors when you rebuild a custom brand. Light `feedback-warning-fg` changes from `#976500` to `#623e00` and dark `feedback-danger` from `#e9541e` to `#ec9471`. Explicit overrides win. Bundled brands keep their existing colors. See [contrast measurements and inheritance](https://github.com/hopetambala/style-dictionary-dlite/blob/main/docs/a11y-tokens.md#global-feedback-colors).
 
 ```css
 :focus-visible {
@@ -267,110 +196,39 @@ Every brand ships these semantic tokens (web names shown; React Native uses the 
 }
 ```
 
-Breakpoints (`semantic.breakpoint`: sm 640, md 768, lg 1024, xl 1280) can't be used inside `@media` as custom properties, so the build also writes two brand-independent files:
+Use `color-border-control` for input boundaries and `color-border` for decorative dividers. The semantic sizing tokens `sizing-target-min` and `sizing-target-comfortable` provide 24px and 44px targets.
 
-- `web/custom-media.css`: `@custom-media --tk-dlite-bp-{sm,md,lg,xl}-up` (`min-width`) and `-down` (`max-width: <bp - 0.02px>`, so `-up` and `-down` never overlap). Needs [postcss-custom-media](https://github.com/csstools/postcss-plugins/tree/main/plugins/postcss-custom-media) or native support.
-- `web/breakpoints.json`: `{ "sm": 640, "md": 768, "lg": 1024, "xl": 1280 }` for JS, such as an MUI theme.
+For media queries, use `web/custom-media.css` with a custom media processor, or read `web/breakpoints.json` in JavaScript. The breakpoints are `sm` 640px, `md` 768px, `lg` 1024px and `xl` 1280px. Each `-up` query starts at its breakpoint and `-down` ends 0.02px below it.
 
-**Contrast gate.** `__tests__/contrast.test.ts` fails the build if any Puente or Altadena Bagel Co. text pair drops below 4.5:1, or a control border, focus ring or button fill below 3:1, in light or dark. It prints the same report for the other brands without failing. `preview/contrast.html` shows every brand × mode with rendered swatches and live ratios. See [docs/a11y-tokens.md](docs/a11y-tokens.md) for the values and why they changed in 0.4.0.
+### Motion
 
-### Building your own brand from the package
+See the guides for [CSS transitions](https://github.com/hopetambala/style-dictionary-dlite/blob/main/docs/MOTION_USAGE_WEB.md) and [React Native Reanimated](https://github.com/hopetambala/style-dictionary-dlite/blob/main/docs/MOTION_USAGE_REACT_NATIVE.md).
 
-An app with its own brand can build it against dLite's globals straight from npm, without cloning this repo. `style-dictionary` is a peer dependency, so your app's copy is used:
+<p align="right"><a href="#readme-top">Back to top</a></p>
 
-```sh
-npm install --save-dev style-dictionary-dlite-tokens style-dictionary
-npx dlite-tokens build --brand ./brand/acme.tokens.json --out ./brand/generated
-```
+## Architecture
 
-Or from code:
+### Token tiers
 
-```js
-import { buildBrand } from 'style-dictionary-dlite-tokens';
+1. `tokens/globals/primitives.tokens.json` stores raw values such as colors, dimensions, font weights and shadows.
+2. `tokens/globals/semantic.tokens.json` gives those values roles such as text, surface and action colors.
+3. `tokens/globals/global.tokens.json` extends `{semantic}` and supplies the defaults for new brands.
+4. `tokens/brands/` holds each brand’s themes and modes. A theme is a visual variation, such as Survivor Jungle. A mode selects light or dark values within a theme.
 
-await buildBrand({ brandFile: './brand/acme.tokens.json', outDir: './brand/generated' });
-// → { brands: ['acme'], outDir: '/abs/path/brand/generated' }
-```
+The source uses the [DTCG 2025.10 format](https://www.designtokens.org/tr/2025.10/format/) and [sRGB color objects](https://www.designtokens.org/tr/2025.10/color/). Groups can set `$type` for their children. Tokens use `$value` for a literal or alias and `$extensions.mode.dark` for an optional dark value.
 
-The brand file has the same shape as the files in `tokens/brands/`: a top-level key that names the brand, `"$extends": "{global}"` (or a bundled brand such as `{puente}`), and `themes.<theme>.modes` with `light` and `dark`. The name can't be a tier (`global`, `primitive`, `semantic`) or a bundled brand name. Relative paths resolve against the current directory. Output is the same as for an in-repo brand:
+### Adding a new brand
 
-```
-<out>/web/<brand>/<theme>/variables.css        # light
-<out>/web/<brand>/<theme>/variables.dark.css   # dark
-<out>/web/<brand>/<theme>/{reset,utilities,primitives,semantics,components}.css
-<out>/web/custom-media.css                     # breakpoints, all brands
-<out>/web/breakpoints.json
-<out>/rn/<brand>/<theme>/{light,dark,index}.js (+ .d.ts)
-```
-
-`buildBrand` creates `outDir` and overwrites the files it writes. It deletes nothing else. Outside brands get no packaged fonts, so load your own.
-
-### Build commands
-
-```sh
-npm install
-npm run build          # compiles build/ to lib/, then generates dist/
-npm run clean          # removes dist/ and lib/
-npm run test           # snapshot tests + contrast gate against dist/
-npm run test:update    # updates snapshots after intentional changes
-```
-
-### Releasing
-
-Releases are automatic but selective. On every push to `main`, `scripts/release-plan.mjs` reads the commits since the last tag. It releases only if one of them is `feat`, `fix`, `perf`, `revert` or breaking (`!` or a `BREAKING CHANGE:` footer). Then `commit-and-tag-version` bumps the version, writes the changelog and tags, and the workflow publishes to npm. A `docs`, `ci`, `chore`, `test` or `refactor` merge publishes nothing; its commits ride along in the next release.
-
-- **Version:** while 0.x, `feat` → patch and `feat!` → minor. To pick the version yourself, add a `Release-As: 0.5.0` footer to any commit in the PR (it must be above the current version).
-- **Squash merges** commit the PR title, so CI lints PR titles with commitlint. Title a PR `feat: …` or `fix: …` when it should release.
-- The workflow installs from the committed `package-lock.json`, so `dist/` is built with the pinned `style-dictionary`. To change that version, update the lockfile in a PR and review the snapshot diff.
-
-### Local development
-
-Preview all tokens (colors, spacing, typography, radii, elevation) across every brand, theme, and mode in the browser:
-
-```sh
-npm run build          # build tokens into dist/ (required before first preview)
-npm run preview        # start Vite dev server
-```
-
-This starts a Vite dev server at `http://localhost:5173` with a toolbar to switch between brands and modes (Light, Dark). The preview reads from `dist/`, so re-run `npm run build` after changing any token files.
-
-To build the static preview site (same page deployed to GitHub Pages):
-
-```sh
-npm run build:preview
-```
-
-Pull request CI runs Playwright against this production build under the GitHub Pages base path. After `npm run build:preview`, run the same checks locally with the following commands.
-
-```sh
-npx playwright install --only-shell chromium  # once per Playwright version
-npm run test:browser
-```
-
-The browser tests cover every bundled theme in both modes, delayed responses during rapid switching, navigation between the demos, and the contrast report filters.
-
-The live preview is available at **https://hopetambala.github.io/style-dictionary-dlite/**. The contrast report is at `contrast.html` on the same site.
-
-## Adding a new brand
-
-Create `tokens/brands/my-brand.tokens.json`:
+The brand scaffold generates this complete file. To include a brand in the repository build, put its file in `tokens/brands/` and run `npm run build`. Keep each brand, theme and mode name to a single path segment.
 
 ```json
 {
-  "my-brand": {
+  "acme": {
     "$extends": "{global}",
     "themes": {
       "default": {
         "modes": {
-          "light": {
-            "color": {
-              "$type": "color",
-              "primary": {
-                "$value": "{primitive.color.purple.600}",
-                "$extensions": { "mode": { "dark": "{primitive.color.purple.400}" } }
-              }
-            }
-          },
+          "light": {},
           "dark": {}
         }
       }
@@ -379,24 +237,20 @@ Create `tokens/brands/my-brand.tokens.json`:
 }
 ```
 
-Run `npm run build` — it auto-discovers new brands and their themes.
+### Adding a new theme
 
-## Adding a new theme
-
-Add a new key under `themes` in any brand file:
+Add a sibling to `default` under `themes`. For example, this `ocean` theme changes the action color and inherits the other global values.
 
 ```json
-"themes": {
-  "default": { ... },
-  "high-contrast": {
+{
+  "ocean": {
     "modes": {
       "light": {
         "color": {
           "$type": "color",
-          "foreground": { "$value": "{primitive.color.black}" },
-          "background": {
-            "$value": "{primitive.color.white}",
-            "$extensions": { "mode": { "dark": "{primitive.color.black}" } }
+          "action-primary": {
+            "$value": "{primitive.color.blue.700}",
+            "$extensions": { "mode": { "dark": "{primitive.color.blue.300}" } }
           }
         }
       },
@@ -406,22 +260,84 @@ Add a new key under `themes` in any brand file:
 }
 ```
 
-## Custom Transforms
+### How it works
 
-| Transform | Type | Purpose |
-|-----------|------|---------|
-| `name/brand-tier-kebab` | name | Prefixes tokens with `{brand}-{primitive\|semantic}-` |
-| `value/dtcg-color` | value | Converts DTCG sRGB color objects → CSS hex strings |
-| `value/shadow-css` | value | Converts shadow token objects → CSS `box-shadow` strings |
+`build/index.ts` loads the token files, resolves chained `$extends` references and discovers each brand’s themes and modes. The compiler applies inline mode values to the inherited tokens and the theme’s light overrides, then merges explicit mode overrides last. Style Dictionary emits `dist/web/` and `dist/rn/`.
 
-## W3C DTCG Spec Compliance
+### Custom transforms
 
-| Feature | Spec section | Status |
-|---------|-------------|--------|
-| `$value`, `$type` token format | §5.1, §5.2.2 | ✅ |
-| `.tokens.json` file extension | §4.2 | ✅ |
-| Group-level `$type` inheritance | §6.7.3 | ✅ |
-| `$extends` (deep merge, chained) | §6.4 | ✅ |
-| DTCG 2025.10 Color Module (sRGB) | Color spec | ✅ |
-| `$extensions` for mode metadata | §6.9 | ✅ |
-| Curly brace alias syntax | §7.1.1 | ✅ Via Style Dictionary |
+The `name/brand-tier-kebab` and `name/brand-tier-camel` transforms keep the `tk-dlite-` and `tkDlite` prefixes stable across brands. Value transforms convert sRGB objects to hex, shadows to CSS and native dimensions to numbers.
+
+### Workspaces
+
+| Private npm workspace | Responsibility |
+| --- | --- |
+| `@dlite/design-system` in `build/` | Compiler, formats, transforms, contrast rules and public `buildBrand()` API |
+| `@dlite/cli` in `cli/` | Command registry, terminal interface, scaffolding and checks |
+
+The root owns the lockfile, tokens, assets, preview and npm release. `npm run build:lib` compiles the design system first, then the CLI against its declarations. Both write to `lib/`.
+
+The typed registry in `cli/src/registry.ts` defines the inputs, help, validation, template choices and handlers for each command. After compiling, workspace code can call a handler directly with resolved options and get structured data back. The terminal adapter handles config files, printing and exit codes.
+
+```ts
+import { registry } from '@dlite/cli';
+
+const { errors } = await registry.lint.run({ css: 'dist/web/puente/default/variables.css' });
+```
+
+## Roadmap
+
+- [x] Generate web and React Native tokens from the same brand files.
+- [x] Scaffold brands and HTML/CSS components, compare builds and check contrast from the CLI.
+- [ ] Expose the shared command registry through a future MCP server.
+
+## Contributing
+
+### Local development
+
+```sh
+git clone https://github.com/hopetambala/style-dictionary-dlite.git
+cd style-dictionary-dlite
+npm ci
+npm run build
+npm run dlite -- --help
+npm run preview
+```
+
+Open [the local preview](http://localhost:5173/style-dictionary-dlite/) to switch brands, themes and modes. Run `npm run build` again after editing token files.
+
+### Build commands
+
+Before opening a pull request, run the same checks as CI from the repository root.
+
+```sh
+npm run build:preview
+npm run test:types
+npm test
+npx playwright install --only-shell chromium
+npm run test:browser
+```
+
+The preview build compiles both workspaces, generates `dist/` and writes the two demo pages to `preview-dist/`. Tests cover generated files, the packed npm consumer, the CLI and the release workflow. Playwright checks both pages under the GitHub Pages base path. Install Chromium once per Playwright version.
+
+Use `npm run clean` to remove `lib/` and `dist/`. Run `npm run test:update` only for intentional snapshot changes and review the diff. Include a regression test with bug fixes and use a Conventional Commit title for your PR.
+
+### Releasing
+
+On `main`, Pages deploys `preview-dist/`. The release workflow checks commits since the last tag for `feat`, `fix`, `perf`, `revert` or breaking changes. A squash merge uses the PR title. Documentation-only changes wait for the next qualifying release.
+
+During 0.x, `feat` bumps the patch version and `feat!` bumps the minor version. A `Release-As: x.y.z` footer can specify a higher version. The workflow updates the [changelog](https://github.com/hopetambala/style-dictionary-dlite/blob/main/CHANGELOG.md), tags the release and publishes only the root package. Keep the lockfile committed so CI uses the reviewed Style Dictionary version.
+
+## License
+
+Distributed under the [MIT License](https://github.com/hopetambala/style-dictionary-dlite/blob/main/LICENSE).
+
+## Contact
+
+[Hope Tambala](https://github.com/hopetambala) · [Project issues](https://github.com/hopetambala/style-dictionary-dlite/issues)
+
+## Acknowledgments
+
+Thanks to the [Design Tokens Community Group](https://www.designtokens.org/) for the token specifications and [Best-README-Template](https://github.com/othneildrew/Best-README-Template) for this guide’s structure.
+
+<p align="right"><a href="#readme-top">Back to top</a></p>

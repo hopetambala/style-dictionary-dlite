@@ -60,12 +60,12 @@ jobs:
       # The committed lockfile is the build: it pins style-dictionary, which
       # decides every byte of dist/.
       - name: Install dependencies
-        run: npm ci
+        run: npm ci --no-audit --no-fund
 
-      - name: Build
+      - name: Build both workspaces
         run: npm run build
 
-      - name: Run tests
+      - name: Test tokens, CLI and npm tarball
         run: npm test
 
       - name: Configure git
@@ -86,8 +86,8 @@ jobs:
       # Authenticates via OIDC trusted publishing (no token). Requires the
       # id-token: write permission above and the trusted publisher configured on
       # npmjs.com for this repo + workflow (publish.yml) + environment (release).
-      - name: Publish to npm
-        run: npm publish --provenance --access public
+      - name: Publish the root token package with its CLI
+        run: npm publish --workspaces=false --provenance --access public
 
       - name: Push release commit and tag
         run: git push origin main --follow-tags

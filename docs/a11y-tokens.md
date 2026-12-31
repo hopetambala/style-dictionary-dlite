@@ -61,3 +61,17 @@ The plan below is copied from the Manage overhaul plan (`docs/responsive-a11y-ov
   - The first two are in the shared semantic layer: every other brand overrides `text-secondary` and `muted`. The last two are in `tokens/brands/puente.tokens.json`, because Sneaks and Survivor inherit the semantic `feedback-danger` and every other brand inherits `feedback-warning-fg`, so an upstream change would have recoloured them. The gate has no exceptions for Puente in light or dark.
   - Puente dark `feedback-danger` and `feedback-danger-active` are now both red-400.
 - **Not changed.** The `.focus-ring` and `.shadow-focus` utilities in `semantics.css` still use the glow, so no brand's `semantics.css` changes in this release.
+
+## Global feedback colors
+
+The `{global}` layer overrides two semantic defaults using existing primitive colors. The CLI reports ratios rounded down to two decimal places. Each text pair must reach 4.5:1.
+
+| Mode | Text | Background | Before | After |
+| --- | --- | --- | ---: | ---: |
+| Light | `feedback-warning-fg` (yellow-900) | `feedback-warning-bg` | 4.36:1 | 8.24:1 |
+| Dark | `feedback-danger` (red-400) | `surface-raised` | 4.46:1 | 7.01:1 |
+| Dark | `feedback-danger` (red-400) | `surface-sunken` | 4.46:1 | 7.01:1 |
+
+For compatibility, `resolveDocument` keeps the original semantic warning foreground for Kooky, Sneaks and Survivor, and the semantic danger color for Sneaks and Survivor. This happens before inheritance resolution so brands extending a bundled brand receive the same colors. Puente and Altadena Bagel Co. already supply their own values. Brand and theme overrides take precedence.
+
+The CLI and API tests build a brand with empty light and dark modes. Both modes must pass the full pair list. Existing brand snapshots cover the published web and React Native output.

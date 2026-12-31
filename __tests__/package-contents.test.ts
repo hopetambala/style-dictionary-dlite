@@ -20,10 +20,13 @@ beforeAll(() => {
   }
   // Exercise package exports against the tarball, outside the repo.
   consumer = fs.mkdtempSync(path.join(os.tmpdir(), 'dlite-pack-'));
-  const out = execFileSync('npm', ['pack', '--json', '--ignore-scripts', '--pack-destination', consumer], {
-    encoding: 'utf-8',
-  });
+  // npm 10 can run prepare during pack even with --ignore-scripts. Keep
+  // Husky from changing hooks or adding console text to the JSON in an archive.
+  const out = execFileSync('npm', [
+    'pack', '--json', '--ignore-scripts', '--foreground-scripts=false', '--pack-destination', consumer,
+  ], { encoding: 'utf-8', env: { ...process.env, HUSKY: '0' } });
   const [pkg] = JSON.parse(out);
+  expect(pkg.name).toBe('style-dictionary-dlite-tokens');
   files = (pkg.files as { path: string }[]).map((f) => f.path).sort();
   const installed = path.join(consumer, 'node_modules', pkg.name);
   fs.mkdirSync(installed, { recursive: true });
@@ -39,6 +42,11 @@ describe('npm pack contents', () => {
     'lib/api.js',
     'lib/api.d.ts',
     'lib/cli.js',
+    'lib/commands.js',
+    'lib/registry.js',
+    'lib/config.js',
+    'lib/templates.js',
+    'lib/a11y/contrast.js',
     'lib/generate.js',
     'lib/paths.js',
     'lib/tokens.js',
@@ -61,9 +69,9 @@ describe('npm pack contents', () => {
     ['tests', /^__tests__\//],
     ['the preview app', /^preview(-dist)?\//],
     ['husky hooks', /^\.husky\//],
-    ['TypeScript build sources', /^build\//],
     ['the repo build script (it deletes dist/)', /^lib\/index\./],
-    ['repo-only build helpers', /^lib\/(manifest|a11y)\//],
+    ['manifest generator', /^lib\/manifest\//],
+    ['workspace sources', /^(build|cli)\//],
     ['Claude config', /^\.claude\//],
     ['CI config', /^\.github\//],
     ['repo scripts', /^scripts\//],
@@ -79,6 +87,32 @@ describe('npm pack contents', () => {
     const stylesheets = files.filter((file) => /^dist\/web\/[^/]+\/[^/]+\/variables\.css$/.test(file));
     const listed = catalog.brands.map(({ path }) => `dist/web/${path}/variables.css`);
     expect(listed.sort()).toEqual(stylesheets);
+  });
+
+  test('runs the packed CLI and resolves the API, CSS and native exports outside the repo', () => {
+    // Reuse the locked peer. Never download dependencies in this test.
+    fs.symlinkSync(path.resolve('node_modules/style-dictionary'), path.join(consumer, 'node_modules/style-dictionary'), 'junction');
+    const run = (...args: string[]) => execFileSync(process.execPath, args, { cwd: consumer, encoding: 'utf8' });
+    run('--input-type=module', '-e', `
+      import { buildBrand } from 'style-dictionary-dlite-tokens';
+      import { tokens } from 'style-dictionary-dlite-tokens/rn/puente/default';
+      import { light } from 'style-dictionary-dlite-tokens/rn/puente/default/light';
+      import { dark } from 'style-dictionary-dlite-tokens/rn/puente/default/dark';
+      if (typeof buildBrand !== 'function' || tokens.light !== light || tokens.dark !== dark) process.exit(1);
+    `);
+    const require = createRequire(path.join(consumer, 'index.cjs'));
+    const css = require.resolve('style-dictionary-dlite-tokens/web/puente/default/variables.css');
+    const cli = 'node_modules/style-dictionary-dlite-tokens/lib/cli.js';
+    expect(run(cli, 'lint', '--css', css)).toContain('AA');
+    fs.writeFileSync(path.join(consumer, 'dlite.config.json'), JSON.stringify({
+      'scaffold component': { out: 'components', template: 'html' },
+      'scaffold brand': { out: 'brands' },
+    }));
+    run(cli, 'scaffold', 'component', 'sample');
+    expect(fs.readdirSync(path.join(consumer, 'components/sample')).sort()).toEqual(['sample.css', 'sample.html']);
+    run(cli, 'scaffold', 'brand', 'sample');
+    const brand = JSON.parse(fs.readFileSync(path.join(consumer, 'brands/sample.tokens.json'), 'utf8'));
+    expect(brand.sample.$extends).toBe('{global}');
   });
 
   test('the CLI is executable through bin', () => {

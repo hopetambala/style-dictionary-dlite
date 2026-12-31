@@ -7,6 +7,10 @@ on:
     # edited: re-check when the PR title changes
     types: [opened, synchronize, reopened, edited]
 
+concurrency:
+  group: ci-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
 jobs:
   ci:
     runs-on: ubuntu-latest
@@ -16,11 +20,12 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
+          cache: npm
 
       # The committed lockfile is the build: it pins style-dictionary, which
       # decides every byte of dist/.
       - name: Install dependencies
-        run: npm ci
+        run: npm ci --no-audit --no-fund
 
       # A squash merge commits the PR title, and the release gate
       # (scripts/release-plan.mjs) reads it: a feat/fix title releases, anything
@@ -30,11 +35,13 @@ jobs:
           PR_TITLE: ${{ github.event.pull_request.title }}
         run: printf '%s\n' "$PR_TITLE" | npx commitlint
 
-      - name: Build tokens and demo pages
+      - name: Build both workspaces and demo pages
         run: npm run build:preview
 
-      - name: Run tests
-        run: npm test
+      - name: Test types, tokens, CLI and npm tarball
+        run: |
+          npm run test:types
+          npm test
 
       - name: Install headless Chromium
         run: npx playwright install --with-deps --only-shell chromium
