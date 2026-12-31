@@ -5,6 +5,8 @@
 
 Design tokens built with [Style Dictionary v5](https://styledictionary.com/) following the [W3C Design Tokens Format Module 2025.10](https://www.designtokens.org/tr/2025.10/format/) spec, including the [DTCG 2025.10 Color Module](https://www.designtokens.org/tr/2025.10/color/) (sRGB object format).
 
+Use the [dLite CLI](#dlite-cli) to scaffold a brand or component, build tokens and check generated files in CI.
+
 ## Architecture
 
 ```
@@ -305,13 +307,48 @@ The brand file has the same shape as the files in `tokens/brands/`: a top-level 
 
 `buildBrand` creates `outDir` and overwrites the files it writes. It deletes nothing else. Outside brands get no packaged fonts, so load your own.
 
+### dLite CLI
+
+The `dlite-tokens` executable ships with `style-dictionary-dlite-tokens`. Use Node 22 or newer. In an app, install the package and its Style Dictionary peer as shown above. In this repo, run `npm ci` and `npm run build` first.
+
+```sh
+npx dlite-tokens --help
+npx dlite-tokens scaffold brand acme --out brand
+npx dlite-tokens build --brand brand/acme.tokens.json --out brand/generated
+npx dlite-tokens scaffold component order-card --out src/components
+```
+
+- `scaffold brand` creates `brand/acme.tokens.json` with a default theme and light and dark modes. It extends `{puente}` so the starter passes the contrast checks. You can change `$extends` and override individual tokens.
+- `scaffold component` creates `order-card/order-card.html` and `order-card/order-card.css` under the output directory. Load the CSS alongside your brand’s `variables.css` and use the HTML fragment in your app.
+- Both scaffolds accept lowercase names like `acme` or `order-card` and refuse to overwrite existing work. Brand names must be distinct from bundled brands and token tiers. Brand, theme and mode names in a token file must each be a single path segment.
+
+For an app that commits generated files, run these commands after `npm ci` in CI. Run `check` before any step that regenerates those files.
+
+```sh
+npx dlite-tokens check --brand brand/acme.tokens.json --out brand/generated
+npx dlite-tokens lint --css brand/generated/web/acme/default/variables.css
+npx dlite-tokens lint --css brand/generated/web/acme/default/variables.dark.css
+```
+
+`check` builds in a temporary directory and compares each expected web and React Native file byte for byte. It reports missing or changed files, ignores extra files and leaves your output directory untouched. `lint` checks one generated stylesheet against the contrast report’s AA pairs. It fails on missing hex colors and low contrast. Exit codes are `0` for success, `1` for failed checks or file and build errors, and `2` for invalid arguments.
+
+### Workspaces
+
+| Workspace | Responsibility |
+| --- | --- |
+| `@dlite/design-system` in `build/` | Token compiler, transforms, formats, public `buildBrand()` API and contrast rules |
+| `@dlite/cli` in `cli/` | Argument parsing, scaffolding, build comparison and contrast checks |
+
+Both npm workspaces are private. The root owns the lockfile, `tokens/`, `assets/`, preview and the single npm release. `npm run build:lib` compiles the design system first, then the CLI against its declarations. Both emit into `lib/` so the installed command and API use the same compiler. Command handlers live in `cli/src/commands.ts` separately from terminal parsing so a future MCP adapter can reuse them.
+
 ### Build commands
 
 ```sh
-npm install
-npm run build          # compiles build/ to lib/, then generates dist/
+npm ci
+npm run build          # compiles both workspaces to lib/, then generates dist/
+npm run dlite -- --help  # run the compiled CLI from the repo root
 npm run clean          # removes dist/ and lib/
-npm run test           # snapshot tests + contrast gate against dist/
+npm test               # CLI, npm tarball, token snapshots, contrast and release tests
 npm run test:update    # updates snapshots after intentional changes
 ```
 
@@ -340,7 +377,7 @@ To build the static preview site (same page deployed to GitHub Pages):
 npm run build:preview
 ```
 
-Pull request CI runs Playwright against this production build under the GitHub Pages base path. After `npm run build:preview`, run the same checks locally with the following commands.
+Pull request CI builds both workspaces and the preview once, runs the tests (including a packed consumer) and uses Playwright under the GitHub Pages base path. On `main`, Pages deploys the output of `npm run build:preview` from `preview-dist/`. To run the browser checks locally after building the preview, use the following commands.
 
 ```sh
 npx playwright install --only-shell chromium  # once per Playwright version

@@ -1,0 +1,8 @@
+{
+  "name": "@dlite/design-system",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "tsc -p ../tsconfig.build.json"
+  }
+}

@@ -168,13 +168,16 @@ describe('buildBrand() (API)', () => {
   }, 30_000);
 
   test.each([
+    ['an unsafe brand', { '../escape': minimalBrand }, 'Invalid brand'],
+    ['an unsafe theme', { acme: { themes: { '../escape': { modes: { light: {} } } } } }, 'Invalid theme'],
+    ['an unsafe mode', { acme: { themes: { default: { modes: { '../escape': {} } } } } }, 'Invalid mode'],
     ['a tier key', { semantic: minimalBrand }, 'is a dLite token tier'],
     ['a bundled brand name', { puente: minimalBrand }, 'is already a bundled dLite brand'],
     ['a brand with no themes', { bare: { $extends: '{global}' } }, 'has no themes.<theme>.modes'],
     ['an empty file', {}, 'declares no brand'],
     ['a non-object', [1, 2], 'must be a JSON object keyed by brand name'],
-  ])('rejects %s', async (_label, content, message) => {
-    const outDir = path.join(tmp, 'api-rejected');
+  ])('rejects %s', async (label, content, message) => {
+    const outDir = path.join(tmp, 'api-rejected', label);
     await expect(buildBrand({ brandFile: brandFile('bad', content), outDir })).rejects.toThrow(message);
     expect(fs.existsSync(outDir)).toBe(false);
   });

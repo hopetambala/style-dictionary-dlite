@@ -8,12 +8,16 @@
     "url": "git+https://github.com/hopetambala/style-dictionary-dlite.git"
   },
   "type": "module",
+  "workspaces": [
+    "build",
+    "cli"
+  ],
   "files": [
     "dist",
     "lib",
     "!lib/index.*",
     "!lib/manifest",
-    "!lib/a11y",
+    "!lib/a11y/*.d.ts",
     "tokens/globals",
     "tokens/brands"
   ],
@@ -49,7 +53,8 @@
     "test:browser": "playwright test",
     "test:update": "vitest run --update",
     "prepare": "husky",
-    "build:lib": "rm -rf lib && tsc -p tsconfig.build.json"
+    "build:lib": "rm -rf lib && npm run build -w @dlite/design-system && npm run build -w @dlite/cli",
+    "dlite": "node lib/cli.js"
   },
   "engines": {
     "node": ">=22"

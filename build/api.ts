@@ -10,6 +10,8 @@ export interface BuildBrandOptions {
   brandFile: string;
   /** Output root. Relative paths resolve against process.cwd(). Created if missing; existing files are overwritten, nothing else is deleted. */
   outDir: string;
+  /** Suppress progress output when comparing builds in CI. Errors still throw. */
+  quiet?: boolean;
 }
 
 export interface BuildBrandResult {
@@ -17,6 +19,13 @@ export interface BuildBrandResult {
   brands: string[];
   /** Absolute output root. Files are under `<outDir>/web/` and `<outDir>/rn/`. */
   outDir: string;
+}
+
+// These names become path segments in both platform writers.
+function validateSegment(kind: string, value: string) {
+  if (!value || value === '.' || value === '..' || /[\\/\0]/.test(value)) {
+    throw new Error(`Invalid ${kind} name: ${JSON.stringify(value)}`);
+  }
 }
 
 /**
@@ -32,7 +41,7 @@ export interface BuildBrandResult {
  * The brand may `$extends` `{global}` or any bundled dLite brand. Its name may not
  * be a tier key or a bundled brand name, since it would silently replace that node.
  */
-export async function buildBrand({ brandFile, outDir }: BuildBrandOptions): Promise<BuildBrandResult> {
+export async function buildBrand({ brandFile, outDir, quiet = false }: BuildBrandOptions): Promise<BuildBrandResult> {
   if (typeof brandFile !== 'string' || brandFile === '') throw new Error('buildBrand: brandFile is required');
   if (typeof outDir !== 'string' || outDir === '') throw new Error('buildBrand: outDir is required');
 
@@ -54,6 +63,7 @@ export async function buildBrand({ brandFile, outDir }: BuildBrandOptions): Prom
   if (brands.length === 0) throw new Error(`${brandPath} declares no brand`);
 
   for (const name of brands) {
+    validateSegment('brand', name);
     if (TIER_KEYS.has(name)) {
       throw new Error(`"${name}" in ${brandPath} is a dLite token tier, not a brand name`);
     }
@@ -66,15 +76,20 @@ export async function buildBrand({ brandFile, outDir }: BuildBrandOptions): Prom
 
   for (const name of brands) {
     const node = resolved[name];
-    if (!node || typeof node !== 'object' || discoverThemes(node as TokenTree).length === 0) {
+    const combos = node && typeof node === 'object' ? discoverThemes(node as TokenTree) : [];
+    if (combos.length === 0) {
       throw new Error(`Brand "${name}" in ${brandPath} has no themes.<theme>.modes, so there is nothing to build`);
+    }
+    for (const { theme, mode } of combos) {
+      validateSegment('theme', theme);
+      validateSegment('mode', mode);
     }
   }
 
   fs.mkdirSync(distDir, { recursive: true });
-  await buildWeb(resolved, brands, distDir);
-  await buildWebGlobal(resolved, distDir);
-  await buildReactNative(resolved, brands, distDir);
+  await buildWeb(resolved, brands, distDir, quiet);
+  await buildWebGlobal(resolved, distDir, quiet);
+  await buildReactNative(resolved, brands, distDir, quiet);
 
   return { brands, outDir: distDir };
 }

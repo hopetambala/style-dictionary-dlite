@@ -1,0 +1,14 @@
+{
+  "extends": "../tsconfig.json",
+  "compilerOptions": {
+    "noEmit": false,
+    "declaration": true,
+    "rootDir": "src",
+    "outDir": "../lib",
+    // Both workspaces emit into lib/. Resolve the design system's declarations
+    // there so relative imports also work in the standalone npm tarball.
+    "rootDirs": ["src", "../lib"],
+    "rewriteRelativeImportExtensions": true
+  },
+  "include": ["src/**/*.ts"]
+}
