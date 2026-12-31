@@ -2,7 +2,7 @@ import StyleDictionary from 'style-dictionary';
 import fs from 'node:fs';
 import path from 'node:path';
 import type { TokenTree } from './types.ts';
-import { resolveExtends, extractTokens, discoverThemes } from './tokens.ts';
+import { deepMerge, resolveExtends, extractTokens, discoverThemes } from './tokens.ts';
 import './transforms/index.ts';
 import './formats/index.ts';
 import { webPlatform, webGlobalPlatform, reactNativePlatform } from './platform/index.ts';
@@ -14,7 +14,21 @@ import { webPlatform, webGlobalPlatform, reactNativePlatform } from './platform/
  */
 
 export function resolveDocument(doc: TokenTree): TokenTree {
-  return resolveExtends(doc, doc) as TokenTree;
+  // These brands shipped the original semantic colors before global added
+  // its AA overrides. Preserve only those inherited tokens. Apply them before
+  // resolving $extends so descendants inherit the same colors and explicit
+  // brand and theme choices still win.
+  const colors = (doc.semantic as TokenTree | undefined)?.color as TokenTree | undefined;
+  const root = { ...doc };
+  if (colors) {
+    const warning = { 'feedback-warning-fg': colors['feedback-warning-fg'] };
+    const feedback = { ...warning, 'feedback-danger': colors['feedback-danger'] };
+    for (const [name, color] of Object.entries({ kooky: warning, sneaks: feedback, survivor: feedback })) {
+      const brand = doc[name] as TokenTree | undefined;
+      if (brand?.$extends === '{global}') root[name] = deepMerge({ color }, brand);
+    }
+  }
+  return resolveExtends(root, root) as TokenTree;
 }
 
 function sortedCombos(brand: TokenTree) {

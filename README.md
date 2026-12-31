@@ -324,7 +324,9 @@ npx dlite-tokens scaffold component order-card --out src/components
 
 For an app that commits generated files, run `check` after `npm ci` and before any step that regenerates those files.
 
-**Contrast on a new brand.** The unmodified global colors build successfully. The AA linter flags warning text on the light warning background (4.36:1) and danger text on the dark raised and sunken surfaces (4.46:1). Customize `feedback-warning-fg` and `feedback-danger` in your brand and run `lint` on both modes before using it as a required CI check.
+**Contrast on a new brand.** An untouched `{global}` scaffold passes all 55 dLite AA pairs in each mode. Run `lint` again after customizing colors or surfaces.
+
+When rebuilding an outside brand that inherits these global defaults, light `feedback-warning-fg` changes from `#976500` to `#623e00` and dark `feedback-danger` from `#e9541e` to `#ec9471`. Explicit overrides still take precedence. Bundled brands retain their published colors. See the [contrast measurements and inheritance rules](docs/a11y-tokens.md#global-feedback-colors).
 
 ```sh
 npx dlite-tokens check --brand brand/acme.tokens.json --out brand/generated

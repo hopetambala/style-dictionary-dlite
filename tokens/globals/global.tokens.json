@@ -1,5 +1,16 @@
 {
   "global": {
-    "$extends": "{semantic}"
+    "$extends": "{semantic}",
+    "color": {
+      "$type": "color",
+      "feedback-warning-fg": {
+        "$value": "{primitive.color.yellow.900}",
+        "$extensions": { "mode": { "dark": "{primitive.color.yellow.300}" } }
+      },
+      "feedback-danger": {
+        "$value": "{primitive.color.red.700}",
+        "$extensions": { "mode": { "dark": "{primitive.color.red.400}" } }
+      }
+    }
   }
 }

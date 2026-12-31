@@ -3,6 +3,7 @@ import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
+import { CONTRAST_PAIRS, evaluatePairs, semanticColors } from '../build/a11y/contrast.ts';
 import { buildBrand } from '../build/api.ts';
 import { loadTokenFiles } from '../build/tokens.ts';
 import { resolveDocument, buildWeb, buildWebGlobal } from '../build/generate.ts';
@@ -149,13 +150,29 @@ describe('buildBrand() (API)', () => {
     expect(fs.existsSync(path.join(outDir, 'rn', 'acme', 'default', 'index.js'))).toBe(true);
   }, 30_000);
 
-  test('a brand can $extends a bundled brand', async () => {
-    // Names carry no brand, so an unmodified extension of puente emits puente's CSS.
-    const outDir = path.join(tmp, 'api-extends');
-    await buildBrand({ brandFile: brandFile('puente-ish', { 'puente-ish': { $extends: '{puente}' } }), outDir });
+  test('unmodified global colors meet AA in both modes and agree across web and native', async () => {
+    const outDir = path.join(tmp, 'api-global');
+    await buildBrand({ brandFile: brandFile('neutral', { neutral: minimalBrand }), outDir });
+    for (const mode of ['light', 'dark']) {
+      const file = mode === 'light' ? 'variables.css' : 'variables.dark.css';
+      const colors = semanticColors(fs.readFileSync(path.join(outDir, 'web/neutral/default', file), 'utf8'));
+      const pairs = evaluatePairs(colors);
+      expect(pairs).toHaveLength(CONTRAST_PAIRS.length);
+      expect.soft(pairs.filter(pair => pair.level === 'fail'), mode).toEqual([]);
+
+      const native = fs.readFileSync(path.join(outDir, 'rn/neutral/default', `${mode}.js`), 'utf8');
+      expect(native).toContain(`"tkDliteSemanticColorFeedbackDanger": "${colors['feedback-danger']}"`);
+      expect(native).toContain(`"tkDliteSemanticColorFeedbackWarningFg": "${colors['feedback-warning-fg']}"`);
+    }
+  });
+
+  test.each(['puente', 'sneaks'])('a brand extending %s inherits its published colors', async (base) => {
+    const outDir = path.join(tmp, 'api-extends', base);
+    const child = { $extends: `{${base}}` };
+    await buildBrand({ brandFile: brandFile('child', { child }), outDir });
     for (const file of ['variables.css', 'variables.dark.css']) {
-      expect(fs.readFileSync(path.join(outDir, 'web', 'puente-ish', 'default', file), 'utf-8'))
-        .toBe(fs.readFileSync(path.resolve('dist/web/puente/default', file), 'utf-8'));
+      expect(fs.readFileSync(path.join(outDir, 'web/child/default', file), 'utf-8'))
+        .toBe(fs.readFileSync(path.resolve('dist/web', base, 'default', file), 'utf-8'));
     }
   }, 30_000);
 

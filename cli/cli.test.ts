@@ -124,7 +124,7 @@ test.each([
   expect(fs.existsSync(path.join(cwd, template))).toBe(false);
 });
 
-test('config paths are relative to the file, flags to cwd and check inherits build options', () => {
+test('config builds and lints an untouched global scaffold in both modes, with CLI path overrides', () => {
   const project = path.join(cwd, 'project');
   fs.mkdirSync(project);
   fs.writeFileSync(path.join(project, 'dlite.config.json'), JSON.stringify({
@@ -139,19 +139,10 @@ test('config paths are relative to the file, flags to cwd and check inherits bui
   const file = path.join(project, 'demo.tokens.json');
   const doc = JSON.parse(fs.readFileSync(file, 'utf8'));
   expect(doc.demo.$extends).toBe('{global}');
-  // Give the demo its own high-contrast feedback colors before running the AA gate.
-  const modes = doc.demo.themes.default.modes;
-  modes.light.color = { $type: 'color', 'feedback-warning-fg': { $value: '{primitive.color.black}' } };
-  modes.dark.color = {
-    $type: 'color',
-    'feedback-warning-fg': { $value: '{primitive.color.white}' },
-    'feedback-danger': { $value: '{primitive.color.white}' },
-  };
-  fs.writeFileSync(file, JSON.stringify(doc));
   const dark = ['lint', '--css', 'project/generated/web/demo/default/variables.dark.css'];
   for (const command of [['build'], ['check'], ['lint'], dark]) {
     const result = run(...command, ...args);
-    expect(result.status, result.stderr).toBe(0);
+    expect.soft(result.status, result.stderr).toBe(0);
   }
   const result = run('scaffold', 'component', 'sample', ...args, '--out', 'override', '--template', 'html');
   expect(result.status, result.stderr).toBe(0);
