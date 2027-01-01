@@ -1,3 +1,4 @@
+import { explorer, registerExplorer } from './explorer.js';
 import type { McpServer } from '@modelcontextprotocol/server';
 import { z } from 'zod/v4';
 import { registry } from '../registry.js';
@@ -35,8 +36,10 @@ export function registerCatalog(server: McpServer) {
       ...(offset !== undefined && { offset: String(offset) }),
     }));
 
-  tool(server, 'dlite_contrast', registry['contrast'].description,
+  registerExplorer(server);
+  tool(server, 'dlite_contrast', registry.contrast.description +
+    ' Opens the interactive dLite token explorer in MCP Apps clients. For a primary button preview use text-on-primary on action-primary.',
     z.strictObject({ ...selection, foreground: word.optional(), background: word.optional() }),
     { ...selected, passed: z.boolean(), failures: z.number(), pairs: z.array(pairSchema) },
-    input => registry.contrast.run(input));
+    input => registry.contrast.run(input), 'read', explorer);
 }

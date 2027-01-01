@@ -8,6 +8,7 @@ import { preview } from 'vite';
 import { assertPackage, retry, verifyProvenance } from './checks.ts';
 import { hashes, report, summary } from './report.ts';
 import { verifyMcp } from './mcp.ts';
+import { checkStyleTree } from './style-policy.ts';
 
 const json = (file: string) => JSON.parse(fs.readFileSync(file, 'utf8'));
 const git = (...args: string[]) => execFileSync('git', args, { encoding: 'utf8' }).trim();
@@ -83,6 +84,7 @@ try {
     return (await response.json()).attestations;
   });
   verifyProvenance(attestations, pkg.integrity, source);
+  checkStyleTree(path.join(current, installed));
   summary('npm latest, integrity and provenance matched. ' + pkg.integrity);
   report('published', hashes('.', pkg.files.map((f: { path: string }) => f.path)),
     hashes(path.join(current, installed)), 'exact');

@@ -114,3 +114,5 @@
   .theme-result code { margin: 0 }
   .theme-result span { grid-column: 2; grid-row: 1 / span 2 }
 }
+
+#explorer iframe { display: block; width: 100%; height: 760px; border: 1px solid var(--line); border-radius: var(--round) }

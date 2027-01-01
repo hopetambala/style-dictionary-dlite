@@ -13,10 +13,11 @@ export function tool<I extends z.ZodRawShape, O extends z.ZodRawShape>(
   server: McpServer, name: string, description: string, inputSchema: z.ZodObject<I>, fields: O,
   run: (input: z.output<z.ZodObject<I>>) => Promise<z.input<z.ZodObject<O>>> | z.input<z.ZodObject<O>>,
   access: 'read' | 'create' | 'overwrite' = 'read',
+  _meta?: Record<string, unknown>,
 ) {
   const outputSchema = z.strictObject({ version: z.string(), ...fields });
   server.registerTool(name, {
-    description, inputSchema, outputSchema,
+    description, inputSchema, outputSchema, _meta,
     annotations: {
       readOnlyHint: access === 'read', destructiveHint: access === 'overwrite',
       idempotentHint: access === 'read', openWorldHint: false,

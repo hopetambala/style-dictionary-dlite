@@ -1,3 +1,6 @@
+import { matchTokens } from '../cli/src/search';
+import { element, tokenRow } from './playground-ui';
+import explorerUrl from '../lib/mcp/explorer.html?url&no-inline';
 import { codeBlock } from './docs';
 import { renderBrand, componentTemplates } from '../cli/src/templates';
 import { CONTRAST_PAIRS } from '../build/a11y/contrast';
@@ -48,13 +51,6 @@ function updateModes() {
   if (selected.modes.some(m => m.mode === current)) mode.value = current;
 }
 
-function element<K extends keyof HTMLElementTagNameMap>(tag: K, text = '', className = '') {
-  const node = document.createElement(tag);
-  node.textContent = text;
-  node.className = className;
-  return node;
-}
-
 let generation = 0;
 let offset = 0;
 function clear(message: string) {
@@ -92,33 +88,12 @@ function showThemes() {
   result(matches.length + ' themes', brand.value ? { brand: brand.value } : {}, { themes: matches });
 }
 
-function normalize(value: string) {
-  return value.replace(/([a-z0-9])([A-Z])/g, '$1-$2').toLowerCase()
-    .replace(/^var\((.+)\)$/, '$1').replace(/^--/, '').replace(/[ ._]+/g, '-');
-}
-
 function showTokens({ theme, mode, cssImport, nativeImport, tokens }: PlaygroundMode) {
   const search = query.value.trim();
-  const term = normalize(search);
-  const matches = tokens.map(token => {
-    const full = normalize(token.cssName);
-    const short = full.replace(/^tk-dlite-(semantic|primitive)-/, '');
-    const rank = full === term || short === term || token.nativeKey === search ? 0 :
-      short.endsWith('-' + term) ? 1 : term === '*' || full.includes(term) ? 2 : -1;
-    return { token, rank };
-  }).filter(item => item.rank >= 0).sort((a, b) => a.rank - b.rank);
-  const page = matches.slice(offset, offset + pageSize).map(item => item.token);
+  const matches = matchTokens(tokens, search);
+  const page = matches.slice(offset, offset + pageSize);
   for (const token of page) {
-    const row = element('div', '', 'token-row');
-    const swatch = element('span', '', 'swatch');
-    if (/^#[a-f\d]{3,8}$/i.test(token.cssValue)) swatch.style.backgroundColor = token.cssValue;
-    else swatch.textContent = 'Aa';
-    const web = element('div');
-    web.append(element('code', token.cssName), element('strong', token.cssValue));
-    const native = element('div');
-    native.append(element('code', token.nativeKey), element('strong', JSON.stringify(token.nativeValue).replace(/^"|"$/g, '')));
-    row.append(swatch, web, native);
-    output.append(row);
+    output.append(tokenRow(token));
   }
   if (!page.length) output.append(element('p', 'No matches. Try a shorter name or use * for all tokens.'));
   previous.disabled = offset === 0;
@@ -246,3 +221,5 @@ for (const link of document.querySelectorAll<HTMLAnchorElement>('a[data-tool]'))
 
 updateModes();
 choose(tool.value);
+
+get('explorer').querySelector('iframe')!.src = explorerUrl + '#standalone';

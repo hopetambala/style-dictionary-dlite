@@ -41,7 +41,7 @@ Use `npm run clean` to remove `lib/` and `dist/`. Run `npm run test:update` only
 
 ### Testing the MCP contract
 
-Run `npm run test:contracts` after changing a token, CLI command or MCP tool. It rebuilds from source before checking snapshots, the registry, generated guides, both transports and an installed tarball. CI also runs these tests in the full suite after the preview build.
+Install Chromium once with `npx playwright install --only-shell chromium`. Run `npm run test:contracts` after changing a token, CLI command, MCP tool or the explorer. It rebuilds from source before checking snapshots, the registry, generated guides, both transports and an installed tarball. It also renders the actual MCP resource in a sandbox and tests the shared playground in Chromium. CI also runs these tests in the full suite after the preview build.
 
 1. Write a failing example in [the contract suite](__tests__/mcp-contract.test.ts) first. Each registry command maps to `dlite_` plus the command name with spaces replaced by underscores. Check the fields, template choices and required inputs. Project config can supply paths.
 2. Update the shared command and its guide. Register the tool explicitly in [catalog.ts](cli/src/mcp/catalog.ts) or [project.ts](cli/src/mcp/project.ts) at the least access level it needs. Keep transport startup and client configuration outside the registry.

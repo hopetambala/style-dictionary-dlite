@@ -45,10 +45,10 @@
 
       <section id="install" data-group="Getting started">
         <h2>Install the CLI</h2>
-        <p><a href="https://www.npmjs.com/package/style-dictionary-dlite-tokens/v/0.5.5">dLite 0.5.5</a> adds theme discovery, token search, contrast reports and the MCP server. To use the catalog without installing anything, skip to <a href="#mcp">hosted MCP setup</a>.</p>
+        <p><a href="https://www.npmjs.com/package/style-dictionary-dlite-tokens/v/0.6.0">dLite 0.6.0</a> adds an interactive token explorer to contrast reports in MCP Apps clients. To use the catalog without installing anything, skip to <a href="#mcp">hosted MCP setup</a>.</p>
         <p>Use Node.js 22.12 or newer and npm. Run this in your app directory to install or update the CLI and its Style Dictionary peer.</p>
         <pre><code>npm install style-dictionary-dlite-tokens@latest "style-dictionary@^5.3.3"</code></pre>
-        <p>Check your installed version and list the bundled themes. If your version is older than <code>0.5.5</code>, run the update above first.</p>
+        <p>Check your installed version and list the bundled themes. MCP tools require <code>0.5.5</code> or later. Update to <code>0.6.0</code> for the interactive view.</p>
         <pre><code>npx dlite-tokens --version
 npx dlite-tokens list themes
 npx dlite-tokens mcp --help</code></pre>
@@ -94,7 +94,7 @@ claude mcp list</code></pre>
         <h3>VS Code and other MCP clients</h3>
         <p>In VS Code, run <strong>MCP: Add Server</strong> from the Command Palette and select <strong>HTTP</strong>. In other clients, add a remote server and choose <strong>Streamable HTTP</strong>. Paste the URL above, name it <code>dlite</code> and leave authentication off. Clients that only launch local commands can use <a href="#local-mcp">local MCP setup</a>.</p>
         <h3>Check the connection</h3>
-        <p>Look for three read-only tools, <code>dlite_list_themes</code>, <code>dlite_find_tokens</code> and <code>dlite_contrast</code>. Try this prompt and compare the answer with the <a href="./mcp.html#playground">tool playground</a>.</p>
+        <p>Look for three read-only tools, <code>dlite_list_themes</code>, <code>dlite_find_tokens</code> and <code>dlite_contrast</code>. Ask for a contrast check to open the <a href="./mcp.html#explorer">token explorer</a> in clients with MCP Apps support. Text-only clients receive the same measured results.</p>
         <pre data-file="Test prompt"><code>Use dLite to find the Puente primary button color and its label color. Does the label meet AA contrast in both light and dark modes?</code></pre>
       </section>
 

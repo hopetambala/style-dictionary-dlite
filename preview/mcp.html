@@ -114,6 +114,12 @@
         </div>
       </section>
 
+      <section id="explorer">
+        <h2>Token explorer</h2>
+        <p>Compare brands, try a button label and copy the matching code. In Claude.ai, ask “Use dlite_contrast for text-on-primary on action-primary in Puente light mode and show the interactive explorer.” Choose Dark or Compare to try other combinations. Clients without MCP Apps support still receive the text report.</p>
+        <iframe title="dLite token explorer" loading="lazy" allow="clipboard-write"></iframe>
+      </section>
+
       <section id="tools">
         <h2>Available tools</h2>
         <p>Choose a tool below to load its example. Simulated responses use the version <code>preview</code>. Live tools return the installed release number. The catalog uses the same release data as the CLI. Project examples use dLite’s templates and a sample build of the Studio brand.</p>
@@ -141,7 +147,7 @@
 
       <section id="install" data-group="Getting started">
         <h2>Install MCP support</h2>
-        <p>For local project tools, use dLite 0.5.5 or later with Node.js 22.12 or newer. The hosted catalog needs no installation.</p>
+        <p>For local project tools and the explorer, use dLite 0.6.0 or later with Node.js 22.12 or newer. The hosted catalog needs no installation.</p>
         <pre><code>npm install style-dictionary-dlite-tokens "style-dictionary@^5.3.3"
 npm install -D @modelcontextprotocol/server@^2.6.0 zod@^4.6.7
 npx dlite-tokens mcp --help</code></pre>

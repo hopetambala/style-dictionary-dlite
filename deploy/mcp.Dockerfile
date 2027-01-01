@@ -4,6 +4,7 @@ COPY package.json package-lock.json tsconfig*.json ./
 COPY cli/ cli/
 COPY build/ build/
 RUN npm ci --ignore-scripts --no-audit --no-fund
+COPY preview/ preview/
 COPY tokens/ tokens/
 COPY assets/fonts/ assets/fonts/
 RUN npm run build

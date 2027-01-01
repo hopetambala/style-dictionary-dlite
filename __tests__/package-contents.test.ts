@@ -1,6 +1,7 @@
 import { describe, test, expect, beforeAll, afterAll } from 'vitest';
 import { execFileSync } from 'node:child_process';
 import { verifyMcp } from '../scripts/verify/mcp.ts';
+import { checkStyleTree } from '../scripts/verify/style-policy.ts';
 import fs from 'node:fs';
 import { createRequire } from 'node:module';
 import os from 'node:os';
@@ -39,6 +40,10 @@ afterAll(() => {
 });
 
 describe('npm pack contents', () => {
+  test('the entire unpacked npm artifact follows the style policy', () => {
+    checkStyleTree(path.join(consumer, 'node_modules/style-dictionary-dlite-tokens'));
+  });
+
   test.each([
     'lib/api.js',
     'lib/api.d.ts',
@@ -49,6 +54,9 @@ describe('npm pack contents', () => {
     'lib/names.js',
     'lib/mcp/server.js',
     'lib/mcp/http.js',
+    'lib/mcp/explorer.html',
+    'lib/mcp/explorer.js',
+    'lib/search.js',
     'lib/config.js',
     'lib/templates.js',
     'lib/a11y/contrast.js',

@@ -182,6 +182,8 @@ npx dlite-tokens contrast --theme puente/default --mode dark --foreground text-o
 
 For Claude.ai and other remote MCP clients, add `https://dlite-mcp.vercel.app/mcp` as a Streamable HTTP connector. The public catalog supports themes, token lookup and contrast without credentials.
 
+In 0.6.0, ask “Use dLite to check Puente’s primary button contrast in light mode and show the interactive explorer.” Try changing the fill, label, mode or comparison theme. Copy the CSS or React Native example for your selection. The [playground](https://hopetambala.github.io/style-dictionary-dlite/mcp.html#explorer) has the same explorer. A client without MCP Apps support still gets the contrast report.
+
 For local project tools, install the package and its MCP peers. Run the configuration command for your client and merge its output with your existing settings.
 
 ```sh
@@ -208,6 +210,7 @@ Read the [full roadmap](roadmap.md) for planned releases, from an interactive to
 - [x] Preview brands, switch modes and compare contrast in the browser.
 - [x] Scaffold brands and components, verify builds and check contrast from the CLI.
 - [x] Expose the CLI command registry through an MCP server.
+- [x] Explore the catalog in a read-only MCP App or in the playground.
 
 See [open issues][issues] and the [changelog](CHANGELOG.md).
 

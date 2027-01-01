@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en" data-version="preview">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>dLite token explorer</title>
+  <!-- style -->
+</head>
+<body>
+  <header><strong><i></i>dLite</strong><span>Token explorer</span><small id="version"></small></header>
+  <main>
+    <div class="toolbar">
+      <select id="theme" aria-label="Primary theme"></select>
+      <div id="modes" class="switch" role="group" aria-label="Color mode"></div>
+      <button id="compare" aria-pressed="false">Compare</button>
+    </div>
+    <label id="second" hidden>Compare with<select id="other"></select></label>
+    <div class="switch" id="kind" role="group" aria-label="Contrast standard">
+      <button aria-pressed="true">Button text</button><button aria-pressed="false">Control boundary</button>
+    </div>
+    <div class="choices">
+      <label><span id="fill-title">Button fill</span><select id="fill"></select></label>
+      <label><span id="label-title">Button label</span><select id="label"></select></label>
+    </div>
+    <div id="cards" class="grid" aria-live="polite"></div>
+    <p id="message" role="status"></p>
+    <div class="switch" id="formats" role="group" aria-label="Code format">
+      <button aria-pressed="true">CSS</button><button aria-pressed="false">React Native</button>
+    </div>
+    <div id="snippets" class="grid"></div>
+    <label>Search all tokens<input type="search" id="search" placeholder="Try spacing-400, text or *" maxlength="160"></label>
+    <div id="results" class="grid"></div>
+  </main>
+  <script id="catalog" type="application/json"><!-- data --></script>
+  <!-- script -->
+</body>
+</html>

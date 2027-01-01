@@ -6,7 +6,7 @@ import type { Plugin } from 'vite';
 
 // GitHub Pages has no Node process. Run the real commands at build time and
 // serve each theme/mode separately so visitors only load the data they use.
-async function modeData(theme: string, mode: string) {
+export async function modeData(theme: string, mode: string) {
   const input = { theme, mode, query: '*', limit: '50' };
   const page = await registry['find tokens'].run(input);
   while (page.tokens.length < page.total) {

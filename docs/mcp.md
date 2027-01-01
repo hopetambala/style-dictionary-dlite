@@ -12,6 +12,15 @@ https://dlite-mcp.vercel.app/mcp
 
 No credentials are required. Enable dLite and ask for the available themes. Remote access includes only the three catalog tools. Keep file paths and private project data in the local integration.
 
+## Explore tokens in chat
+
+With the 0.6.0 server, try “Use dlite_contrast for text-on-primary on action-primary in puente/default, light mode. Show the interactive explorer.” In an [MCP Apps](https://modelcontextprotocol.io/extensions/apps/overview) host the contrast result opens a view with the selected theme, mode and color pair. An unfiltered report opens on the primary button. If a client has cached an older tool list, refresh its connection and start a new chat.
+
+- Change either color, switch modes, or choose **Compare** to see a second brand. **Button text** evaluates normal text. **Control boundary** evaluates a non-text pair. The preview measures the selected combination even when it falls outside the predefined CLI report.
+- Select either swatch to copy its value or copy CSS and React Native examples for a theme. When the host denies clipboard access, the text is selected for manual copying.
+- Search by semantic name, CSS variable or native key. The [standalone playground](https://hopetambala.github.io/style-dictionary-dlite/mcp.html#explorer) runs the same view and labels it as a preview.
+- The iframe contains only the public catalog, heading fonts and display logic. It can work offline after loading. Changing the view never writes files, sends follow-up tool calls or changes the original report. In a text-only client use the existing JSON text or structured result.
+
 ## Start from this checkout
 
 Use Node.js 22.12 or newer. From a checkout that contains this implementation, run the following commands once.
@@ -135,4 +144,4 @@ Tests on 2027-01-01 UTC used isolated client settings and a locally installed ta
 | MCP Inspector 2.21.0 | Called catalog tools using stdio and HTTP. |
 | TypeScript SDK 2.6.0 | Automated contract tests exercised legacy and modern connections, schemas, returned values and access boundaries. |
 
-Desktop UI flows and Claude.ai require independent verification.
+The Claude.ai web connector ran all three public tools in 0.5.5. Interactive rendering is a separate check from tool discovery.

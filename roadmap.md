@@ -30,11 +30,11 @@ This roadmap builds on [Philipp Schmid’s article about MCP in 2027](https://ww
 
 Reuse the [playground interface](preview/mcp.ts) and [data preparation](preview/playground-data.ts) to build an [MCP App](https://modelcontextprotocol.io/extensions/apps/overview). Start with a button preview that updates when the user changes the theme, mode, fill or label.
 
-- [ ] Show copyable color swatches, typography samples and component previews.
-- [ ] Compare brands side by side and switch between light and dark modes.
-- [ ] Display the measured ratio, applicable threshold and pass or fail result alongside each color pair. Keep the result readable without color alone.
-- [ ] Provide copyable CSS, React Native and Tailwind examples derived from the selected tokens.
-- [ ] Keep the standalone playground and structured text results usable when a client cannot render an embedded view.
+- [x] Show copyable color swatches, typography samples and component previews.
+- [x] Compare brands side by side and switch between light and dark modes.
+- [x] Display the measured ratio, applicable threshold and pass or fail result alongside each color pair. Keep the result readable without color alone.
+- [x] Provide copyable CSS and React Native examples derived from the selected tokens.
+- [x] Keep the standalone playground and structured text results usable when a client cannot render an embedded view.
 
 **Release check.** Run the Puente example in an app-capable client and a text-only client. Verify that both agree with the CLI on names, values and contrast. Test keyboard navigation and narrow layouts. The embedded view must respect the server’s access level.
 

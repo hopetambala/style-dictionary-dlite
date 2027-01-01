@@ -1,0 +1,60 @@
+* { box-sizing: border-box }
+:root { color-scheme: light dark; --ink: #212028; --paper: #fff; --line: #dfdfe5; --wash: #f5f5f7; --quiet: #595967; --accent: #6041cb; --pass: #126445; --fail: #ad2828 }
+:root[data-host=dark] { color-scheme: dark; --ink: #f3f2fa; --paper: #222226; --line: #49494e; --wash: #303035; --quiet: #c2c1ca; --accent: #bda8ff; --pass: #87ddb8; --fail: #ffa1a1 }
+:root[data-host=light] { color-scheme: light }
+[hidden] { display: none !important }
+body { margin: 0; background: var(--paper); color: var(--ink); font: 14px/1.4 system-ui, sans-serif }
+header, .toolbar, .switch, .row, .chips, .ratio, .token-row div { display: flex; align-items: center; gap: 8px }
+header { padding: 12px 16px; border-bottom: 1px solid var(--line); color: var(--quiet) }
+header strong { font-size: 17px; letter-spacing: -.6px; color: var(--ink) }
+header i { display: inline-block; width: 13px; height: 13px; border-radius: 50%; background: linear-gradient(120deg,#6544f9 55%,#bfabff 55%); margin-right: 5px }
+small { color: var(--quiet); font-size: 12px }
+#version, .row button { margin-left: auto }
+main { padding: 14px; display: grid; gap: 12px; grid-template-columns: minmax(0,1fr) }
+.toolbar { flex-wrap: wrap }
+select, input, button { font: inherit; color: inherit; background: var(--paper); border: 1px solid var(--line); border-radius: 8px; min-height: 36px; padding: 6px 10px; min-width: 0 }
+select, input { width: 100%; font-size: 14px; color: var(--ink); font-weight: 500 }
+#theme { flex: 1 1 125px; font-weight: 650 }
+button, select { cursor: pointer }
+button { font-weight: 600; font-size: 13px }
+button:hover { border-color: var(--accent); color: var(--accent) }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px }
+button[aria-pressed=true] { color: var(--paper); background: var(--ink); border-color: var(--ink) }
+.switch { gap: 2px; background: var(--wash); border-radius: 10px; padding: 3px; width: fit-content }
+.switch button { min-height: 30px; border: 0; padding: 4px 10px }
+.switch button[aria-pressed=false] { background: transparent }
+label { display: grid; gap: 5px; font-weight: 600; font-size: 12px; min-width: 0; color: var(--quiet) }
+.choices, .grid { display: grid; gap: 10px; grid-template-columns: repeat(2,minmax(0,1fr)) }
+.grid > :only-child { grid-column: 1/-1 }
+.sample-card, .snippet { min-width: 0; border-radius: 12px; border: 1px solid var(--line); overflow: hidden }
+.stage { display: grid; place-items: center; padding: 19px 10px; text-align: center; overflow-wrap: anywhere; gap: 4px }
+.stage strong { letter-spacing: -.025em; line-height: 1.14 }
+.stage span { font-size: 12px }
+.specimen { display: inline-block; padding: 10px 24px; margin-top: 12px; font-weight: 700; font-size: 15px }
+.chips { padding: 10px 12px 0 }
+.chips button { display: flex; align-items: center; gap: 6px; flex: 1; justify-content: center; font: 12px ui-monospace,monospace; padding: 4px }
+.chips i { width: 17px; height: 17px; border-radius: 5px; border: 1px solid #8887 }
+.ratio, .row { justify-content: space-between; flex-wrap: wrap; padding: 10px 12px; font-size: 12px }
+.ratio b { color: var(--pass); font-size: 14px }
+.ratio b.fail { color: var(--fail) }
+.snippet { background: var(--wash) }
+.row { padding-block: 6px; font-weight: 600 }
+.row button { font-size: 12px; min-height: 28px }
+pre, code { font: 12px/1.5 ui-monospace,monospace; overflow-wrap: anywhere; white-space: pre-wrap }
+pre { margin: 0; padding: 5px 12px 13px; overflow: auto }
+.token-row { display: grid; grid-template-columns: 30px minmax(0,1fr); gap: 4px 10px; align-items: center; padding: 10px 0; border-top: 1px solid var(--line) }
+.token-row div { justify-content: space-between; flex-wrap: wrap; gap: 3px; min-width: 0; overflow-wrap: anywhere }
+.swatch { grid-row: span 2; aspect-ratio: 1; border-radius: 7px; display: grid; place-items: center; background: var(--wash); border: 1px solid #8884 }
+.matches { max-height: 260px; overflow: auto; min-width: 0 }
+.matches > strong { display: block; margin-bottom: 6px }
+#message { margin: 0; font-size: 12px }
+#message:empty, #results:empty { display: none }
+@media (max-width: 500px) {
+  main { padding: 10px; gap: 10px }
+  #theme { flex-basis: 100% }
+  #compare { margin-left: auto }
+  .grid { grid-template-columns: minmax(0,1fr) }
+  .switch { max-width: 100%; flex-wrap: wrap }
+  .switch button { padding-inline: 8px }
+  select { padding-inline: 4px }
+}
