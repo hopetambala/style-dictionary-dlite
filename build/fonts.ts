@@ -43,6 +43,20 @@ export const BRAND_FONT_CONFIGS: Record<string, BrandFontConfig[]> = {
       ],
     },
   ],
+  'operation-santa': [
+    {
+      family: 'Plus Jakarta Sans',
+      filePrefix: 'PlusJakartaSans',
+      formats: [
+        { extension: 'woff2', format: 'woff2' },
+      ],
+      faces: [
+        { suffix: 'Regular', weight: 400, style: 'normal' },
+        { suffix: 'Bold', weight: 700, style: 'normal' },
+      ],
+      license: 'PlusJakartaSans-OFL.txt',
+    },
+  ],
   puente: [
     {
       family: 'Roboto',

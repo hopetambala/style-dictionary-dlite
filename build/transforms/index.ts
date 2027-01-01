@@ -5,3 +5,4 @@ import './shadow-css.ts';
 import './cubic-bezier-css.ts';
 import './dimension-to-number.ts';
 import './duration-to-ms.ts';
+import './native-font-family.ts';

@@ -69,6 +69,7 @@ describe('npm pack contents', () => {
     'tokens/globals/semantic.tokens.json',
     'tokens/globals/global.tokens.json',
     'tokens/brands/puente.tokens.json',
+    'tokens/brands/operation-santa.tokens.json',
     'dist/web/manifest.json',
     'dist/web/puente/default/variables.css',
     'dist/rn/puente/default/index.js',
@@ -90,6 +91,34 @@ describe('npm pack contents', () => {
     ['repo scripts', /^scripts\//],
   ])('does not ship %s', (_label, pattern) => {
     expect(files.filter((f) => pattern.test(f))).toEqual([]);
+  });
+
+  test.each([
+    'operation-santa/default/variables.css',
+    'operation-santa/default/variables.dark.css',
+    'custom-media.css',
+    'breakpoints.json',
+  ])('desktop can resolve the exact packaged web/%s bytes', file => {
+    const resolve = createRequire(path.join(consumer, 'index.cjs')).resolve;
+    const installed = resolve('style-dictionary-dlite-tokens/web/' + file);
+    expect(fs.readFileSync(installed).equals(fs.readFileSync('dist/web/' + file))).toBe(true);
+  });
+
+  test.each(['operation-santa/default', 'survivor/winter-holiday'])('%s keeps both native modes and web imports usable', theme => {
+    execFileSync(process.execPath, ['--input-type=module', '-e', `
+      import assert from 'node:assert/strict';
+      import { readFileSync } from 'node:fs';
+      import { tokens } from 'style-dictionary-dlite-tokens/rn/${theme}';
+      import { light } from 'style-dictionary-dlite-tokens/rn/${theme}/light';
+      import { dark } from 'style-dictionary-dlite-tokens/rn/${theme}/dark';
+      for (const [mode, values] of Object.entries({ light, dark })) {
+        assert.equal(tokens[mode], values);
+        const file = mode === 'light' ? 'variables.css' : 'variables.dark.css';
+        const css = readFileSync(new URL(import.meta.resolve('style-dictionary-dlite-tokens/web/${theme}/' + file)), 'utf8');
+        assert(css.includes('--tk-dlite-semantic-color-brand: ' + values.tkDliteSemanticColorBrand + ';'));
+      }
+    `], { cwd: consumer });
+    for (const file of ['index', 'light', 'dark']) expect(files).toContain('dist/rn/' + theme + '/' + file + '.d.ts');
   });
 
   test('web/manifest.json lists the packaged brand and theme stylesheets', () => {

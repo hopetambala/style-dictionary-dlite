@@ -11,6 +11,11 @@
       "label": "Kooky"
     },
     {
+      "name": "operation-santa/default",
+      "path": "operation-santa/default",
+      "label": "Operation Santa"
+    },
+    {
       "name": "puente/default",
       "path": "puente/default",
       "label": "Puente"
@@ -33,7 +38,8 @@
     {
       "name": "survivor/winter-holiday",
       "path": "survivor/winter-holiday",
-      "label": "Survivor Winter Holiday"
+      "label": "Survivor Winter Holiday",
+      "replacedBy": "operation-santa/default"
     }
   ]
 }

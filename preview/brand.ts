@@ -3,11 +3,13 @@ import { light as kooky } from '../dist/rn/kooky/default/light.js';
 import { light as puente } from '../dist/rn/puente/default/light.js';
 import { light as bagel } from '../dist/rn/altadena-bagel-co/default/light.js';
 import { light as sneaks } from '../dist/rn/sneaks/default/light.js';
+import { light as santa } from '../dist/rn/operation-santa/default/light.js';
 import { light as survivor } from '../dist/rn/survivor/default/light.js';
 import flower from './art/flower.svg';
 import bridge from './art/bridge.svg';
 import bagelArt from './art/bagel.svg';
 import shoe from './art/shoe.svg';
+import santaMark from './art/operation-santa.svg';
 import mountains from './art/mountains.svg';
 
 export const brands = [
@@ -15,6 +17,7 @@ export const brands = [
   { slug: 'puente', name: 'Puente', tokens: puente, art: bridge, size: 11.4, accent: puente.tkDliteSemanticColorActionPrimary },
   { slug: 'altadena-bagel-co', name: 'Altadena Bagel Co', tokens: bagel, art: bagelArt, size: 8.6, accent: bagel.tkDliteSemanticColorActionSecondary },
   { slug: 'sneaks', name: 'Sneaks', tokens: sneaks, art: shoe, size: 12.2, accent: sneaks.tkDliteSemanticColorActionPrimary },
+  { slug: 'operation-santa', name: 'Operation Santa', tokens: santa, art: santaMark, size: 8.1, accent: santa.tkDliteSemanticColorFeedbackDanger },
   { slug: 'survivor', name: 'Survivor', tokens: survivor, art: mountains, size: 10.2, accent: survivor.tkDliteSemanticColorFeedbackInfo },
 ];
 

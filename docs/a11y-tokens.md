@@ -111,7 +111,7 @@ Light secondary text uses neutral 700 to stay distinct from tertiary text at neu
 
 ## Text on brand surfaces
 
-Use `text-on-brand` for labels on `brand` and `text-on-primary` for labels on `action-primary`. The shared contrast check requires at least 4.5:1 for both pairs. Adding the brand pair brings coverage to 56 pairs per mode and 784 across all seven themes in light and dark mode.
+Use `text-on-brand` for labels on `brand` and `text-on-primary` for labels on `action-primary`. The shared contrast check requires at least 4.5:1 for both pairs. The tests cover 56 pairs per mode across eight packaged themes, including the legacy Winter Holiday theme. That gives 896 checks in light and dark mode. [Operation Santa](operation-santa.md) also checks its route numbers, map pins, letter text and feedback labels.
 
 In light mode, Kooky and Survivor default use neutral 900 (`#161616`) for `text-on-brand`. White text fell below 4.5:1 on both backgrounds. The brand colors, dark modes and Survivor’s Jungle and Winter Holiday themes are unchanged.
 

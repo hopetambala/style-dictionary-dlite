@@ -66,12 +66,13 @@ describe('new global tokens exist in every brand and mode', () => {
       test(`${bt}/${file}`, () => {
         const css = read(bt, file);
         for (const n of names) expect(cssVar(css, n), n).toBeDefined();
-        expect(cssVar(css, 'tk-dlite-semantic-focus-ring-width')).toBe('2px');
+        const santa = bt === 'operation-santa/default';
+        expect(cssVar(css, 'tk-dlite-semantic-focus-ring-width')).toBe(santa ? '3px' : '2px');
         expect(cssVar(css, 'tk-dlite-semantic-focus-ring-offset')).toBe('2px');
         expect(cssVar(css, 'tk-dlite-semantic-sizing-target-min')).toBe('24px');
         expect(cssVar(css, 'tk-dlite-semantic-sizing-target-comfortable')).toBe('44px');
         expect(cssVar(css, 'tk-dlite-semantic-color-text-link')).toBe(
-          cssVar(css, 'tk-dlite-semantic-color-action-primary'),
+          santa ? (file === 'variables.css' ? '#2c6a4f' : '#7fc4a2') : cssVar(css, 'tk-dlite-semantic-color-action-primary'),
         );
       });
     }
@@ -149,6 +150,13 @@ describe('other brands keep their own primary in new derived tokens', () => {
       if (!fs.existsSync(path.join(DIST_WEB, bt, file))) continue;
       test(`${bt}/${file}`, () => {
         const css = read(bt, file);
+        if (bt === 'operation-santa/default') {
+          const light = file === 'variables.css';
+          expect(cssVar(css, 'tk-dlite-semantic-color-focus-ring')).toBe(light ? '#9a7a2e' : '#d4b26a');
+          expect(cssVar(css, 'tk-dlite-semantic-color-action-primary-hover')).toBe(light ? '#173d2c' : '#20865a');
+          expect(cssVar(css, 'tk-dlite-semantic-color-action-primary-active')).toBe(light ? '#123024' : '#428051');
+          return;
+        }
         expect(cssVar(css, 'tk-dlite-semantic-color-focus-ring')).toBe(
           cssVar(css, 'tk-dlite-semantic-color-action-primary'),
         );

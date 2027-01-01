@@ -135,7 +135,8 @@ const styles = StyleSheet.create({
 | `puente`   | `default`        |
 | `survivor` | `default`        |
 | `survivor` | `jungle`         |
-| `survivor` | `winter-holiday` |
+| `operation-santa` | `default` |
+| `survivor` | `winter-holiday` (legacy) |
 
 ## Naming convention
 

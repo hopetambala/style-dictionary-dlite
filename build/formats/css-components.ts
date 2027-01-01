@@ -44,10 +44,12 @@ StyleDictionary.registerFormat({
     }
     lines.push(`.btn-primary:not(:disabled):active { background-color: ${color('action-primary-active')}; }`);
 
-    lines.push(`.btn-success { background-color: ${color('feedback-success')}; color: ${color('text-on-primary')}; }`);
+    const feedbackLabel = dictionary.allTokens.some((t: any) => t.name === 'tk-dlite-semantic-color-text-on-feedback')
+      ? color('text-on-feedback') : color('text-on-primary');
+    lines.push(`.btn-success { background-color: ${color('feedback-success')}; color: ${feedbackLabel}; }`);
     lines.push(`.btn-success:not(:disabled):active { background-color: ${color('feedback-success-active')}; }`);
 
-    lines.push(`.btn-danger { background-color: ${color('feedback-danger')}; color: ${color('text-on-primary')}; }`);;
+    lines.push(`.btn-danger { background-color: ${color('feedback-danger')}; color: ${feedbackLabel}; }`);
     lines.push(`.btn-danger:not(:disabled):active { background-color: ${color('feedback-danger-active')}; }`);
 
     lines.push(`.btn-secondary { background-color: ${color('action-secondary')}; color: ${color('text-primary')}; }`);

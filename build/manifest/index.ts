@@ -6,7 +6,7 @@ import path from 'node:path';
  * Only directories containing variables.css represent a theme.
  */
 export function generateManifest(webDir = 'dist/web'): void {
-  const manifest: { brands: { name: string; path: string; label: string }[] } = { brands: [] };
+  const manifest: { brands: { name: string; path: string; label: string; replacedBy?: string }[] } = { brands: [] };
 
   if (fs.existsSync(webDir)) {
     for (const brand of fs.readdirSync(webDir).sort()) {
@@ -19,7 +19,9 @@ export function generateManifest(webDir = 'dist/web'): void {
         if (!fs.existsSync(path.join(themeDir, 'variables.css'))) continue;
         const p = `${brand}/${theme}`;
         const label = `${brand.split('-').map(w => w.charAt(0).toUpperCase() + w.slice(1)).join(' ')}${theme === 'default' ? '' : ` ${theme.split('-').map(w => w.charAt(0).toUpperCase() + w.slice(1)).join(' ')}`}`;
-        manifest.brands.push({ name: p, path: p, label });
+        // Keep prior imports and CLI lookups working while pickers show the new brand.
+        const replacement = p === 'survivor/winter-holiday' ? { replacedBy: 'operation-santa/default' } : {};
+        manifest.brands.push({ name: p, path: p, label, ...replacement });
       }
     }
   }
