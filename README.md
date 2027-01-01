@@ -200,6 +200,10 @@ Ask “Which Puente tokens style a primary button and does its label pass contra
 
 ## Roadmap
 
+Read the [full roadmap](roadmap.md) for planned releases, from an interactive token explorer to stable CLI and MCP contracts.
+
+### Shipped
+
 - [x] Generate CSS and typed React Native values from the same brand files.
 - [x] Preview brands, switch modes and compare contrast in the browser.
 - [x] Scaffold brands and components, verify builds and check contrast from the CLI.
