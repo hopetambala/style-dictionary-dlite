@@ -78,13 +78,13 @@ test('playground explorer supports keyboard comparison, token search and copyabl
   const read = () => page.evaluate(() => navigator.clipboard.readText());
   const token = cli('find', 'tokens', '--theme', 'puente/default', '--mode', 'dark', '--query', 'action-primary').tokens[0];
   await app.getByRole('button', { name: 'Copy fill value' }).first().click();
-  expect(await read()).toBe(token.cssValue);
+  await expect.poll(read).toBe(token.cssValue);
   const formats = app.getByRole('group', { name: 'Code format' });
   await expect(formats.getByRole('button')).toHaveText(['CSS', 'React Native']);
   for (const [language, key] of [['CSS', token.cssName], ['React Native', token.nativeKey]]) {
     await app.getByRole('button', { name: language, exact: true }).click();
     await app.getByRole('button', { name: 'Copy code' }).first().click();
-    expect(await read()).toContain(key);
+    await expect.poll(read).toContain(key);
   }
   await app.getByLabel('Search all tokens').fill('spacing-400');
   await expect(app.locator('.token-row').first()).toContainText('1rem');
