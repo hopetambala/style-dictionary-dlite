@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented in this file. See [commit-and-tag-version](https://github.com/absolute-version/commit-and-tag-version) for commit guidelines.
 
+## [0.6.2](https://github.com/hopetambala/style-dictionary-dlite/compare/v0.6.1...v0.6.2) (2027-01-01)
+
+
+### Features
+
+* **tokens:** share Operation Santa map, print, site and macOS roles ([#31](https://github.com/hopetambala/style-dictionary-dlite/issues/31)) ([3a7e8ff](https://github.com/hopetambala/style-dictionary-dlite/commit/3a7e8ffd9185db3e086de530b673899e5e099ce4))
+
 ## [0.6.1](https://github.com/hopetambala/style-dictionary-dlite/compare/v0.6.0...v0.6.1) (2027-01-01)
 
 
