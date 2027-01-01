@@ -157,8 +157,8 @@ function panel(c: Combo): { html: string; fails: number } {
           ${surfaceRows(['text-primary', 'text-secondary', 'text-tertiary', 'muted', 'text-link', 'feedback-success', 'feedback-warning', 'feedback-danger', 'feedback-info'])}
           <tr class="group"><td colspan="5">Controls, focus and fills · need ${AA_MIN['non-text']}:1</td></tr>
           ${surfaceRows(['border-control', 'focus-ring', 'action-primary'])}
-          <tr class="group"><td colspan="5">Button labels and status badges · need ${AA_MIN.text}:1</td></tr>
-          ${pairRows(results.filter((r) => r.fg === 'text-on-primary' || /^feedback-\w+-fg$/.test(r.fg)))}
+          <tr class="group"><td colspan="5">Brand text, button labels and status badges · need ${AA_MIN.text}:1</td></tr>
+          ${pairRows(results.filter((r) => r.fg === 'text-on-brand' || r.fg === 'text-on-primary' || /^feedback-\w+-fg$/.test(r.fg)))}
         </tbody>
       </table>
     </div>

@@ -44,9 +44,25 @@ test('homepage cards use each brand surface with readable lettering', async ({ p
     const { fills: [background], label: ink } = await renderedColors(card);
     expect(background, label).toBe(colors.brand);
     expect(contrastRatio(ink, background), label).toBeGreaterThanOrEqual(AA_MIN.text);
-    if (contrastRatio(colors['text-on-brand'], background) >= AA_MIN.text) {
-      expect(ink, label).toBe(colors['text-on-brand']);
-    }
+    expect(ink, label).toBe(colors['text-on-brand']);
+  }
+});
+
+test('catalog radius labels use the primary action pair at full opacity', async ({ page }) => {
+  await page.route('https://fonts.googleapis.com/**', route => route.fulfill({ contentType: 'text/css', body: '' }));
+  await page.goto('./catalog.html?brand=puente/default');
+  const sample = page.locator('.radius-sample').first();
+  for (const mode of ['light', 'dark']) {
+    await page.selectOption('#mode-select', mode);
+    await expect(page.locator('#brand-signature .chip')).toHaveText(`puente / default / ${mode}`);
+    const file = mode === 'light' ? 'variables.css' : 'variables.dark.css';
+    const colors = semanticColors(readFileSync(`dist/web/puente/default/${file}`, 'utf8'));
+    await expect(sample).toHaveCSS('opacity', '1');
+    const { fills: [fill] } = await renderedColors(sample);
+    const { label } = await renderedColors(sample.locator('span'), [fill]);
+    expect(fill).toBe(colors['action-primary']);
+    expect(label).toBe(colors['text-on-primary']);
+    expect(contrastRatio(label, fill)).toBeGreaterThanOrEqual(AA_MIN.text);
   }
 });
 

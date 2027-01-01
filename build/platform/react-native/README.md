@@ -92,12 +92,12 @@ function MyButton() {
   return (
     <Pressable
       style={{
-        backgroundColor: t.tkDliteSemanticColorPrimary,
+        backgroundColor: t.tkDliteSemanticColorActionPrimary,
         borderRadius: t.tkDliteSemanticBorderRadiusMd,
         padding: 12,
       }}
     >
-      <Text style={{ color: t.tkDliteSemanticColorTextOnBrand }}>
+      <Text style={{ color: t.tkDliteSemanticColorTextOnPrimary }}>
         Press me
       </Text>
     </Pressable>
@@ -152,6 +152,6 @@ All token objects are fully typed in the generated `.d.ts` files, so you get aut
 import type { Tokens } from 'style-dictionary-dlite-tokens/rn/puente/default';
 
 function getButtonStyle(t: Tokens) {
-  return { backgroundColor: t.tkDliteSemanticColorPrimary };
+  return { backgroundColor: t.tkDliteSemanticColorActionPrimary };
 }
 ```

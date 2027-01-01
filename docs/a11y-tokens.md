@@ -107,7 +107,13 @@ Sneaks keeps pure red (`#ff0000`) for dark links, primary buttons and focus ring
 | Dark | Link | Raised | 1 | 4.07:1 | 4.52:1 |
 | Dark | Danger message | Raised | 1 | 4.46:1 | 7.79:1 |
 
-Light secondary text uses neutral 700 to stay distinct from tertiary text at neutral 600. The web components now use semantic colors for primary hover, control borders, focus indicators and badges. The contrast tests check every theme in the manifest in light and dark mode, covering 55 pairs per mode and 770 in total across seven themes.
+Light secondary text uses neutral 700 to stay distinct from tertiary text at neutral 600. The web components now use semantic colors for primary hover, control borders, focus indicators and badges. In 0.5.7 the contrast tests covered 55 pairs per mode and 770 in total across seven themes.
+
+## Text on brand surfaces
+
+Use `text-on-brand` for labels on `brand` and `text-on-primary` for labels on `action-primary`. The shared contrast check requires at least 4.5:1 for both pairs. Adding the brand pair brings coverage to 56 pairs per mode and 784 across all seven themes in light and dark mode.
+
+In light mode, Kooky and Survivor default use neutral 900 (`#161616`) for `text-on-brand`. White text fell below 4.5:1 on both backgrounds. The brand colors, dark modes and Survivor’s Jungle and Winter Holiday themes are unchanged.
 
 ## Puente butter yellow
 

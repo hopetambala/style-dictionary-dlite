@@ -144,6 +144,7 @@ test('the contrast report lists both modes, filters results and links back', asy
   const failures = page.locator('tr.fail');
   await expect(failures).toHaveCount(0);
   await expect(page.locator('.cell')).toHaveCount(brands.length * 2 * CONTRAST_PAIRS.length);
+  await expect(page.locator('.cell[aria-label^="text-on-brand on brand:"]')).toHaveCount(brands.length * 2);
   await page.getByLabel('Show failures only').check();
   await expect(passes.first()).toBeHidden();
   await expect(page.locator('.cell:visible')).toHaveCount(0);
