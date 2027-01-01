@@ -1,4 +1,8 @@
 import { brands, bindBrand } from './brand';
+import { bindCopy } from './copy';
+
+const install = document.querySelector('.install')!;
+bindCopy(install.querySelector('button')!, install.querySelector('code')!, install.querySelector('span')!);
 
 const card = document.querySelector<HTMLAnchorElement>('.specimen')!;
 const controls = document.querySelector('.controls')!;

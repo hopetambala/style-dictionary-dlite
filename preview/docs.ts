@@ -1,3 +1,4 @@
+import { bindCopy } from './copy';
 import { bindBrand, brands, type Brand } from './brand';
 import { setupSearch } from './search';
 
@@ -58,18 +59,7 @@ function codeBlock(code: HTMLElement) {
   button.setAttribute('aria-live', 'polite');
   bar.append(filename, button);
   pre.before(bar);
-  let reset: number;
-  button.addEventListener('click', async () => {
-    try {
-      await navigator.clipboard.writeText(code.textContent!);
-      button.textContent = 'Copied!';
-    } catch {
-      window.getSelection()?.selectAllChildren(code);
-      button.textContent = 'Selected';
-    }
-    clearTimeout(reset);
-    reset = window.setTimeout(() => { button.textContent = 'Copy'; }, 2200);
-  });
+  bindCopy(button, code);
 }
 document.querySelectorAll<HTMLElement>('pre code').forEach(codeBlock);
 
