@@ -38,17 +38,30 @@ test('the brand reveal starts at the chosen control and cleans up after a switch
       if (event.animationName !== 'spread-theme') return;
       document.removeEventListener('animationstart', started);
       const style = getComputedStyle(root, event.pseudoElement);
+      const x = rect.left + rect.width / 2;
+      const y = rect.top + rect.height / 2;
+      const corner = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y));
+      const animation = document.getAnimations().find(a => a instanceof CSSAnimation && a.animationName === 'spread-theme')!;
+      // The edge should still be on screen halfway through the reveal.
+      animation.currentTime = Number(animation.effect!.getTiming().duration) / 2;
+      const halfway = parseFloat(style.clipPath.slice('circle('.length));
+      animation.finish();
+      const end = parseFloat(style.clipPath.slice('circle('.length));
       resolve({
         target: event.pseudoElement,
         duration: style.animationDuration,
-        x: Math.abs(parseFloat(style.getPropertyValue('--origin-x')) - rect.left - rect.width / 2) < 0.1,
-        y: Math.abs(parseFloat(style.getPropertyValue('--origin-y')) - rect.top - rect.height / 2) < 0.1,
+        x: Math.abs(parseFloat(style.getPropertyValue('--origin-x')) - x) < 0.1,
+        y: Math.abs(parseFloat(style.getPropertyValue('--origin-y')) - y) < 0.1,
+        stillVisible: halfway > 0 && halfway < corner,
+        reachesCorner: Math.abs(end - corner) < 1,
       });
     }
     document.addEventListener('animationstart', started);
     button.click();
   }));
-  expect(reveal).toEqual({ target: '::view-transition-new(root)', duration: '0.55s', x: true, y: true });
+  expect(reveal).toEqual({
+    target: '::view-transition-new(root)', duration: '0.55s', x: true, y: true, stillVisible: true, reachesCorner: true,
+  });
   await expect(page.locator('html')).toHaveAttribute('data-brand', 'operation-santa');
   await expect(page.locator('html')).not.toHaveClass(/switching-brand/);
   await page.getByRole('button', { name: 'Next brand' }).evaluate((button: HTMLButtonElement) => {
