@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented in this file. See [commit-and-tag-version](https://github.com/absolute-version/commit-and-tag-version) for commit guidelines.
 
+## [0.5.7](https://github.com/hopetambala/style-dictionary-dlite/compare/v0.5.6...v0.5.7) (2027-01-01)
+
+
+### Bug Fixes
+
+* **tokens:** keep Sneaks red and meet AA across all bundled themes ([33032d5](https://github.com/hopetambala/style-dictionary-dlite/commit/33032d5cc561285fa3fa43e817549deb83d020a8))
+
 ## [0.5.6](https://github.com/hopetambala/style-dictionary-dlite/compare/v0.5.5...v0.5.6) (2027-01-01)
 
 
