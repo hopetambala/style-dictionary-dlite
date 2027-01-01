@@ -67,8 +67,8 @@ test('search finds commands across guides and mobile examples use valid project 
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(375);
 });
 
-test('both guides only reference known commands and valid sections', async ({ page }) => {
-  const pages = ['cli.html', 'design-system.html'];
+test('guides only reference known commands and valid sections', async ({ page }) => {
+  const pages = ['cli.html', 'design-system.html', 'mcp.html'];
   const targets = new Set<string>();
   const links: string[] = [];
   for (const file of pages) {
@@ -84,6 +84,10 @@ test('both guides only reference known commands and valid sections', async ({ pa
         if (!line.startsWith('npx dlite-tokens ')) continue;
         const usage = line.slice('npx dlite-tokens '.length);
         if (['--help', '--version', '-h', '-v'].includes(usage)) continue;
+        if (usage.startsWith('mcp ')) {
+          expect(usage).toMatch(/^mcp (config (codex|claude|cursor|vscode|generic)( --root \.)?|--help|--http)$/);
+          continue;
+        }
         expect(Object.keys(registry).some(cmd => usage === cmd || usage.startsWith(cmd + ' ')), line).toBe(true);
       }
     }

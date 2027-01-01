@@ -20,6 +20,7 @@
     <a href="https://hopetambala.github.io/style-dictionary-dlite/">Live demo</a> ·
     <a href="https://hopetambala.github.io/style-dictionary-dlite/design-system.html">Design System docs</a> ·
     <a href="https://hopetambala.github.io/style-dictionary-dlite/cli.html">CLI docs</a> ·
+    <a href="https://hopetambala.github.io/style-dictionary-dlite/mcp.html#playground">MCP playground</a> ·
     <a href="https://hopetambala.github.io/style-dictionary-dlite/contrast.html">Contrast report</a>
   </p>
   <p>
@@ -51,6 +52,7 @@
         <li><a href="#web">Web</a></li>
         <li><a href="#react-native">React Native</a></li>
         <li><a href="#dlite-cli">dLite CLI</a></li>
+        <li><a href="#dlite-mcp">dLite MCP</a></li>
       </ul>
     </li>
     <li><a href="#roadmap">Roadmap</a></li>
@@ -71,7 +73,7 @@ A primary button can be blue for Puente and red for Sneaks. Both use `--tk-dlite
 | --- | --- |
 | [Design System][system] | Use bundled themes, CSS classes and typed React Native values in your app. |
 | [CLI][cli] | Create a brand or component, build tokens for both platforms and check generated files and contrast. |
-| MCP · planned | Give AI assistants access to the same commands through a Model Context Protocol server. |
+| [MCP](docs/mcp.md) | Connect Codex, Claude, Cursor or another MCP client to the same catalog and project commands. |
 
 ### Brands and themes
 
@@ -168,6 +170,32 @@ Use `npx dlite-tokens --help` to see the commands in your installed version. Sca
 
 [Command reference][commands] · [Project configuration][config] · [Custom themes][custom] · [JavaScript API][api]
 
+For JSON output from the bundled catalog, try these commands in a build with MCP support.
+
+```sh
+npx dlite-tokens list themes
+npx dlite-tokens find tokens --theme puente/default --mode dark --query action-primary
+npx dlite-tokens contrast --theme puente/default --mode dark --foreground text-on-primary --background action-primary
+```
+
+### dLite MCP
+
+For Claude.ai and other remote MCP clients, add `https://dlite-mcp.vercel.app/mcp` as a Streamable HTTP connector. The public catalog supports themes, token lookup and contrast without credentials.
+
+For local project tools, install the package and its MCP peers. Run the configuration command for your client and merge its output with your existing settings.
+
+```sh
+npm install style-dictionary-dlite-tokens "style-dictionary@^5.3.3"
+npm install -D @modelcontextprotocol/server@^2.6.0 zod@^4.6.7
+npx dlite-tokens mcp config codex --root .
+npx dlite-tokens mcp config claude --root .
+npx dlite-tokens mcp config cursor --root .
+```
+
+Ask “Which Puente tokens style a primary button and does its label pass contrast in light and dark mode?” Omit `--root .` to restrict the assistant to bundled themes. A project root adds checks. Append `--allow-write` to enable scaffolding and builds.
+
+[Client settings, npm peers and Streamable HTTP](docs/mcp.md) · [Contract tests](CONTRIBUTING.md#testing-the-mcp-contract)
+
 <p align="right"><a href="#readme-top">Back to top</a></p>
 
 ## Roadmap
@@ -175,7 +203,7 @@ Use `npx dlite-tokens --help` to see the commands in your installed version. Sca
 - [x] Generate CSS and typed React Native values from the same brand files.
 - [x] Preview brands, switch modes and compare contrast in the browser.
 - [x] Scaffold brands and components, verify builds and check contrast from the CLI.
-- [ ] Expose the CLI command registry through an MCP server.
+- [x] Expose the CLI command registry through an MCP server.
 
 See [open issues][issues] and the [changelog](CHANGELOG.md).
 

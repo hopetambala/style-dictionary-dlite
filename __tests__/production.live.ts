@@ -19,6 +19,9 @@ test('all dLite pages load without request or page errors', async ({ page }, inf
   await page.waitForLoadState('networkidle');
   await expect(page.getByRole('heading', { name: 'Install the CLI' })).toBeVisible();
   await page.screenshot({ path: info.outputPath('cli.png') });
+  await page.getByRole('navigation', { name: 'Products' }).getByRole('link', { name: 'MCP' }).click();
+  await expect(page.locator('#output')).toContainText('tkDliteSemanticColorActionPrimary');
+  await page.screenshot({ path: info.outputPath('mcp.png') });
   await page.getByRole('link', { name: 'Design System', exact: true }).click();
   await page.waitForLoadState('networkidle');
   await expect(page.locator('#value')).toHaveText(/^#[a-f0-9]{6}$/i);

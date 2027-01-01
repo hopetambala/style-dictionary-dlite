@@ -51,12 +51,17 @@ test('illustrated cards link to the matching brand in the catalog', async ({ pag
   await expect(page.getByRole('link', { name: 'Explore tokens', exact: true })).toBeVisible();
 });
 
-test('mobile product navigation separates planned MCP from the CLI quickstart', async ({ page }) => {
+test('mobile product navigation opens MCP setup and keeps the CLI quickstart accessible', async ({ page }) => {
   await page.setViewportSize({ width: 375, height: 812 });
   await expect(page.locator('body')).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(375);
-  await page.getByRole('link', { name: 'MCP' }).click();
-  await expect(page.getByRole('heading', { name: 'MCP Planned' })).toBeInViewport();
+  await expect(page.getByRole('navigation', { name: 'Products' }).getByRole('link', { name: 'MCP' })).toHaveAttribute('href', './mcp.html');
+  await page.getByRole('link', { name: 'Connect an assistant' }).click();
+  await expect(page.getByRole('heading', { name: 'Connect an MCP client' })).toBeInViewport();
+  for (const name of ['codex', 'claude', 'cursor', 'vscode']) {
+    await expect(page.locator('#connect')).toContainText('mcp config ' + name);
+  }
+  await page.locator('.logo').click();
   await page.getByRole('link', { name: 'Get the CLI' }).click();
   await expect(page.getByRole('heading', { name: 'dLite CLI' })).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(375);

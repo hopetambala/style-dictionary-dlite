@@ -9,7 +9,9 @@ const output = fs.mkdtempSync(path.join(os.tmpdir(), 'dlite-registry-'));
 afterAll(() => fs.rmSync(output, { recursive: true, force: true }));
 
 test('the workspace exposes typed commands independently of argv and the process exit code', async () => {
-  expect(Object.keys(registry).sort()).toEqual(['build', 'check', 'lint', 'scaffold brand', 'scaffold component']);
+  expect(Object.keys(registry).sort()).toEqual([
+    'build', 'check', 'contrast', 'find tokens', 'lint', 'list themes', 'scaffold brand', 'scaffold component',
+  ]);
   expectTypeOf(registry.build.run).parameter(0).toEqualTypeOf<{ brand: string; out: string }>();
   expectTypeOf(registry.build.run).returns.toEqualTypeOf<Promise<BuildBrandResult>>();
   expectTypeOf(registry.check.run).returns.toEqualTypeOf<Promise<string[]>>();

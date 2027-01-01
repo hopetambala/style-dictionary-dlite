@@ -38,7 +38,7 @@ jobs:
       - name: Build both workspaces and demo pages
         run: npm run build:preview
 
-      - name: Test types, tokens, CLI and npm tarball
+      - name: Test types, token and MCP contracts, CLI and npm tarball
         run: |
           npm run test:types
           npm test
@@ -48,3 +48,15 @@ jobs:
 
       - name: Test demo pages
         run: npm run test:browser
+
+      - name: Check the read-only MCP container
+        run: |
+          docker build -f deploy/mcp.Dockerfile -t dlite-catalog .
+          id=$(docker run -d -p 127.0.0.1:8181:8080 dlite-catalog)
+          trap 'docker rm -f "$id"' EXIT
+          # The Docker proxy can reset a connection before Node starts listening.
+          curl --retry 10 --retry-all-errors --retry-delay 1 --fail http://127.0.0.1:8181/healthz || {
+            docker logs "$id"
+            exit 1
+          }
+          node --import tsx scripts/verify/endpoint.ts http://127.0.0.1:8181/mcp

@@ -3,12 +3,12 @@ import { checkBrand, lintContrast, scaffoldBrand, scaffoldComponent, UsageError 
 import { brandTemplates, componentChoices } from './templates.js';
 
 // An array is a closed choice of values with its default listed first.
-export type Fields = Record<string, 'path' | 'argument' | readonly string[]>;
+export type Fields = Record<string, 'path' | 'argument' | 'text' | 'optional' | readonly string[]>;
 type Inputs<F extends Fields> = {
-  -readonly [K in keyof F as F[K] extends string ? K : never]: string
+  -readonly [K in keyof F as F[K] extends 'path' | 'argument' | 'text' ? K : never]: string
 } & {
-  -readonly [K in keyof F as F[K] extends readonly string[] ? K : never]?:
-    F[K] extends readonly (infer V)[] ? V : never
+  -readonly [K in keyof F as F[K] extends 'optional' | readonly string[] ? K : never]?:
+    F[K] extends readonly (infer V)[] ? V : string
 };
 type Input<F extends Fields> = { [K in keyof Inputs<F>]: Inputs<F>[K] };
 
@@ -19,31 +19,40 @@ export function validateFields(fields: Fields, values: Record<string, unknown>, 
     }
     if (typeof value !== 'string' || !value.trim()) throw new UsageError(`Expected a value for --${key}`);
     const field = fields[key];
+    if ((field === 'text' || field === 'optional') && value.length > 160) {
+      throw new UsageError(`--${key} must be at most 160 characters`);
+    }
     if (typeof field !== 'string' && !field.includes(value)) {
       throw new UsageError(`--${key} must be one of ${field.join(', ')}`);
     }
   }
   if (config) return;
   for (const [key, field] of Object.entries(fields)) {
-    if (typeof field === 'string' && !Object.hasOwn(values, key)) {
+    if (typeof field === 'string' && field !== 'optional' && !Object.hasOwn(values, key)) {
       throw new UsageError(`Missing ${field === 'argument' ? key : '--' + key}`);
     }
   }
 }
 
+type RunOptions = { quiet: boolean; validateOutput?: (file: string) => void };
+
 function command<const F extends Fields, R>(
   description: string,
   fields: F,
-  handler: (input: Input<F>, options: { quiet: boolean }) => R,
+  handler: (input: Input<F>, options: RunOptions) => R,
   format: (result: Awaited<R>, input: Input<F>, version: string) => string,
 ) {
   // The same validation protects programmatic clients and parsed CLI arguments.
-  async function run(input: Input<F>, options = { quiet: true }): Promise<Awaited<R>> {
+  async function run(input: Input<F>, options: RunOptions = { quiet: true }): Promise<Awaited<R>> {
     validateFields(fields, input);
     return await handler(input, options);
   }
   return {
     description, fields, run,
+    // For adapters receiving dynamically validated fields rather than typed input.
+    runFromFields(values: Record<string, string>) {
+      return run(values as Input<F>);
+    },
     async invoke(values: Record<string, string>, version: string) {
       const input = values as Input<F>;
       return format(await run(input, { quiet: false }), input, version);
@@ -53,6 +62,8 @@ function command<const F extends Fields, R>(
 
 const buildFields = { brand: 'path', out: 'path' } as const;
 const created = (result: { created: string }) => `Created ${result.created}`;
+const selection = { theme: 'text', mode: 'text' } as const;
+const json = (result: object, _: unknown, version: string) => JSON.stringify({ version, ...result }, null, 2);
 
 export const registry = {
   build: command('Compile a brand to web/ and rn/.', buildFields,
@@ -63,7 +74,7 @@ export const registry = {
     (result, _, version) => `\nBuilt ${result.brands.join(', ')} with style-dictionary-dlite-tokens ${version} into ${result.outDir}`,
   ),
   check: command('Compare expected files without modifying them.', buildFields,
-    ({ brand, out }) => checkBrand({ brandFile: brand, outDir: out }),
+    ({ brand, out }, { validateOutput }) => checkBrand({ brandFile: brand, outDir: out }, validateOutput),
     (differences, { out }) => {
       if (differences.length) throw new Error(differences.join('\n'));
       return `Build output matches ${out}`;
@@ -84,6 +95,15 @@ export const registry = {
       return `${css} passes dLite's AA contrast checks`;
     },
   ),
+  'list themes': command('List bundled theme paths, modes and platform imports as JSON.',
+    { brand: 'optional' },
+    async ({ brand }) => (await import('./catalog.js')).listThemes(brand), json),
+  'find tokens': command('Search by token name, CSS variable or native key. Use * to page through all tokens.',
+    { ...selection, query: 'text', limit: 'optional', offset: 'optional' },
+    async input => (await import('./catalog.js')).findTokens(input), json),
+  contrast: command('Report bundled AA contrast pairs as JSON. Filter by foreground and background semantic colors.',
+    { ...selection, foreground: 'optional', background: 'optional' },
+    async input => (await import('./catalog.js')).contrast(input), json),
 };
 
 export type CommandName = keyof typeof registry;

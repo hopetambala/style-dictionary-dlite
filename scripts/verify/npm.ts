@@ -7,6 +7,7 @@ import { chromium } from '@playwright/test';
 import { preview } from 'vite';
 import { assertPackage, retry, verifyProvenance } from './checks.ts';
 import { hashes, report, summary } from './report.ts';
+import { verifyMcp } from './mcp.ts';
 
 const json = (file: string) => JSON.parse(fs.readFileSync(file, 'utf8'));
 const git = (...args: string[]) => execFileSync('git', args, { encoding: 'utf8' }).trim();
@@ -20,11 +21,11 @@ const installed = `node_modules/${pkg.name}`;
 const locked = json('package-lock.json').packages;
 const peers = ['style-dictionary', 'vite'].map(name => `${name}@${locked['node_modules/' + name].version}`);
 
-function install(dir: string, version: string) {
+function install(dir: string, version: string, extra: string[] = []) {
   // A failed install or stale latest must not pin the next attempt's lockfile.
   const cwd = fs.mkdtempSync(path.join(dir, 'app-'));
   fs.writeFileSync(path.join(cwd, 'package.json'), JSON.stringify({ private: true, type: 'module' }));
-  execFileSync('npm', ['install', `${pkg.name}@${version}`, ...peers, '--registry', registry,
+  execFileSync('npm', ['install', `${pkg.name}@${version}`, ...peers, ...extra, '--registry', registry,
     '--cache', path.join(dir, 'cache'), '--prefer-online', '--no-audit', '--no-fund',
     '--ignore-scripts', '--fetch-retries=1', '--fetch-timeout=30000',
   ], { cwd, timeout: 120_000 });
@@ -89,6 +90,12 @@ try {
   report('cli-api', hashes(path.join(current, 'api')), hashes(path.join(current, 'generated')), 'exact');
   await renderConsumer(current);
   summary('CLI, React Native imports and the Vite app in Chromium passed.');
+
+  const mcpPeers = ['@modelcontextprotocol/server', '@modelcontextprotocol/node', 'zod']
+    .map(name => `${name}@${locked['node_modules/' + name].version}`);
+  const withMcp = await retry(async () => install(dir, pkg.version, mcpPeers));
+  await verifyMcp(withMcp, pkg.version);
+  summary('Installed MCP catalog matches the CLI over stdio and Streamable HTTP.');
 
   const old = install(dir, previous);
   buildConsumer(old, previous);
