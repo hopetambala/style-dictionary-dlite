@@ -1,3 +1,4 @@
+import { normalize, matchTokens } from './search.js';
 import fs from 'node:fs';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
@@ -44,11 +45,6 @@ async function catalog(theme: string, mode: string) {
   return cache.get(key)!;
 }
 
-function normalize(text: string) {
-  return text.replace(/([a-z0-9])([A-Z])/g, '$1-$2').toLowerCase()
-    .replace(/^var\((.+)\)$/, '$1').replace(/^--/, '').replace(/[ ._]+/g, '-');
-}
-
 export function listThemes(brand?: string) {
   return { themes: themes.filter(t => !brand || t.theme.split('/')[0] === brand) };
 }
@@ -62,16 +58,7 @@ export async function findTokens(input: Selection & { query: string; limit?: str
   if (!Number.isInteger(limit) || limit < 1 || limit > 50) throw new UsageError('--limit must be an integer from 1 to 50');
   if (!Number.isSafeInteger(offset) || offset < 0) throw new UsageError('--offset must be a nonnegative integer');
   const { tokens, cssImport, nativeImport } = await catalog(theme, mode);
-  const term = normalize(query);
-  const rank = (token: typeof tokens[number]) => {
-    const full = normalize(token.cssName);
-    const short = full.replace(/^tk-dlite-(semantic|primitive)-/, '');
-    if (full === term || short === term || token.nativeKey === query) return 0;
-    if (short.endsWith('-' + term)) return 1;
-    if (term === '*' || full.includes(term)) return 2;
-    return -1;
-  };
-  const matches = tokens.filter(t => rank(t) >= 0).sort((a, b) => rank(a) - rank(b));
+  const matches = matchTokens(tokens, query);
   return { theme, mode, cssImport, nativeImport, total: matches.length, tokens: matches.slice(offset, offset + limit) };
 }
 

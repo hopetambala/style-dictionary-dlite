@@ -33,6 +33,23 @@ async function call(name: string, args: Record<string, unknown> = {}) {
   return result.structuredContent as Record<string, unknown>;
 }
 
+// Read the actual packaged App through MCP, including when local writes are enabled.
+async function appCatalog() {
+  const { tools } = await client.listTools();
+  const views = tools.filter(t => t._meta?.ui);
+  expect(views.map(t => t.name)).toEqual(['dlite_contrast']);
+  const { resourceUri } = views[0]._meta!.ui as { resourceUri: string };
+  const { contents: [resource] } = await client.readResource({ uri: resourceUri });
+  expect(resource.mimeType).toBe('text/html;profile=mcp-app');
+  const html = 'text' in resource ? resource.text : '';
+  expect(html).not.toMatch(/dlite_(scaffold|build|check|lint)|<script[^>]+src=/);
+  const data = JSON.parse(html.match(/<script id="catalog" type="application\/json">(.+?)<\/script>/)![1]);
+  return data as {
+    tokens: unknown[];
+    themes: {theme: string; modes: {mode: string; ids: number[]}[]}[];
+  };
+}
+
 test('every CLI registry entry has exactly one tool with matching options and template choices', async () => {
   const { tools } = await client.listTools();
   const expected = Object.keys(registry).map(name => 'dlite_' + name.replaceAll(' ', '_'));
@@ -99,6 +116,9 @@ for (const { path: theme } of brands) {
       });
       expect(expected.map(t => t.nativeKey).sort()).toEqual(Object.keys(native).sort());
       expect(tokens).toEqual(expected);
+      const app = await appCatalog();
+      const embedded = app.themes.find(t => t.theme === theme)!.modes.find(m => m.mode === mode)!;
+      expect(embedded.ids.map(id => app.tokens[id])).toEqual(expected);
       const pairs = evaluatePairs(semanticColors(css));
       expect(pairs.length).toBe(CONTRAST_PAIRS.length);
       const failures = pairs.filter(p => p.level === 'fail').length;

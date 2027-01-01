@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { execFileSync, spawn } from 'node:child_process';
 import path from 'node:path';
 import { createInterface } from 'node:readline';
@@ -46,8 +47,19 @@ export async function verifyCatalog(
   const client = new Client({ name: 'dlite-release', version });
   try {
     await client.connect(transport);
-    assert.deepEqual((await client.listTools()).tools.map(t => t.name).sort(),
+    const { tools } = await client.listTools();
+    assert.deepEqual(tools.map(t => t.name).sort(),
       ['dlite_contrast', 'dlite_find_tokens', 'dlite_list_themes']);
+    const uri = 'ui://dlite/explorer-' + version + '.html';
+    assert.deepEqual(tools.find(t => t.name === 'dlite_contrast')?._meta?.ui, { resourceUri: uri });
+    const { contents: [view] } = await client.readResource({ uri });
+    assert.equal(view.mimeType, 'text/html;profile=mcp-app');
+    const html = readFileSync(path.join(path.dirname(cli), 'mcp/explorer.html'), 'utf8');
+    assert('text' in view && view.text === html.replace('data-version="preview"', 'data-version="' + version + '"'),
+      'The served explorer does not match the release');
+    const formats = html.match(/id="formats"[^>]*>([\s\S]+?)<\/div>/)?.[1] ?? '';
+    assert.deepEqual([...formats.matchAll(/<button[^>]*>([^<]+)<\/button>/g)].map(match => match[1]),
+      ['CSS', 'React Native'], 'Unexpected explorer code formats');
     const result = await client.callTool({ name: 'dlite_list_themes', arguments: {} });
     assert.deepEqual(result.structuredContent, expected);
     const { theme, modes } = expected.themes[0];

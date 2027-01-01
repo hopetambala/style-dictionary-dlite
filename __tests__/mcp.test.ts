@@ -59,6 +59,15 @@ test.each(['legacy', 'auto'] as const)('%s clients discover identical public too
     const { tools } = await client.listTools();
     expect(tools.map(t => t.name).sort()).toEqual(catalog);
     expect(tools.every(t => t.annotations?.readOnlyHint)).toBe(true);
+    const { resources } = await client.listResources();
+    expect(resources).toHaveLength(1);
+    const [{ uri, mimeType }] = resources;
+    expect(uri).toMatch(/^ui:\/\/dlite\//);
+    expect(mimeType).toBe('text/html;profile=mcp-app');
+    expect(tools.find(t => t.name === 'dlite_contrast')?._meta?.ui).toMatchObject({ resourceUri: uri });
+    const { contents } = await client.readResource({ uri });
+    expect(contents[0]).toMatchObject({ uri, mimeType, text: expect.stringContaining('dLite') });
+    await expect(client.readResource({ uri: 'ui://dlite/other.html' })).rejects.toThrow();
     await denied(client, 'dlite_build', { brand: 'evil.tokens.json', out: 'generated' });
     await denied(client, 'dlite_lint', { css: 'private.css' });
     const input = { theme: 'puente/default', mode: 'dark', query: 'spacing-400' };
