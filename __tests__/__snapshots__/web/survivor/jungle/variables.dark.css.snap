@@ -266,7 +266,7 @@
   --tk-dlite-semantic-color-feedback-success: #9fd7c3;
   --tk-dlite-semantic-color-feedback-success-active: #b8e5d2;
   --tk-dlite-semantic-color-feedback-warning: #f3c409;
-  --tk-dlite-semantic-color-feedback-danger: #e9541e;
+  --tk-dlite-semantic-color-feedback-danger: #f1b198;
   --tk-dlite-semantic-color-feedback-danger-active: #ec9471;
   --tk-dlite-semantic-color-text-on-dark: #ffffffeb;
   --tk-dlite-semantic-color-text-on-dark-muted: #ffffff99;
@@ -284,7 +284,7 @@
   --tk-dlite-semantic-color-feedback-info-fg: #a3c3fd;
   --tk-dlite-semantic-color-border-subtle: #464646;
   --tk-dlite-semantic-color-border-emphasis: #a5a5a5;
-  --tk-dlite-semantic-color-border-control: #6e6e6e; /** 3:1 boundary for inputs, checkboxes and radios (WCAG 1.4.11). Decorative dividers keep using border. */
+  --tk-dlite-semantic-color-border-control: #a5a5a5; /** 3:1 boundary for inputs, checkboxes and radios (WCAG 1.4.11). Decorative dividers keep using border. */
   --tk-dlite-semantic-color-text-link: #81c7b0; /** Inline link text. Follows action-primary. */
   --tk-dlite-semantic-color-focus-ring: #81c7b0;
   --tk-dlite-semantic-focus-ring-width: 2px;

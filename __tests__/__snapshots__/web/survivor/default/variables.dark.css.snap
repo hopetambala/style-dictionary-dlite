@@ -243,7 +243,7 @@
   --tk-dlite-semantic-color-brand: #f0b373;
   --tk-dlite-semantic-color-background: #362e22;
   --tk-dlite-semantic-color-foreground: #faf6f0;
-  --tk-dlite-semantic-color-muted: #b8a888;
+  --tk-dlite-semantic-color-muted: #d0c4a8;
   --tk-dlite-semantic-color-border: #6b5c42;
   --tk-dlite-semantic-color-success: #8fb064;
   --tk-dlite-semantic-color-warning: #f3c409;
@@ -253,20 +253,20 @@
   --tk-dlite-semantic-color-surface-raised: #4d4230;
   --tk-dlite-semantic-color-surface-overlay: #000000;
   --tk-dlite-semantic-color-text-primary: #faf6f0;
-  --tk-dlite-semantic-color-text-secondary: #d0c4a8;
-  --tk-dlite-semantic-color-text-tertiary: #b8a888;
+  --tk-dlite-semantic-color-text-secondary: #f0e8dc;
+  --tk-dlite-semantic-color-text-tertiary: #d0c4a8;
   --tk-dlite-semantic-color-text-on-brand: #362e22;
   --tk-dlite-semantic-color-text-on-primary: #362e22;
-  --tk-dlite-semantic-color-action-primary: #eb974d;
-  --tk-dlite-semantic-color-action-primary-hover: #f0b373;
-  --tk-dlite-semantic-color-action-primary-active: #f0b373;
+  --tk-dlite-semantic-color-action-primary: #f0b373;
+  --tk-dlite-semantic-color-action-primary-hover: #f2d7bb;
+  --tk-dlite-semantic-color-action-primary-active: #f2d7bb;
   --tk-dlite-semantic-color-action-secondary: #4d4230;
   --tk-dlite-semantic-color-action-secondary-active: #6b5c42;
   --tk-dlite-semantic-color-feedback-info: #90d9d9;
-  --tk-dlite-semantic-color-feedback-success: #8fb064;
-  --tk-dlite-semantic-color-feedback-success-active: #c5d8a7;
+  --tk-dlite-semantic-color-feedback-success: #c5d8a7;
+  --tk-dlite-semantic-color-feedback-success-active: #dce8c5;
   --tk-dlite-semantic-color-feedback-warning: #f3c409;
-  --tk-dlite-semantic-color-feedback-danger: #e9541e;
+  --tk-dlite-semantic-color-feedback-danger: #f1b198;
   --tk-dlite-semantic-color-feedback-danger-active: #ec9471;
   --tk-dlite-semantic-color-text-on-dark: #ffffffeb;
   --tk-dlite-semantic-color-text-on-dark-muted: #ffffff99;
@@ -284,9 +284,9 @@
   --tk-dlite-semantic-color-feedback-info-fg: #a3c3fd;
   --tk-dlite-semantic-color-border-subtle: #464646;
   --tk-dlite-semantic-color-border-emphasis: #a5a5a5;
-  --tk-dlite-semantic-color-border-control: #6e6e6e; /** 3:1 boundary for inputs, checkboxes and radios (WCAG 1.4.11). Decorative dividers keep using border. */
-  --tk-dlite-semantic-color-text-link: #eb974d; /** Inline link text. Follows action-primary. */
-  --tk-dlite-semantic-color-focus-ring: #eb974d;
+  --tk-dlite-semantic-color-border-control: #a5a5a5; /** 3:1 boundary for inputs, checkboxes and radios (WCAG 1.4.11). Decorative dividers keep using border. */
+  --tk-dlite-semantic-color-text-link: #f0b373; /** Inline link text. Follows action-primary. */
+  --tk-dlite-semantic-color-focus-ring: #f0b373;
   --tk-dlite-semantic-focus-ring-width: 2px;
   --tk-dlite-semantic-focus-ring-offset: 2px;
   --tk-dlite-semantic-z-index-default: 0;

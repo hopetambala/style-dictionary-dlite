@@ -3,6 +3,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import {
   AA_MIN,
+  CONTRAST_PAIRS,
   contrastRatio,
   evaluatePairs,
   formatRatio,
@@ -10,19 +11,18 @@ import {
   wcagLevel,
 } from '../build/a11y/contrast.ts';
 
-/**
- * Contrast gate (WCAG 2.2 AA).
- *
- * Puente and Altadena Bagel Co. are gated: every pair in CONTRAST_PAIRS must
- * meet AA in light and dark, with no exceptions. The other brands get a printed
- * report only, because their colours are owned by their own brand files.
- */
-
 const DIST_WEB = path.resolve('dist/web');
-const GATED_BRANDS = ['puente', 'altadena-bagel-co'];
+const GATED_THEMES = [
+  'puente/default',
+  'altadena-bagel-co/default',
+  'kooky/default',
+  'survivor/default',
+  'survivor/jungle',
+  'survivor/winter-holiday',
+];
 
-function readMode(brand: string, theme: string, mode: string): Record<string, string> {
-  const file = path.join(DIST_WEB, brand, theme, mode === 'light' ? 'variables.css' : `variables.${mode}.css`);
+function readMode(theme: string, mode: string): Record<string, string> {
+  const file = path.join(DIST_WEB, theme, mode === 'light' ? 'variables.css' : `variables.${mode}.css`);
   return semanticColors(fs.readFileSync(file, 'utf-8'));
 }
 
@@ -65,16 +65,14 @@ describe('contrast math', () => {
   });
 });
 
-describe.each(GATED_BRANDS)('%s meets WCAG 2.2 AA', (gatedBrand) => {
+describe.each(GATED_THEMES)('%s meets WCAG 2.2 AA', (theme) => {
   for (const mode of ['light', 'dark']) {
     describe(mode, () => {
-      const colors = readMode(gatedBrand, 'default', mode);
+      const colors = readMode(theme, mode);
       const results = evaluatePairs(colors);
 
       test('defines every token the gate needs', () => {
-        for (const name of ['text-link', 'border-control', 'focus-ring', 'action-primary-hover']) {
-          expect(colors, `missing ${name}`).toHaveProperty(name);
-        }
+        expect(results).toHaveLength(CONTRAST_PAIRS.length);
       });
 
       test('text-secondary and text-tertiary stay distinct', () => {
@@ -99,8 +97,8 @@ describe('contrast report (other brands, not gated)', () => {
   test('prints failing pairs', () => {
     const lines: string[] = [];
     for (const { brand, theme, mode } of combos()) {
-      if (GATED_BRANDS.includes(brand)) continue;
-      const fails = evaluatePairs(readMode(brand, theme, mode)).filter((r) => r.level === 'fail');
+      if (GATED_THEMES.includes(`${brand}/${theme}`)) continue;
+      const fails = evaluatePairs(readMode(`${brand}/${theme}`, mode)).filter((r) => r.level === 'fail');
       lines.push(`${brand}/${theme} ${mode}: ${fails.length} below AA`);
       for (const r of fails) {
         lines.push(`  ${r.fg} on ${r.bg}  ${r.fgHex} / ${r.bgHex}  ${formatRatio(r.ratio)}:1 (needs ${AA_MIN[r.kind]})`);

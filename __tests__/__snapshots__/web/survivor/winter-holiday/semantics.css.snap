@@ -325,5 +325,5 @@
 .cl-dlite-sem-scale-active:active { transform: scale(var(--tk-dlite-semantic-motion-scale-active)); }
 
 /* ===== INTERACTIVE STATES ===== */
-.cl-dlite-sem-focus-ring:focus { outline: none; border-color: var(--tk-dlite-semantic-color-action-primary); box-shadow: 0 0 0 2px color-mix(in srgb, var(--tk-dlite-semantic-color-action-primary) 30%, transparent); }
+.cl-dlite-sem-focus-ring:focus { outline: var(--tk-dlite-semantic-focus-ring-width) solid var(--tk-dlite-semantic-color-focus-ring); outline-offset: var(--tk-dlite-semantic-focus-ring-offset); }
 

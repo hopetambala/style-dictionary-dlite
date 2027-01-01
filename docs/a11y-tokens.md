@@ -72,6 +72,25 @@ The `{global}` layer overrides two semantic defaults using existing primitive co
 | Dark | `feedback-danger` (red-400) | `surface-raised` | 4.46:1 | 7.01:1 |
 | Dark | `feedback-danger` (red-400) | `surface-sunken` | 4.46:1 | 7.01:1 |
 
-For compatibility, `resolveDocument` keeps the original semantic warning foreground for Kooky, Sneaks and Survivor, and the semantic danger color for Sneaks and Survivor. This happens before inheritance resolution so brands extending a bundled brand receive the same colors. Puente and Altadena Bagel Co. already supply their own values. Brand and theme overrides take precedence.
+As of 0.5.6, `resolveDocument` keeps the original semantic warning foreground and danger color only for Sneaks. This happens before inheritance resolution so brands extending a bundled brand receive the same colors. Puente and Altadena Bagel Co. already supply their own values. Brand and theme overrides take precedence.
 
 The CLI and API tests build a brand with empty light and dark modes. Both modes must pass the full pair list. Existing brand snapshots cover the published web and React Native output.
+
+## Kooky and Survivor contrast in 0.5.6
+
+The four themes had 120 failing pairs in 0.5.5. All 440 checks now pass. Each row covers 55 pairs from `dlite_contrast`. Text must reach 4.5:1 and control boundaries, focus indicators and primary fills must reach 3:1 against each adjacent surface. The table shows ratios to 1, rounded down to two decimal places. Hover and pressed share a fill in these themes.
+
+| Theme | Mode | Failures | Primary label at rest | Hover and pressed | Lowest text ratio | Lowest non-text ratio |
+| --- | --- | ---: | ---: | ---: | ---: | ---: |
+| Kooky | Light | 40 → 0 | 2.82 → 6.82 | 1.34 → 5.02 | 1.25 → 4.67 | 2.63 → 4.75 |
+| Kooky | Dark | 0 → 0 | 11.76 → 11.76 | 15.16 → 15.16 | 6.39 → 6.39 | 3.19 → 3.19 |
+| Survivor | Light | 22 → 0 | 3.28 → 5.07 | 5.07 → 7.22 | 2.16 → 4.66 | 3.04 → 4.71 |
+| Survivor | Dark | 11 → 0 | 5.77 → 7.25 | 7.25 → 9.68 | 2.69 → 5.33 | 1.92 → 3.98 |
+| Jungle | Light | 15 → 0 | 9.35 → 9.35 | 12.98 → 12.98 | 2.13 → 4.67 | 4.46 → 4.46 |
+| Jungle | Dark | 6 → 0 | 7.84 → 7.84 | 9.49 → 9.49 | 2.56 → 4.77 | 1.83 → 3.79 |
+| Winter Holiday | Light | 14 → 0 | 5.54 → 5.54 | 8.53 → 8.53 | 1.97 → 4.67 | 4.30 → 4.30 |
+| Winter Holiday | Dark | 12 → 0 | 6.22 → 7.90 | 7.90 → 10.93 | 2.33 → 4.66 | 1.67 → 3.46 |
+
+The original brand swatches remain available. For white labels, Kooky's light primary fill moves from `#00abad` to teal 900 (`#136565`) and Survivor's from `#de6f1b` to orange 700 (`#b2530a`). Links and focus indicators still follow the primary action. The web components use the semantic hover, control border, focus ring and badge colors. Browser tests separately check primary, secondary, success and danger buttons at rest, on hover and while pressed.
+
+Puente, Altadena Bagel Co. and Sneaks retain their 0.5.5 outputs. Sneaks still has nine failures in light mode and two in dark mode.

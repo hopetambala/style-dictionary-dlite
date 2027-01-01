@@ -2,6 +2,8 @@ import { PACKAGED_FONT_BRANDS } from '../../fonts.ts';
 
 /** @param distDir absolute output root; files land under `<distDir>/web/`. */
 export function webPlatform(brandName: string, theme: string, mode: string, distDir: string) {
+  // Opt in only the themes whose component colors have been audited together.
+  const semanticControls = brandName === 'kooky' || brandName === 'survivor';
   return {
     web: {
       brandName,
@@ -32,12 +34,12 @@ export function webPlatform(brandName: string, theme: string, mode: string, dist
               {
                 destination: 'semantics.css',
                 format: 'css/semantics',
-                options: { brandName },
+                options: { brandName, semanticControls },
               },
               {
                 destination: 'components.css',
                 format: 'css/components',
-                options: { brandName },
+                options: { brandName, semanticControls },
               },
             ]
           : []),

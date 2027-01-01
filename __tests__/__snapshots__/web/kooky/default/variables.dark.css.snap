@@ -260,8 +260,8 @@
   --tk-dlite-semantic-color-action-primary: #80e0e0;
   --tk-dlite-semantic-color-action-primary-hover: #ffef00;
   --tk-dlite-semantic-color-action-primary-active: #ffef00;
-  --tk-dlite-semantic-color-action-secondary: #ff99c8;
-  --tk-dlite-semantic-color-action-secondary-active: #ffd1e6;
+  --tk-dlite-semantic-color-action-secondary: #d40053;
+  --tk-dlite-semantic-color-action-secondary-active: #b9003c;
   --tk-dlite-semantic-color-feedback-info: #c8e7ff;
   --tk-dlite-semantic-color-feedback-success: #b4eff0;
   --tk-dlite-semantic-color-feedback-success-active: #cdf5f5;

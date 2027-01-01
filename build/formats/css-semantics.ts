@@ -212,7 +212,11 @@ StyleDictionary.registerFormat({
 
     // ───────────────────────────── INTERACTIVE STATES ────────────────
     lines.push('/* ===== INTERACTIVE STATES ===== */');
-    lines.push(`.focus-ring:focus { outline: none; border-color: ${ref(`tk-dlite-semantic-color-action-primary`)}; box-shadow: 0 0 0 2px color-mix(in srgb, ${ref(`tk-dlite-semantic-color-action-primary`)} 30%, transparent); }`);
+    if (options.semanticControls) {
+      lines.push(`.focus-ring:focus { outline: ${ref('tk-dlite-semantic-focus-ring-width')} solid ${ref('tk-dlite-semantic-color-focus-ring')}; outline-offset: ${ref('tk-dlite-semantic-focus-ring-offset')}; }`);
+    } else {
+      lines.push(`.focus-ring:focus { outline: none; border-color: ${ref(`tk-dlite-semantic-color-action-primary`)}; box-shadow: 0 0 0 2px color-mix(in srgb, ${ref(`tk-dlite-semantic-color-action-primary`)} 30%, transparent); }`);
+    }
     lines.push('');
 
     // Brand-prefix post-processing

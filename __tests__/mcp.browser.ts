@@ -57,6 +57,12 @@ test('themes link to token search and contrast outcomes follow the selected pair
   await expect(page.locator('#output')).toContainText('AAA');
   await page.getByLabel('Catalog theme').selectOption('kooky/default');
   await page.getByLabel('Color mode').selectOption('light');
+  await run.click();
+  await expect(page.locator('#output')).toContainText('6.82:1 · AA');
+  await page.getByLabel('Catalog theme').selectOption('survivor/default');
+  await run.click();
+  await expect(page.locator('#output')).toContainText('5.07:1 · AA');
+  await page.getByLabel('Catalog theme').selectOption('sneaks/default');
   await page.getByLabel('Contrast pair').selectOption('text-tertiary/background');
   await run.click();
   await expect(page.locator('#output')).toContainText('Below AA');
