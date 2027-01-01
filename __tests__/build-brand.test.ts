@@ -13,9 +13,10 @@ import { writeExternalBrand } from './fixtures/external-brand.ts';
 // and the bundled catalog. Keep the external key distinct from the bundled key.
 const CLI = path.resolve('lib/cli.js');
 const FIXTURE = 'opsanta.tokens.json';
-const FOUR_FILES = [
+const DESKTOP_FILES = [
   'opsanta/default/variables.css',
   'opsanta/default/variables.dark.css',
+  'opsanta/default/macos.css',
   'custom-media.css',
   'breakpoints.json',
 ];
@@ -76,7 +77,7 @@ describe('dlite-tokens build (CLI)', () => {
     repoWeb = path.join(repoDist, 'web');
   }, 60_000);
 
-  for (const file of FOUR_FILES) {
+  for (const file of DESKTOP_FILES) {
     test(`writes web/${file}, identical to the in-repo build`, () => {
       const out = fs.readFileSync(path.join(cliWeb, file), 'utf-8');
       expect(out).toBe(fs.readFileSync(path.join(repoWeb, file), 'utf-8'));
