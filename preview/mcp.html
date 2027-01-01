@@ -1,0 +1,194 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>dLite MCP — Playground and documentation</title>
+  <meta name="description" content="Try dLite MCP tools in your browser, then connect Codex, Claude, Cursor or another MCP client to your design tokens.">
+  <link rel="icon" href="./art/mark.svg">
+  <link rel="license" href="./fonts/Newsreader-OFL.txt" title="Newsreader font license">
+  <link rel="license" href="./fonts/SourceSerif4-OFL.txt" title="Source Serif 4 font license">
+  <link rel="stylesheet" href="./site.css">
+  <link rel="stylesheet" href="./docs.css">
+  <link rel="stylesheet" href="./mcp.css">
+  <script type="module" src="./mcp.ts"></script>
+</head>
+<body>
+  <header class="masthead">
+    <a href="./" class="logo"><span class="mark" aria-hidden="true"></span>dLite</a>
+    <nav aria-label="Products">
+      <a href="./design-system.html">Design System</a>
+      <a href="./cli.html">CLI</a>
+      <a href="./mcp.html" aria-current="page">MCP</a>
+    </nav>
+    <button type="button" id="search" aria-label="Search docs">
+      <svg aria-hidden="true" width="18" height="18" viewBox="0 0 20 20" stroke="currentColor" stroke-width="2" fill="none"><circle cx="8" cy="8" r="6"/><path d="m13 13 5 5"/></svg>
+      <span>Search docs</span><kbd>⌘ K</kbd>
+    </button>
+  </header>
+  <div class="layout">
+    <aside>
+      <label class="picker"><select aria-label="Site brand" id="theme"><option value="">dLite default</option></select></label>
+      <select aria-label="Jump to section" id="jump"></select>
+      <nav aria-label="On this page" id="contents"></nav>
+      <div class="resources">
+        <a href="./catalog.html">Token catalog <span class="arrow external" aria-hidden="true"></span></a>
+        <a href="./contrast.html">Contrast report <span class="arrow external" aria-hidden="true"></span></a>
+      </div>
+    </aside>
+    <main>
+      <div class="intro">
+        <p class="eyebrow">Documentation</p>
+        <h1>dLite <em>MCP</em></h1>
+        <img src="./art/mcp.svg" width="88" height="80" alt="">
+        <p class="lede">Give your assistant the exact tokens your app uses. Try a tool here, then connect Codex, Claude, Cursor or another Model Context Protocol client.</p>
+      </div>
+
+      <section id="playground" data-group="Try it">
+        <h2>Tool playground</h2>
+        <p>Explore the bundled catalog or try a sample project. Everything runs in this tab, with no installation or access to your files.</p>
+        <div class="workbench">
+          <form id="tool-form">
+            <div class="tool-bar">
+              <label>Choose a tool
+                <select id="tool">
+                  <optgroup label="Bundled catalog">
+                    <option value="dlite_find_tokens">Find tokens</option>
+                    <option value="dlite_list_themes">List themes</option>
+                    <option value="dlite_contrast">Check contrast</option>
+                  </optgroup>
+                  <optgroup label="Sample project">
+                    <option value="dlite_scaffold_brand">Scaffold a brand</option>
+                    <option value="dlite_scaffold_component">Scaffold a component</option>
+                    <option value="dlite_build">Build a brand</option>
+                    <option value="dlite_check">Check generated files</option>
+                    <option value="dlite_lint">Lint contrast</option>
+                  </optgroup>
+                </select>
+              </label>
+              <code id="tool-id">dlite_find_tokens</code>
+            </div>
+            <div class="inputs">
+              <label data-tools="find_tokens contrast">Catalog theme<select id="catalog-theme"></select></label>
+              <label data-tools="find_tokens contrast">Color mode<select id="mode"></select></label>
+              <label data-tools="find_tokens" class="wide">Token search
+                <input id="query" required maxlength="160" autocomplete="off" value="action-primary" placeholder="Try spacing-400, text or *">
+              </label>
+              <label data-tools="list_themes" class="wide" hidden>Filter by brand
+                <select id="brand-filter"><option value="">All brands</option></select>
+              </label>
+              <label data-tools="contrast" class="wide" hidden>Contrast pair<select id="pair"></select></label>
+              <label data-tools="scaffold_brand" class="wide" hidden>Brand name
+                <input id="brand-name" value="studio" maxlength="64" required>
+              </label>
+              <label data-tools="scaffold_component" class="wide" hidden>Component name
+                <input id="component-name" value="order-card" maxlength="64" required>
+              </label>
+              <label data-tools="build" class="wide" hidden>Output folder
+                <select id="folder"><option>generated</option><option>dist</option><option>src/tokens</option></select>
+              </label>
+              <label data-tools="check lint" class="wide" hidden>Sample output
+                <select id="scenario"><option value="clean">Fresh build</option><option value="edited">Edited CSS · white body text</option></select>
+              </label>
+              <p id="hint" class="wide"></p>
+              <div class="run-row wide">
+                <button class="button primary" type="submit">Run tool <span class="arrow" aria-hidden="true"></span></button>
+                <button type="reset">Reset</button>
+              </div>
+            </div>
+          </form>
+          <div class="output-bar">
+            <strong id="status" role="status">Loading tokens…</strong>
+            <div id="paging" hidden>
+              <button type="button" id="previous" aria-label="Previous page">←</button>
+              <button type="button" id="next" aria-label="Next page">→</button>
+            </div>
+          </div>
+          <div id="output"></div>
+          <details id="payload" hidden>
+            <summary>Tool call &amp; result JSON</summary>
+            <pre data-file="tools/call params"><code id="request-json"></code></pre>
+            <pre data-file="structuredContent"><code id="response-json"></code></pre>
+          </details>
+          <noscript>Enable JavaScript to use the playground.</noscript>
+        </div>
+      </section>
+
+      <section id="tools">
+        <h2>Available tools</h2>
+        <p>Choose a tool below to load its example. The catalog uses the same release data as the CLI. Project examples use dLite’s templates and a sample build of the Studio brand.</p>
+        <h3>Catalog access</h3>
+        <p>Available over standard input and output (stdio) and Streamable HTTP.</p>
+        <ul>
+          <li><a data-tool href="#playground">dlite_list_themes</a> lists paths, modes and platform imports.</li>
+          <li><a data-tool href="#playground">dlite_find_tokens</a> pairs CSS variables with React Native keys and values.</li>
+          <li><a data-tool href="#playground">dlite_contrast</a> checks foreground and background pairs against AA thresholds.</li>
+        </ul>
+        <h3>Read a local project</h3>
+        <p>Set <code>--root .</code> to check files in the current project. Paths can come from <a href="./cli.html#config">dlite.config.json</a>.</p>
+        <ul>
+          <li><a data-tool href="#playground">dlite_check</a> reports missing or changed files.</li>
+          <li><a data-tool href="#playground">dlite_lint</a> checks a generated stylesheet for contrast issues.</li>
+        </ul>
+        <h3>Write to a local project</h3>
+        <p>Add <code>--allow-write</code> alongside <code>--root</code> only for projects you want your assistant to modify.</p>
+        <ul>
+          <li><a data-tool href="#playground">dlite_scaffold_brand</a> creates a brand with light and dark modes.</li>
+          <li><a data-tool href="#playground">dlite_scaffold_component</a> creates an HTML and CSS starter.</li>
+          <li><a data-tool href="#playground">dlite_build</a> generates web and native files and can overwrite previous builds.</li>
+        </ul>
+      </section>
+
+      <section id="install" data-group="Getting started">
+        <h2>Install MCP support</h2>
+        <p>The playground works now. Version 0.5.4 of the npm package does not include the MCP server. The commands below require a release with MCP support and Node.js 22.12 or newer.</p>
+        <pre><code>npm install style-dictionary-dlite-tokens "style-dictionary@^5.3.3"
+npm install -D @modelcontextprotocol/server@^2.6.0 zod@^4.6.7
+npx dlite-tokens mcp --help</code></pre>
+        <p>To check availability, run <code>npx dlite-tokens --help</code> and look for <code>mcp</code>. If you have a source checkout with MCP support, run <code>npm ci</code> and <code>npm run build</code> there, then replace <code>npx dlite-tokens</code> with <code>node lib/cli.js</code> below.</p>
+      </section>
+
+      <section id="connect">
+        <h2>Connect an MCP client</h2>
+        <p>Run the command for your client from the project directory. Merge the printed settings into the indicated file. Each configuration uses absolute paths and enables project checks. Omit <code>--root .</code> for the catalog alone.</p>
+        <h3>Codex</h3>
+        <pre><code>npx dlite-tokens mcp config codex --root .</code></pre>
+        <p>Add the TOML to <code>~/.codex/config.toml</code>.</p>
+        <h3>Claude Code and Claude Desktop</h3>
+        <pre><code>npx dlite-tokens mcp config claude --root .</code></pre>
+        <p>Use <code>.mcp.json</code> for Claude Code or <code>claude_desktop_config.json</code> for Claude Desktop.</p>
+        <h3>Cursor</h3>
+        <pre><code>npx dlite-tokens mcp config cursor --root .</code></pre>
+        <p>Add the JSON to <code>.cursor/mcp.json</code>.</p>
+        <h3>VS Code</h3>
+        <pre><code>npx dlite-tokens mcp config vscode --root .</code></pre>
+        <p>Add the JSON to <code>.vscode/mcp.json</code>.</p>
+        <h3>Other clients</h3>
+        <pre><code>npx dlite-tokens mcp config generic --root .</code></pre>
+        <p>Use the command and arguments with a client supporting stdio. Restart your client and approve dLite if prompted. Ask “Which Puente primary button colors meet AA in both light and dark modes?”</p>
+      </section>
+
+      <section id="http">
+        <h2>Serve the catalog over HTTP</h2>
+        <pre><code>npm install -D @modelcontextprotocol/node@^2.1.3
+npx dlite-tokens mcp --http</code></pre>
+        <p>Use <code>http://127.0.0.1:8080/mcp</code> in a local Streamable HTTP client. Cloud connectors need a reachable HTTPS service. HTTP exposes only the three catalog tools.</p>
+        <p>To check your setup, ask your assistant to list the available themes. Compare the result with <a data-tool href="#playground">dlite_list_themes</a> in the playground.</p>
+      </section>
+      <a class="next" href="./cli.html">Explore the CLI commands <span class="arrow" aria-hidden="true"></span></a>
+    </main>
+  </div>
+  <footer>
+    <span><a href="./">← Back to dLite</a></span>
+    <a href="https://www.npmjs.com/package/style-dictionary-dlite-tokens">npm</a>
+    <a href="https://github.com/hopetambala/style-dictionary-dlite">GitHub</a>
+  </footer>
+  <dialog aria-label="Search documentation">
+    <form method="dialog">
+      <input type="search" aria-label="Search all guides" placeholder="Search all guides…" autofocus>
+      <button>Close</button>
+    </form>
+    <div id="results"></div>
+  </dialog>
+</body>
+</html>

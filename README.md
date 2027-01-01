@@ -20,6 +20,7 @@
     <a href="https://hopetambala.github.io/style-dictionary-dlite/">Live demo</a> ·
     <a href="https://hopetambala.github.io/style-dictionary-dlite/design-system.html">Design System docs</a> ·
     <a href="https://hopetambala.github.io/style-dictionary-dlite/cli.html">CLI docs</a> ·
+    <a href="https://hopetambala.github.io/style-dictionary-dlite/mcp.html#playground">MCP playground</a> ·
     <a href="https://hopetambala.github.io/style-dictionary-dlite/contrast.html">Contrast report</a>
   </p>
   <p>
@@ -71,7 +72,7 @@ A primary button can be blue for Puente and red for Sneaks. Both use `--tk-dlite
 | --- | --- |
 | [Design System][system] | Use bundled themes, CSS classes and typed React Native values in your app. |
 | [CLI][cli] | Create a brand or component, build tokens for both platforms and check generated files and contrast. |
-| MCP · planned | Give AI assistants access to the same commands through a Model Context Protocol server. |
+| [MCP playground](https://hopetambala.github.io/style-dictionary-dlite/mcp.html) | Explore token and contrast queries and try project tools in the browser. Server support is in development. |
 
 ### Brands and themes
 

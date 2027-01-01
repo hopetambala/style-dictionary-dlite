@@ -1,0 +1,116 @@
+.workbench {
+  border: 1px solid var(--line);
+  border-radius: var(--round);
+  overflow: hidden;
+  background: var(--paper);
+  font-size: .94rem;
+}
+.workbench [hidden] { display: none }
+.tool-bar, .output-bar, .run-row, .pair-row, .theme-result, .token-row div {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.tool-bar {
+  background: var(--tint);
+  border-bottom: 1px solid var(--line);
+  padding: 14px 20px;
+}
+.workbench label {
+  display: grid;
+  gap: 5px;
+  min-width: 0;
+  font-weight: 700;
+  font-size: .84rem;
+}
+.tool-bar label { display: flex; align-items: center; gap: 14px; white-space: nowrap }
+.tool-bar select { width: auto; max-width: 100% }
+.tool-bar #tool-id { color: var(--accent); padding: 0; background: transparent; font-size: .84rem }
+.inputs {
+  padding: 16px 20px 18px;
+  display: grid;
+  grid-template-columns: 2fr 1fr;
+  gap: 12px;
+}
+.wide { grid-column: 1/-1 }
+.inputs input {
+  width: 100%;
+  border: 1px solid var(--line);
+  border-radius: var(--round);
+  padding: 10px;
+  font: .94rem/1.5 var(--mono);
+}
+.workbench select, .inputs input { background-color: var(--paper); min-height: 44px }
+#hint { font-size: .85rem; margin-top: -6px; color: var(--muted) }
+.run-row { justify-content: start; gap: 20px }
+.run-row .button { min-height: 44px; padding-inline: 18px }
+.run-row [type=reset] { min-height: 44px; font-weight: 700; font-size: .85rem }
+.run-row [type=reset]:hover { color: var(--accent) }
+.output-bar {
+  min-height: 48px;
+  padding: 6px 20px;
+  font-size: .85rem;
+  border-block: 1px solid var(--line);
+  background: color-mix(in srgb, var(--ink) 5%, var(--paper));
+}
+#paging button { width: 36px; height: 34px; font-size: 1.25rem; line-height: 1 }
+#paging button:disabled { opacity: .35; cursor: default }
+#output { padding: 0 20px }
+#output > p { padding: 16px 0 }
+#output .code-bar { margin-top: 16px }
+#output .code-bar + pre { border-top-left-radius: 0; border-top-right-radius: 0 }
+#output pre { border-radius: var(--round); margin: 0 0 16px; font: .84rem/1.6 var(--mono) }
+#output > pre:first-child { margin-top: 16px }
+.token-row {
+  display: grid;
+  grid-template-columns: 48px minmax(0, 1fr);
+  gap: 4px 15px;
+  align-items: center;
+  padding-block: 16px;
+}
+.token-row + .token-row, .theme-result + .theme-result { border-top: 1px solid var(--line) }
+.swatch {
+  grid-row: span 2;
+  aspect-ratio: 1;
+  display: grid;
+  place-items: center;
+  border: 1px solid #0002;
+  border-radius: var(--round);
+  background: var(--tint);
+  font: 1.5rem Newsreader, serif;
+}
+.token-row strong { font: 700 .85rem/1.45 var(--mono); text-align: right }
+#output code { background: none; padding: 0; color: inherit }
+#output pre, #payload pre { max-height: 320px; overflow: auto }
+.theme-result { width: 100%; min-height: 52px; text-align: left }
+.theme-result code { margin-left: auto }
+.theme-result:hover, .theme-result span { color: var(--accent) }
+.pair-row { justify-content: start; gap: 24px; padding-block: 20px }
+.pair-row strong { font-size: 1.25rem }
+.specimen { white-space: nowrap; padding: 26px; border-radius: var(--round); border: 1px solid #0002; font: 700 2.4rem/1 Inter, sans-serif }
+#payload { border-top: 1px solid var(--line) }
+#payload summary { padding: 12px 20px; color: var(--accent); cursor: pointer; font-weight: 700; font-size: .89rem }
+#payload summary:focus-visible { outline: 2px solid currentColor; outline-offset: -4px }
+#payload :is(pre, .code-bar) { border-radius: 0 }
+#payload pre + .code-bar { border-top: 1px solid #ffffff30 }
+#tools [data-tool] { font: 700 .91rem var(--mono); text-underline-offset: 4px }
+@media (max-width: 1040px) {
+  .tool-bar { align-items: start; flex-direction: column; gap: 6px }
+  .tool-bar label { width: 100%; justify-content: space-between }
+}
+@media (max-width: 540px) {
+  .workbench :is(.tool-bar, .inputs, .output-bar, #output, summary) { padding-inline: 12px }
+  .tool-bar label { display: grid; gap: 4px }
+  .inputs { grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr); gap: 12px 8px }
+  .token-row { grid-template-columns: 32px minmax(0, 1fr); gap: 10px }
+  .token-row div { align-items: start; flex-direction: column; gap: 2px }
+  .token-row strong { text-align: left }
+  .token-row code { font-size: .77rem }
+  .pair-row { gap: 12px }
+  .specimen { padding: 16px 12px; font-size: 1.75rem }
+  .pair-row strong { font-size: 1rem }
+  .theme-result { display: grid; grid-template-columns: 1fr auto; gap: 2px; padding: 9px 0 }
+  .theme-result code { margin: 0 }
+  .theme-result span { grid-column: 2; grid-row: 1 / span 2 }
+}

@@ -14,7 +14,7 @@ export function setupSearch() {
   const dialog = document.querySelector('dialog')!;
   const input = dialog.querySelector('input')!;
   const results = document.getElementById('results')!;
-  const other = document.querySelector<HTMLAnchorElement>('nav a[href$=".html"]:not([aria-current])')!;
+  const others = Array.from(document.querySelectorAll<HTMLAnchorElement>('.masthead nav a:not([aria-current])'));
   let index = entries(document);
   let loaded = false;
   let unavailable = false;
@@ -22,7 +22,7 @@ export function setupSearch() {
     const terms = input.value.toLowerCase().trim().split(/\s+/);
     const matches = index.filter(entry => terms.every(word => entry.text.includes(word) || entry.product.toLowerCase().includes(word)));
     results.replaceChildren();
-    if (unavailable) results.append('Showing this guide only. Reopen search to retry the other guide.');
+    if (unavailable) results.append('Some guides could not load. Reopen search to retry.');
     if (!matches.length) results.append('No matching sections. Try “build” or “theme”.');
     for (const entry of matches) {
       const link = document.createElement('a');
@@ -43,16 +43,15 @@ export function setupSearch() {
     dialog.showModal();
     filter();
     if (loaded) return;
-    try {
-      const response = await fetch(other.href);
+    const pages = await Promise.allSettled(others.map(async link => {
+      const response = await fetch(link.href);
       if (!response.ok) throw new Error();
       const doc = new DOMParser().parseFromString(await response.text(), 'text/html');
-      index = [...entries(document), ...entries(doc)];
-      loaded = true;
-      unavailable = false;
-    } catch {
-      unavailable = true;
-    }
+      return entries(doc);
+    }));
+    index = [...entries(document), ...pages.flatMap(page => page.status === 'fulfilled' ? page.value : [])];
+    unavailable = pages.some(page => page.status === 'rejected');
+    loaded = !unavailable;
     filter();
   }
 
