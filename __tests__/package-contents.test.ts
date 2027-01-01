@@ -1,5 +1,6 @@
 import { describe, test, expect, beforeAll, afterAll } from 'vitest';
 import { execFileSync } from 'node:child_process';
+import { verifyMcp } from '../scripts/verify/mcp.ts';
 import fs from 'node:fs';
 import { createRequire } from 'node:module';
 import os from 'node:os';
@@ -44,6 +45,10 @@ describe('npm pack contents', () => {
     'lib/cli.js',
     'lib/commands.js',
     'lib/registry.js',
+    'lib/catalog.js',
+    'lib/names.js',
+    'lib/mcp/server.js',
+    'lib/mcp/http.js',
     'lib/config.js',
     'lib/templates.js',
     'lib/a11y/contrast.js',
@@ -121,9 +126,25 @@ describe('npm pack contents', () => {
     expect(fs.readFileSync('lib/cli.js', 'utf-8').startsWith('#!/usr/bin/env node\n')).toBe(true);
   });
 
-  test('style-dictionary is a peer, not a runtime dependency', () => {
+  test('the SDK stays optional and the packed server runs outside the repo', async () => {
+    const cli = path.join(consumer, 'node_modules/style-dictionary-dlite-tokens/lib/cli.js');
+    const run = (...args: string[]) => execFileSync(process.execPath, [cli, ...args], { cwd: consumer, encoding: 'utf8', stdio: 'pipe' });
+    expect(JSON.parse(run('list', 'themes')).themes.length).toBeGreaterThan(0);
+    expect(() => run('mcp')).toThrow(/npm install -D @modelcontextprotocol\/server/);
+    fs.mkdirSync(path.join(consumer, 'node_modules/@modelcontextprotocol'), { recursive: true });
+    for (const name of ['@modelcontextprotocol/server', '@modelcontextprotocol/node', 'zod']) {
+      fs.symlinkSync(path.resolve('node_modules', name), path.join(consumer, 'node_modules', name), 'junction');
+    }
+    await verifyMcp(consumer, JSON.parse(run('list', 'themes')).version);
+  }, 20_000);
+
+  test('only style-dictionary is required by default', () => {
     const pkg = JSON.parse(fs.readFileSync('package.json', 'utf-8'));
-    expect(pkg.peerDependencies).toEqual({ 'style-dictionary': '^5.3.3' });
+    expect(pkg.peerDependencies['style-dictionary']).toBe('^5.3.3');
+    expect(Object.keys(pkg.peerDependencies).filter(k => !pkg.peerDependenciesMeta[k]?.optional)).toEqual(['style-dictionary']);
+    for (const name of ['@modelcontextprotocol/server', '@modelcontextprotocol/node', 'zod']) {
+      expect(pkg.peerDependencies[name]).toBe(pkg.devDependencies[name]);
+    }
     expect(pkg.dependencies).toBeUndefined();
   });
 });

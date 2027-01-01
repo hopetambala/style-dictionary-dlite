@@ -35,9 +35,18 @@ npx playwright install --only-shell chromium
 npm run test:browser
 ```
 
-The preview build compiles both workspaces, generates `dist/` and writes the homepage, both documentation guides, token catalog and contrast report to `preview-dist/`. Tests cover generated files, the packed npm consumer, the CLI and the release workflow. Playwright checks all five pages under the GitHub Pages base path. Install Chromium once per Playwright version.
+The preview build compiles both workspaces, generates `dist/` and writes the homepage, three documentation guides, token catalog and contrast report to `preview-dist/`. Tests cover generated files, the packed npm consumer, the CLI and the release workflow. Playwright checks all six pages under the GitHub Pages base path. Install Chromium once per Playwright version.
 
 Use `npm run clean` to remove `lib/` and `dist/`. Run `npm run test:update` only for intentional snapshot changes and review the diff. Include a regression test with bug fixes and use a Conventional Commit title for your PR.
+
+### Testing the MCP contract
+
+Run `npm run test:contracts` after changing a token, CLI command or MCP tool. It rebuilds from source before checking snapshots, the registry, generated guides, both transports and an installed tarball. CI also runs these tests in the full suite after the preview build.
+
+1. Write a failing example in [the contract suite](__tests__/mcp-contract.test.ts) first. Each registry command maps to `dlite_` plus the command name with spaces replaced by underscores. Check the fields, template choices and required inputs. Project config can supply paths.
+2. Update the shared command and its guide. Register the tool explicitly in [catalog.ts](cli/src/mcp/catalog.ts) or [project.ts](cli/src/mcp/project.ts) at the least access level it needs. Keep transport startup and client configuration outside the registry.
+3. Compare the complete web and native outputs, including platform-specific units. The suite checks every bundled mode and edits a temporary brand to verify API, CLI and MCP builds, drift and lint findings. Review any intentional changes to snapshots before accepting them.
+4. Run the full checks above. For a deployed copy of the same build, run `node --import tsx scripts/verify/endpoint.ts https://your-host.example/mcp`.
 
 ## Architecture
 
@@ -106,7 +115,7 @@ The `name/brand-tier-kebab` and `name/brand-tier-camel` transforms keep the `tk-
 | Private npm workspace | Responsibility |
 | --- | --- |
 | `@dlite/design-system` in `build/` | Compiler, formats, transforms, contrast rules and public `buildBrand()` API |
-| `@dlite/cli` in `cli/` | Command registry, terminal interface, scaffolding and checks |
+| `@dlite/cli` in `cli/` | Command registry, catalog, terminal interface, scaffolding, checks and MCP transports |
 
 The root owns the lockfile, tokens, assets, preview and npm release. `npm run build:lib` compiles the design system first, then the CLI against its declarations. Both write to `lib/`.
 
@@ -130,6 +139,6 @@ After npm publishes and GitHub receives the tag, the [release workflow](https://
 
 - **npm** installs `latest` in a fresh app, checks the version, tarball integrity and provenance against the release, and compares every installed file with the rebuilt package. It exercises the CLI, JavaScript API, React Native exports and a Vite app in Chromium.
 - **Compatibility** compares the previous npm version with the new one, including the Operation Santa fixture and brands extending each bundled brand. Removed paths fail verification. Added files and changed values appear in the report. Vite's content-hashed filenames may change.
-- **Pages** waits for the deployment from the same push, compares every file in `preview-dist/` with its live URL and runs the browser suite on all five production pages. A separate pass loads them without mocking requests.
+- **Pages** waits for the deployment from the same push, compares every file in `preview-dist/` with its live URL and runs the browser suite on all six production pages. A separate pass loads them without mocking requests.
 
 Open the job summary for counts and download the `release-verification` artifact for file hashes, differences and browser screenshots. Artifacts last 30 days. Registry and CDN updates can take several minutes. If verification fails after retries, check the reported version, deployment and failing paths. **Rerun only the failed verification job** once the issue clears. The package is already public. A code fix needs a new release.

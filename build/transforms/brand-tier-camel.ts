@@ -1,4 +1,5 @@
 import StyleDictionary from 'style-dictionary';
+import { nativeTokenName } from '../names.ts';
 
 StyleDictionary.registerTransform({
   name: 'name/brand-tier-camel',
@@ -8,14 +9,6 @@ StyleDictionary.registerTransform({
     const isPrimitive = tokenPath[0] === 'primitive';
     const tier = isPrimitive ? 'primitive' : 'semantic';
     const segments = isPrimitive ? tokenPath.slice(1) : tokenPath;
-    const parts = ['tk-dlite', tier, ...segments]
-      .flatMap((s) => s.split('-'))
-      .map((s, i) =>
-        i === 0
-          ? s.toLowerCase()
-          : s.charAt(0).toUpperCase() + s.slice(1).toLowerCase(),
-      )
-      .join('');
-    return parts;
+    return nativeTokenName(['tk-dlite', tier, ...segments].join('-'));
   },
 });

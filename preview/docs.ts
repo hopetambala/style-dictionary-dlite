@@ -9,7 +9,7 @@ const contents = document.getElementById('contents')!;
 const jump = document.querySelector<HTMLSelectElement>('#jump')!;
 
 for (const brand of brands) theme.add(new Option(brand.name, brand.slug));
-const sample = project ? undefined : createSample();
+const sample = document.getElementById('sample-copy') ? createSample() : undefined;
 const select = bindBrand(brand => {
   theme.value = brand?.slug ?? '';
   sample?.(brand ?? brands.find(b => b.slug === 'puente')!);
@@ -48,7 +48,7 @@ function trackSection() {
 trackSection();
 window.addEventListener('scroll', trackSection, { passive: true });
 
-function codeBlock(code: HTMLElement) {
+export function codeBlock(code: HTMLElement) {
   const pre = code.parentElement!;
   const bar = document.createElement('div');
   bar.className = 'code-bar';

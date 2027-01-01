@@ -39,7 +39,7 @@ export function scaffoldComponent(name: string, outDir: string, template: keyof 
 }
 
 // Only compare files the compiler owns. An app may keep other files alongside them.
-export async function checkBrand({ brandFile, outDir }: BuildBrandOptions) {
+export async function checkBrand({ brandFile, outDir }: BuildBrandOptions, validateOutput?: (file: string) => void) {
   const { buildBrand } = await import('./api.js');
   const temp = fs.mkdtempSync(path.join(os.tmpdir(), 'dlite-check-'));
   try {
@@ -50,6 +50,7 @@ export async function checkBrand({ brandFile, outDir }: BuildBrandOptions) {
       const expected = path.join(entry.parentPath, entry.name);
       const relative = path.relative(temp, expected);
       const actual = path.join(outDir, relative);
+      validateOutput?.(actual);
       if (!fs.existsSync(actual)) differences.push(`Missing ${relative}`);
       else if (!fs.readFileSync(expected).equals(fs.readFileSync(actual))) differences.push(`Changed ${relative}`);
     }

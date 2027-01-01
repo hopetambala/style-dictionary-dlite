@@ -13,6 +13,8 @@ function help(names = commandNames) {
     const args = Object.entries(fields).map(([key, field]) => {
       if (field === 'argument') return `<${key}>`;
       if (field === 'path') return `--${key} <${key === 'out' ? 'dir' : 'file'}>`;
+      if (field === 'text') return `--${key} <${key}>`;
+      if (field === 'optional') return `[--${key} <${key}>]`;
       return `[--${key} ${field.join('|')}]`;
     });
     return `dlite-tokens ${name} ${args.join(' ')}\n         ${description}`;
@@ -20,7 +22,8 @@ function help(names = commandNames) {
   const list = names.some(name => 'template' in registry[name].fields)
     ? '--list-templates  List choices for a scaffold command\n'
     : '';
-  return `Usage: ${usage.join('\n       ')}
+  const mcp = names === commandNames ? '\n       dlite-tokens mcp --help\n         Serve MCP tools or print client configuration.' : '';
+  return `Usage: ${usage.join('\n       ')}${mcp}
 
 --config <file>   Read defaults from a JSON file (default: ./dlite.config.json)
 ${list}-h, --help        Show help
@@ -79,9 +82,15 @@ async function main(argv: string[]) {
 }
 
 try {
-  console.log(await main(process.argv.slice(2)));
+  if (process.argv[2] === 'mcp') {
+    const { start } = await import('./mcp/start.js');
+    await start(process.argv.slice(3));
+  } else {
+    console.log(await main(process.argv.slice(2)));
+  }
 } catch (error) {
   const usage = error instanceof UsageError;
-  console.error(`dlite-tokens: ${(error as Error).message}${usage ? '\n\n' + help() : ''}`);
+  const hint = process.argv[2] === 'mcp' ? 'See dlite-tokens mcp --help' : help();
+  console.error(`dlite-tokens: ${(error as Error).message}${usage ? '\n\n' + hint : ''}`);
   process.exitCode = usage ? 2 : 1;
 }

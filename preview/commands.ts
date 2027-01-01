@@ -5,6 +5,24 @@ type Guide = { result: string; intro: string; example: string; body: string };
 
 // Each key must exactly match a registry command, including subcommands.
 export const commandGuides = {
+  'list themes': {
+    result: 'Bundled themes',
+    intro: 'List the paths, modes and platform imports in your installed version. Omit <code>--brand</code> to list all brands.',
+    example: 'npx dlite-tokens list themes --brand survivor',
+    body: '<p>Use an exact path from the JSON result, such as <code>survivor/jungle</code>, with the token and contrast commands.</p>',
+  },
+  'find tokens': {
+    result: 'Web and native values',
+    intro: 'Search a bundled theme by name, CSS custom property or native key. The JSON includes the value and import for each platform.',
+    example: 'npx dlite-tokens find tokens --theme puente/default --mode dark --query action-primary --limit 5 --offset 0',
+    body: '<p>Use <code>--query="*"</code> for all tokens, or <code>--query=--tk-dlite-semantic-spacing-400</code> for a variable. Pages default to 20 results and allow up to 50.</p>',
+  },
+  contrast: {
+    result: 'Contrast ratios',
+    intro: 'Measure a semantic pair in a bundled theme. Omit the color filters to evaluate every dLite pair.',
+    example: 'npx dlite-tokens contrast --theme puente/default --mode light --foreground text-on-primary --background action-primary',
+    body: '<p>The JSON report includes thresholds, ratios and <code>passed</code>. Use <a href="#lint">lint</a> to make a project stylesheet fail CI.</p>',
+  },
   'scaffold brand': {
     result: 'New token file',
     intro: `Create a JSON file in the directory given by <code>--out</code>. The optional <code>--template global</code> selects the only bundled brand template. List templates without passing a name or output flags.`,
@@ -88,9 +106,9 @@ export function renderCommands(html: string) {
     const { intro, example, body, result } = commandGuides[name];
     const id = name.replaceAll(' ', '-');
     const inputs = Object.entries(registry[name].fields)
-      .filter(([, field]) => typeof field === 'string')
+      .filter(([, field]) => typeof field === 'string' && field !== 'optional')
       .map(([key, field]) => field === 'argument' ? key : '--' + key);
-    rows.push(`<tr><td><a href="#${id}">${name}</a></td><td>${inputs.join(', ')}</td><td>${result}</td></tr>`);
+    rows.push(`<tr><td><a href="#${id}">${name}</a></td><td>${inputs.join(', ') || 'None'}</td><td>${result}</td></tr>`);
     sections.push(`<section id="${id}" data-command="${name}"><h2>${name}</h2>
         <p>${intro}</p>
         <pre><code>${example}</code></pre>${body}
