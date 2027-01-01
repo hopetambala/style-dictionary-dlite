@@ -115,45 +115,49 @@
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%) }
 @media (prefers-reduced-motion: no-preference) {
   .specimen:hover { transform: rotate(-5deg) translateY(-1.5cqw) }
-  .specimen.deal { animation: deal .32s ease-out }
-  @keyframes deal { from { transform: rotate(0deg) translate(2cqw, -2cqw) } }
-
-  /* Next lifts the front sheet over the others and tucks it behind them.
-     Previous runs all three paths in reverse, pulling the rear sheet out. */
-  .deck[data-turn] { --turn-duration: .64s }
-  .deck[data-turn] .sheet {
+  /* Keep the original deal on the incoming face, whichever arrow was pressed. */
+  .deck { --turn-duration: .32s; --turn-delay: 0s }
+  .switching-brand .deck { --turn-delay: .06s }
+  .specimen.deal, [data-turn] .sheet {
     animation-duration: var(--turn-duration);
-    animation-timing-function: ease-in-out;
+    animation-delay: var(--turn-delay);
+    animation-timing-function: ease-out;
     animation-fill-mode: both;
     transition: none;
   }
-  .deck[data-turn="previous"] .sheet { animation-direction: reverse }
-  [data-turn="next"] .back, [data-turn="previous"] .specimen { animation-name: shuffle }
-  [data-turn="next"] .specimen, [data-turn="previous"] .middle { animation-name: advance }
-  [data-turn="next"] .middle, [data-turn="previous"] .back { animation-name: lift }
+  .specimen.deal, [data-turn] .specimen { animation-name: deal }
+  @keyframes deal { from { transform: rotate(0deg) translate(2cqw, -2cqw) } }
+
+  /* Next tucks the old face behind both sheets. Previous draws the rear sheet
+     forward and leaves the old face in the middle. */
+  [data-turn="next"] .back { animation-name: tuck, shuffle }
+  [data-turn="next"] .middle { animation-name: lift }
+  [data-turn="previous"] .specimen { animation-name: deal, shuffle; animation-direction: normal, reverse }
+  [data-turn="previous"] .middle { animation-name: recede }
+  [data-turn="previous"] .back { animation-name: lift; animation-direction: reverse }
   [data-turn="next"] .back .face, [data-turn="previous"] .middle .face {
     display: grid;
-    animation: cover var(--turn-duration) both;
+    animation: cover var(--turn-duration) var(--turn-delay) both;
   }
   @keyframes shuffle {
-    0% { transform: var(--front); z-index: 4 }
-    48% { z-index: 4 }
-    49% { transform: translate(-5cqw, -29.5cqw) rotate(-4deg) rotateX(60deg) scale(.92); z-index: 0 }
-    100% { transform: var(--rear); z-index: 0 }
+    0%, 49% { z-index: 4 }
+    50%, 100% { z-index: 0 }
   }
-  @keyframes advance {
-    from { transform: var(--middle) }
-    49% { transform: translate(7cqw, 9cqw) rotate(-4deg) scale(.91) }
-    to { transform: var(--front) }
+  @keyframes tuck {
+    from { transform: var(--front) }
+    40% { transform: translate(-5cqw, -3cqw) rotate(-10deg) }
+  }
+  @keyframes recede {
+    from { transform: var(--front) }
+    40% { transform: translate(8cqw, -1cqw) rotate(0deg) }
   }
   @keyframes lift {
     from { transform: var(--rear) }
-    49% { transform: translate(11cqw, 8cqw) rotate(-4deg) scale(.91) }
     to { transform: var(--middle) }
   }
   @keyframes cover {
-    0%, 82% { opacity: 1 }
-    100% { opacity: 0 }
+    0%, 52% { opacity: 1 }
+    85%, 100% { opacity: 0 }
   }
 
   /* Reveal a fully painted theme from the control that selected it. */

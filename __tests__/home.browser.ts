@@ -78,13 +78,18 @@ test('the arrows move the same sheets through the stack during the circular reve
           deck.removeEventListener('animationstart', started);
           // Sample actual stacking order on either side of the crossing.
           const animations = deck.getAnimations({ subtree: true });
+          const front = getComputedStyle(deck.querySelector('.specimen')!);
           function order(progress: number) {
-            for (const a of animations) a.currentTime = progress * Number(a.effect!.getTiming().duration);
+            for (const a of animations) {
+              const { delay = 0, duration } = a.effect!.getTiming();
+              a.currentTime = delay + progress * Number(duration);
+            }
             const depth = sheets.map(sheet => Number(getComputedStyle(sheet).zIndex));
             return [0, 1, 2].sort((a, b) => depth[b] - depth[a]);
           }
           resolve({
             reveal: getComputedStyle(document.documentElement, '::view-transition-new(root)').animationName,
+            deal: [front.animationName.split(',')[0], front.animationDuration, front.animationTimingFunction],
             moving: sheets.indexOf(event.target as Element),
             before: order(.2),
             faces: Array.from(deck.querySelectorAll('.face')).filter(face => face.checkVisibility()).length,
@@ -98,7 +103,8 @@ test('the arrows move the same sheets through the stack during the circular reve
     });
     const result = forward ? [1, 2, 0] : [2, 0, 1];
     expect(motion, name).toEqual({
-      reveal: 'spread-theme', moving: forward ? 0 : 2, before: [0, 1, 2], faces: 2, after: result, positions: result,
+      reveal: 'spread-theme', deal: ['deal', '0.32s', 'ease-out'],
+      moving: forward ? 0 : 2, before: [0, 1, 2], faces: 2, after: result, positions: result,
     });
     await expect(deck).not.toHaveAttribute('data-turn');
     await expect(page.locator('html')).not.toHaveClass(/switching-brand/);
@@ -114,12 +120,12 @@ test('reduced motion skips both animations and older browsers still deal the car
     button.click();
     const root = document.documentElement;
     const card = document.querySelector('.back')!;
-    return [root.dataset.brand, root.classList.contains('switching-brand'), getComputedStyle(card).animationName];
+    return [root.dataset.brand, root.classList.contains('switching-brand'), getComputedStyle(card).animationName.includes('shuffle')];
   });
-  expect(await advance()).toEqual(['puente', false, 'none']);
+  expect(await advance()).toEqual(['puente', false, false]);
   await page.emulateMedia({ reducedMotion: 'no-preference' });
   await page.evaluate(() => { Object.defineProperty(document, 'startViewTransition', { value: undefined }); });
-  expect(await advance()).toEqual(['altadena-bagel-co', false, 'shuffle']);
+  expect(await advance()).toEqual(['altadena-bagel-co', false, true]);
 });
 
 test('illustrated cards link to the matching brand in the catalog', async ({ page }) => {
