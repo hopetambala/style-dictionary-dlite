@@ -11,11 +11,11 @@ import shoe from './art/shoe.svg';
 import mountains from './art/mountains.svg';
 
 export const brands = [
-  { slug: 'kooky', name: 'Kooky', tokens: kooky, art: flower, paper: '#ffe479', size: 13.9, accent: kooky.tkDliteSemanticColorActionSecondary },
-  { slug: 'puente', name: 'Puente', tokens: puente, art: bridge, paper: '#94c6ff', size: 11.4, accent: puente.tkDliteSemanticColorActionPrimary },
-  { slug: 'altadena-bagel-co', name: 'Altadena Bagel Co', tokens: bagel, art: bagelArt, paper: '#ffb383', size: 8.6, accent: bagel.tkDliteSemanticColorActionSecondary },
-  { slug: 'sneaks', name: 'Sneaks', tokens: sneaks, art: shoe, paper: '#fda5c2', size: 12.2, accent: sneaks.tkDliteSemanticColorActionPrimary },
-  { slug: 'survivor', name: 'Survivor', tokens: survivor, art: mountains, paper: '#add989', size: 10.4, accent: survivor.tkDliteSemanticColorFeedbackInfo },
+  { slug: 'kooky', name: 'Kooky', tokens: kooky, art: flower, size: 13.9, accent: kooky.tkDliteSemanticColorActionSecondary },
+  { slug: 'puente', name: 'Puente', tokens: puente, art: bridge, size: 11.4, accent: puente.tkDliteSemanticColorActionPrimary },
+  { slug: 'altadena-bagel-co', name: 'Altadena Bagel Co', tokens: bagel, art: bagelArt, size: 8.6, accent: bagel.tkDliteSemanticColorActionSecondary },
+  { slug: 'sneaks', name: 'Sneaks', tokens: sneaks, art: shoe, size: 12.2, accent: sneaks.tkDliteSemanticColorActionPrimary },
+  { slug: 'survivor', name: 'Survivor', tokens: survivor, art: mountains, size: 10.2, accent: survivor.tkDliteSemanticColorFeedbackInfo },
 ];
 
 export type Brand = typeof brands[number];

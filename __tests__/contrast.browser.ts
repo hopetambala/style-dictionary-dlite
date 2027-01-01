@@ -32,6 +32,24 @@ async function renderedColors(element: Locator, surfaces: string[] = []) {
   }, surfaces);
 }
 
+test('homepage cards use each brand surface with readable lettering', async ({ page }) => {
+  const { brands } = JSON.parse(readFileSync('dist/web/manifest.json', 'utf8'));
+  await page.goto('./');
+  const card = page.locator('.specimen');
+  for (const { path, label } of brands) {
+    if (!path.endsWith('/default')) continue;
+    await page.getByRole('button', { name: 'Show ' + label, exact: true }).click();
+    await expect(card.locator('#brand')).toHaveText(label);
+    const colors = semanticColors(readFileSync(`dist/web/${path}/variables.css`, 'utf8'));
+    const { fills: [background], label: ink } = await renderedColors(card);
+    expect(background, label).toBe(colors.brand);
+    expect(contrastRatio(ink, background), label).toBeGreaterThanOrEqual(AA_MIN.text);
+    if (contrastRatio(colors['text-on-brand'], background) >= AA_MIN.text) {
+      expect(ink, label).toBe(colors['text-on-brand']);
+    }
+  }
+});
+
 for (const theme of ['kooky/default', 'sneaks/default', 'survivor/default', 'survivor/jungle', 'survivor/winter-holiday']) {
   for (const mode of ['light', 'dark']) {
     test(`${theme} ${mode} renders readable buttons and visible control boundaries`, async ({ page }) => {

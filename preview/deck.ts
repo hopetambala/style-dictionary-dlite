@@ -1,3 +1,4 @@
+import { AA_MIN, contrastRatio } from '../build/a11y/contrast.ts';
 import { brands, bindBrand } from './brand';
 import { bindCopy } from './copy';
 
@@ -17,11 +18,16 @@ function show(index: number) {
 
 function render(index: number) {
   current = index;
-  const { name, slug, tokens, art, paper, size, accent } = brands[current];
+  const { name, slug, tokens, art, size, accent } = brands[current];
   const face = tokens.tkDliteSemanticTypographyFontHeading;
+  const background = tokens.tkDliteSemanticColorBrand;
+  const ink = tokens.tkDliteSemanticColorTextOnBrand;
+  // Kooky and Survivor need darker text for the small serial and typeface labels.
+  const cardInk = contrastRatio(ink, background) >= AA_MIN.text ? ink : tokens.tkDlitePrimitiveColorNeutral900;
   card.href = './catalog.html?brand=' + slug + '/default';
   card.setAttribute('aria-label', 'Explore ' + name + ' tokens');
-  card.style.setProperty('--card', paper);
+  card.style.setProperty('--card', background);
+  card.style.setProperty('--card-ink', cardInk);
   card.style.setProperty('--face', face);
   card.style.setProperty('--size', size + 'cqw');
   document.getElementById('serial')!.textContent = 'Brand no. ' + String(current + 1).padStart(2, '0');
