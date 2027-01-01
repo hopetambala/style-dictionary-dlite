@@ -13,6 +13,22 @@ test.afterEach(async ({ page }) => {
   expect(await page.pageErrors()).toEqual([]);
 });
 
+test('the hero links to the npm package and copies its install command', async ({ page }) => {
+  const { name } = JSON.parse(readFileSync('package.json', 'utf8'));
+  const hero = page.locator('.hero');
+  const link = hero.getByRole('link', { name: name + ' on npm' });
+  await expect(link).toBeInViewport();
+  await expect(link).toHaveAttribute('href', 'https://www.npmjs.com/package/' + name);
+  await expect(hero.locator('code')).toHaveText('npm i ' + name);
+  await page.setViewportSize({ width: 320, height: 640 });
+  await expect(link).toBeInViewport();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320);
+  await page.context().grantPermissions(['clipboard-write', 'clipboard-read']);
+  await hero.getByRole('button', { name: 'Copy install command' }).click();
+  await expect(hero.getByRole('status')).toHaveText('Copied!');
+  expect(await page.evaluate(() => navigator.clipboard.readText())).toBe('npm i ' + name);
+});
+
 test('illustrated cards link to the matching brand in the catalog', async ({ page }) => {
   const card = page.locator('.specimen');
   const next = page.getByRole('button', { name: 'Next brand' });
