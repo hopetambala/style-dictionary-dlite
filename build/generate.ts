@@ -2,7 +2,7 @@ import StyleDictionary from 'style-dictionary';
 import fs from 'node:fs';
 import path from 'node:path';
 import type { TokenTree } from './types.ts';
-import { deepMerge, resolveExtends, extractTokens, discoverThemes } from './tokens.ts';
+import { resolveExtends, extractTokens, discoverThemes } from './tokens.ts';
 import './transforms/index.ts';
 import './formats/index.ts';
 import { webPlatform, webGlobalPlatform, reactNativePlatform } from './platform/index.ts';
@@ -14,19 +14,7 @@ import { webPlatform, webGlobalPlatform, reactNativePlatform } from './platform/
  */
 
 export function resolveDocument(doc: TokenTree): TokenTree {
-  // Sneaks still uses the pre-global feedback colors. Apply them before
-  // inheritance so explicit overrides and descendants keep their precedence.
-  const colors = (doc.semantic as TokenTree | undefined)?.color as TokenTree | undefined;
-  const sneaks = doc.sneaks as TokenTree | undefined;
-  const root = { ...doc };
-  if (colors && sneaks?.$extends === '{global}') {
-    const color = {
-      'feedback-warning-fg': colors['feedback-warning-fg'],
-      'feedback-danger': colors['feedback-danger'],
-    };
-    root.sneaks = deepMerge({ color }, sneaks);
-  }
-  return resolveExtends(root, root) as TokenTree;
+  return resolveExtends(doc, doc) as TokenTree;
 }
 
 function sortedCombos(brand: TokenTree) {

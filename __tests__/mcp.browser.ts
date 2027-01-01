@@ -65,7 +65,12 @@ test('themes link to token search and contrast outcomes follow the selected pair
   await page.getByLabel('Catalog theme').selectOption('sneaks/default');
   await page.getByLabel('Contrast pair').selectOption('text-tertiary/background');
   await run.click();
-  await expect(page.locator('#output')).toContainText('Below AA');
+  await expect(page.locator('#output')).toContainText('4.75:1 · AA');
+  await page.getByLabel('Color mode').selectOption('dark');
+  await page.getByLabel('Contrast pair').selectOption('text-link/surface-raised');
+  await run.click();
+  await expect(page.locator('#output')).toContainText('4.52:1 · AA');
+  await expect(page.locator('#output')).toContainText('#ff0000 on #161616');
 });
 
 test('every registered tool has a working example and project checks show drift', async ({ page }) => {

@@ -72,7 +72,7 @@ The `{global}` layer overrides two semantic defaults using existing primitive co
 | Dark | `feedback-danger` (red-400) | `surface-raised` | 4.46:1 | 7.01:1 |
 | Dark | `feedback-danger` (red-400) | `surface-sunken` | 4.46:1 | 7.01:1 |
 
-As of 0.5.6, `resolveDocument` keeps the original semantic warning foreground and danger color only for Sneaks. This happens before inheritance resolution so brands extending a bundled brand receive the same colors. Puente and Altadena Bagel Co. already supply their own values. Brand and theme overrides take precedence.
+In 0.5.6, `resolveDocument` kept the original semantic warning foreground and danger color only for Sneaks. Starting with 0.5.7, Sneaks inherits both global values, as do brands extending Sneaks. Puente and Altadena Bagel Co. already supply their own values. Brand and theme overrides take precedence.
 
 The CLI and API tests build a brand with empty light and dark modes. Both modes must pass the full pair list. Existing brand snapshots cover the published web and React Native output.
 
@@ -93,4 +93,18 @@ The four themes had 120 failing pairs in 0.5.5. All 440 checks now pass. Each ro
 
 The original brand swatches remain available. For white labels, Kooky's light primary fill moves from `#00abad` to teal 900 (`#136565`) and Survivor's from `#de6f1b` to orange 700 (`#b2530a`). Links and focus indicators still follow the primary action. The web components use the semantic hover, control border, focus ring and badge colors. Browser tests separately check primary, secondary, success and danger buttons at rest, on hover and while pressed.
 
-Puente, Altadena Bagel Co. and Sneaks retain their 0.5.5 outputs. Sneaks still has nine failures in light mode and two in dark mode.
+In 0.5.6, Puente, Altadena Bagel Co. and Sneaks retained their 0.5.5 outputs. Sneaks had nine failures in light mode and two in dark mode.
+
+## Sneaks contrast in 0.5.7
+
+Sneaks keeps pure red (`#ff0000`) for dark links, primary buttons and focus rings. The raised surface moves from `#202020` to `#161616`. The page and sunken surface move to `#101010`, matching the base surface. Primary hover and pressed fills remain `#ff6453` in dark mode. All shades come from the existing palette.
+
+| Mode | Text | Surface | Pairs | 0.5.6 | 0.5.7 |
+| --- | --- | --- | ---: | ---: | ---: |
+| Light | Tertiary and muted | Background and sunken | 4 | 2.29:1 | 4.75:1 |
+| Light | Tertiary and muted | Base and raised | 4 | 2.46:1 | 5.09:1 |
+| Light | Warning badge | Warning background | 1 | 4.36:1 | 8.24:1 |
+| Dark | Link | Raised | 1 | 4.07:1 | 4.52:1 |
+| Dark | Danger message | Raised | 1 | 4.46:1 | 7.79:1 |
+
+Light secondary text uses neutral 700 to stay distinct from tertiary text at neutral 600. The web components now use semantic colors for primary hover, control borders, focus indicators and badges. The contrast tests check every theme in the manifest in light and dark mode, covering 55 pairs per mode and 770 in total across seven themes.

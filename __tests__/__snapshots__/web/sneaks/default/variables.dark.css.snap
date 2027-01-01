@@ -241,7 +241,7 @@
   --tk-dlite-semantic-color-primary: #f7f7f7;
   --tk-dlite-semantic-color-secondary: #c4c4c4;
   --tk-dlite-semantic-color-brand: #f7f7f7;
-  --tk-dlite-semantic-color-background: #161616;
+  --tk-dlite-semantic-color-background: #101010;
   --tk-dlite-semantic-color-foreground: #f7f7f7;
   --tk-dlite-semantic-color-muted: #c4c4c4;
   --tk-dlite-semantic-color-border: #464646;
@@ -249,8 +249,8 @@
   --tk-dlite-semantic-color-warning: #f3c409;
   --tk-dlite-semantic-color-error: #e9541e;
   --tk-dlite-semantic-color-surface-base: #101010;
-  --tk-dlite-semantic-color-surface-sunken: #161616;
-  --tk-dlite-semantic-color-surface-raised: #202020;
+  --tk-dlite-semantic-color-surface-sunken: #101010;
+  --tk-dlite-semantic-color-surface-raised: #161616;
   --tk-dlite-semantic-color-surface-overlay: #000000;
   --tk-dlite-semantic-color-text-primary: #f7f7f7;
   --tk-dlite-semantic-color-text-secondary: #c4c4c4;
@@ -266,8 +266,8 @@
   --tk-dlite-semantic-color-feedback-success: #8fb064;
   --tk-dlite-semantic-color-feedback-success-active: #c5d8a7;
   --tk-dlite-semantic-color-feedback-warning: #f3c409;
-  --tk-dlite-semantic-color-feedback-danger: #e9541e;
-  --tk-dlite-semantic-color-feedback-danger-active: #ec9471;
+  --tk-dlite-semantic-color-feedback-danger: #ec9471;
+  --tk-dlite-semantic-color-feedback-danger-active: #f1b198;
   --tk-dlite-semantic-color-text-on-dark: #ffffffeb;
   --tk-dlite-semantic-color-text-on-dark-muted: #ffffff99;
   --tk-dlite-semantic-color-text-on-dark-subtle: #ffffff66;

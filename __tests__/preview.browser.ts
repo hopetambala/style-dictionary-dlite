@@ -1,5 +1,6 @@
 import { expect, test, type Locator, type Page } from '@playwright/test';
 import { existsSync, readFileSync } from 'node:fs';
+import { CONTRAST_PAIRS } from '../build/a11y/contrast.ts';
 
 const { brands }: { brands: { path: string; label: string }[] } =
   JSON.parse(readFileSync('dist/web/manifest.json', 'utf8'));
@@ -118,10 +119,11 @@ test('the contrast report lists both modes, filters results and links back', asy
   await expect(panels).toHaveCount(brands.length * 2);
   const passes = page.locator('tr.pass');
   const failures = page.locator('tr.fail');
-  const count = await failures.count();
+  await expect(failures).toHaveCount(0);
+  await expect(page.locator('.cell')).toHaveCount(brands.length * 2 * CONTRAST_PAIRS.length);
   await page.getByLabel('Show failures only').check();
   await expect(passes.first()).toBeHidden();
-  await expect(page.locator('tr.fail:visible')).toHaveCount(count);
+  await expect(page.locator('.cell:visible')).toHaveCount(0);
   await page.getByLabel('Show failures only').uncheck();
   await expect(passes.first()).toBeVisible();
   await page.getByRole('link', { name: /Token preview/ }).click();

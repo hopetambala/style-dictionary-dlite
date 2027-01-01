@@ -12,35 +12,13 @@ import {
 } from '../build/a11y/contrast.ts';
 
 const DIST_WEB = path.resolve('dist/web');
-const GATED_THEMES = [
-  'puente/default',
-  'altadena-bagel-co/default',
-  'kooky/default',
-  'survivor/default',
-  'survivor/jungle',
-  'survivor/winter-holiday',
-];
+const { brands } = JSON.parse(fs.readFileSync(path.join(DIST_WEB, 'manifest.json'), 'utf8')) as {
+  brands: { path: string }[];
+};
 
 function readMode(theme: string, mode: string): Record<string, string> {
   const file = path.join(DIST_WEB, theme, mode === 'light' ? 'variables.css' : `variables.${mode}.css`);
   return semanticColors(fs.readFileSync(file, 'utf-8'));
-}
-
-function combos(): { brand: string; theme: string; mode: string }[] {
-  const out: { brand: string; theme: string; mode: string }[] = [];
-  for (const brand of fs.readdirSync(DIST_WEB).sort()) {
-    const brandDir = path.join(DIST_WEB, brand);
-    if (!fs.statSync(brandDir).isDirectory()) continue;
-    for (const theme of fs.readdirSync(brandDir).sort()) {
-      const themeDir = path.join(brandDir, theme);
-      if (!fs.existsSync(path.join(themeDir, 'variables.css'))) continue;
-      for (const f of fs.readdirSync(themeDir).sort()) {
-        const m = /^variables(?:\.(\w+))?\.css$/.exec(f);
-        if (m) out.push({ brand, theme, mode: m[1] ?? 'light' });
-      }
-    }
-  }
-  return out;
 }
 
 describe('contrast math', () => {
@@ -65,7 +43,7 @@ describe('contrast math', () => {
   });
 });
 
-describe.each(GATED_THEMES)('%s meets WCAG 2.2 AA', (theme) => {
+describe.each(brands)('$path meets WCAG 2.2 AA', ({ path: theme }) => {
   for (const mode of ['light', 'dark']) {
     describe(mode, () => {
       const colors = readMode(theme, mode);
@@ -93,18 +71,16 @@ describe.each(GATED_THEMES)('%s meets WCAG 2.2 AA', (theme) => {
   }
 });
 
-describe('contrast report (other brands, not gated)', () => {
-  test('prints failing pairs', () => {
-    const lines: string[] = [];
-    for (const { brand, theme, mode } of combos()) {
-      if (GATED_THEMES.includes(`${brand}/${theme}`)) continue;
-      const fails = evaluatePairs(readMode(`${brand}/${theme}`, mode)).filter((r) => r.level === 'fail');
-      lines.push(`${brand}/${theme} ${mode}: ${fails.length} below AA`);
-      for (const r of fails) {
-        lines.push(`  ${r.fg} on ${r.bg}  ${r.fgHex} / ${r.bgHex}  ${formatRatio(r.ratio)}:1 (needs ${AA_MIN[r.kind]})`);
-      }
-    }
-    console.log(`\nContrast report, brands outside the gate\n${lines.join('\n')}\n`);
-    expect(lines.length).toBeGreaterThan(0);
+test('Sneaks uses pure red on darker surfaces in dark mode', () => {
+  expect(readMode('sneaks/default', 'dark')).toMatchObject({
+    background: '#101010',
+    'surface-base': '#101010',
+    'surface-sunken': '#101010',
+    'surface-raised': '#161616',
+    'text-link': '#ff0000',
+    'action-primary': '#ff0000',
+    'focus-ring': '#ff0000',
+    'action-primary-hover': '#ff6453',
+    'action-primary-active': '#ff6453',
   });
 });
