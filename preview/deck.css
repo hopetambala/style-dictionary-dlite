@@ -169,11 +169,14 @@
     mix-blend-mode: normal;
   }
   .switching-brand::view-transition-new(root) {
-    animation: spread-theme .55s cubic-bezier(.4, 0, .2, 1) both;
+    /* Finish at the farthest corner so the ease-out stays visible. */
+    --reach-x: max(var(--origin-x), 100vw - var(--origin-x));
+    --reach-y: max(var(--origin-y), 100vh - var(--origin-y));
+    animation: spread-theme .55s cubic-bezier(.25, .38, .48, 1) both;
   }
   @keyframes spread-theme {
     from { clip-path: circle(0 at var(--origin-x) var(--origin-y)) }
-    to { clip-path: circle(145vmax at var(--origin-x) var(--origin-y)) }
+    to { clip-path: circle(hypot(var(--reach-x), var(--reach-y)) at var(--origin-x) var(--origin-y)) }
   }
 }
 @media (max-width: 850px) {
