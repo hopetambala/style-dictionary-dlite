@@ -59,17 +59,53 @@ test('the brand reveal starts at the chosen control and cleans up after a switch
   await expect(page.locator('html')).not.toHaveClass(/switching-brand/);
 });
 
-test('reduced motion and browsers without view transitions switch immediately', async ({ page }) => {
+test('each new card slides and rotates during the circular reveal', async ({ page }) => {
+  const card = page.locator('.specimen');
+  // Wait out the initial deal so it cannot satisfy the switch assertions.
+  await expect(card).not.toHaveClass(/deal/);
+  for (const name of ['Next brand', 'Show Operation Santa', 'Previous brand', 'Reset to dLite']) {
+    const motion = await page.getByRole('button', { name, exact: true }).evaluate((button: HTMLButtonElement) => {
+      return new Promise(resolve => {
+        const root = document.documentElement;
+        function started(event: AnimationEvent) {
+          if (event.animationName !== 'spread-theme') return;
+          document.removeEventListener('animationstart', started);
+          const card = document.querySelector('.specimen')!;
+          const deal = card.getAnimations().find(a => a instanceof CSSAnimation && a.animationName === 'deal');
+          const effect = deal?.effect as KeyframeEffect | undefined;
+          const reveal = getComputedStyle(root, event.pseudoElement);
+          resolve({
+            reveal: reveal.animationDuration,
+            duration: effect?.getTiming().duration,
+            end: effect?.getComputedTiming().endTime,
+            from: effect?.getKeyframes()[0].transform,
+          });
+        }
+        document.addEventListener('animationstart', started);
+        button.click();
+      });
+    });
+    expect(motion, name).toEqual({
+      reveal: '0.55s', duration: 320, end: 440, from: expect.stringMatching(/rotate.*translate/),
+    });
+    await expect(page.locator('html')).not.toHaveClass(/switching-brand/);
+    await expect(card).not.toHaveClass(/deal/);
+  }
+});
+
+test('reduced motion skips both animations and older browsers still deal the card', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   const next = page.getByRole('button', { name: 'Next brand' });
   const advance = () => next.evaluate((button: HTMLButtonElement) => {
     button.click();
-    return [document.documentElement.dataset.brand, document.documentElement.classList.contains('switching-brand')];
+    const root = document.documentElement;
+    const card = document.querySelector('.specimen')!;
+    return [root.dataset.brand, root.classList.contains('switching-brand'), getComputedStyle(card).animationName];
   });
-  expect(await advance()).toEqual(['puente', false]);
+  expect(await advance()).toEqual(['puente', false, 'none']);
   await page.emulateMedia({ reducedMotion: 'no-preference' });
   await page.evaluate(() => { Object.defineProperty(document, 'startViewTransition', { value: undefined }); });
-  expect(await advance()).toEqual(['altadena-bagel-co', false]);
+  expect(await advance()).toEqual(['altadena-bagel-co', false, 'deal']);
 });
 
 test('illustrated cards link to the matching brand in the catalog', async ({ page }) => {

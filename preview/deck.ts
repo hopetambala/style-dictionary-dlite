@@ -8,6 +8,7 @@ const card = document.querySelector<HTMLAnchorElement>('.specimen')!;
 const illustration = document.querySelector<HTMLImageElement>('#illustration')!;
 const controls = document.querySelector('.controls')!;
 const indicators = document.getElementById('indicators')!;
+const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
 let current = 0;
 let switching: ViewTransition | undefined;
 
@@ -20,10 +21,11 @@ function show(button: Element, index?: number) {
   const slug = index === undefined ? '' : brands[current].slug;
   if (!switching && slug === (root.dataset.brand ?? '')) return;
   card.classList.remove('deal');
-  if (!document.startViewTransition || matchMedia('(prefers-reduced-motion: reduce)').matches) {
+  if (!document.startViewTransition || reducedMotion.matches) {
     switching?.skipTransition();
     clearTransition();
     selectBrand(slug);
+    if (!reducedMotion.matches) card.classList.add('deal');
     return;
   }
 
@@ -42,8 +44,11 @@ function show(button: Element, index?: number) {
     }
   });
   switching = transition;
+  // Start the deal on the live view, after the artwork and fonts are ready.
   // A second key press can supersede the snapshot before it is ready.
-  transition.ready.catch(() => {});
+  transition.ready.then(() => {
+    if (switching === transition) card.classList.add('deal');
+  }, () => {});
   transition.finished.then(() => {
     if (switching === transition) clearTransition();
   });
@@ -93,7 +98,7 @@ const previous = controls.firstElementChild!;
 const next = controls.lastElementChild!;
 previous.addEventListener('click', () => show(previous, current - 1));
 next.addEventListener('click', () => show(next, current + 1));
-card.classList.add('deal');
+if (!reducedMotion.matches) card.classList.add('deal');
 card.addEventListener('animationend', () => card.classList.remove('deal'));
 const selectBrand = bindBrand(brand => {
   render(brand ? brands.indexOf(brand) : 0);

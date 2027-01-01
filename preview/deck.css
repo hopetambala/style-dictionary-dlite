@@ -99,6 +99,8 @@
 @media (prefers-reduced-motion: no-preference) {
   .specimen:hover { transform: rotate(-5deg) translateY(-1.5cqw) }
   .specimen.deal { animation: deal .32s ease-out }
+  /* Let the expanding circle reach the card before it tilts into place. */
+  .switching-brand .specimen.deal { animation-delay: .12s; animation-fill-mode: backwards }
   @keyframes deal { from { transform: rotate(0deg) translate(2cqw, -2cqw) } }
 
   /* Reveal a fully painted theme from the control that selected it. */
