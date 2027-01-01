@@ -85,6 +85,9 @@ jobs:
             npx commit-and-tag-version
           fi
 
+      - name: Check style policy including the final changelog and package metadata
+        run: node --import tsx scripts/verify/style-policy.ts dist lib
+
       # Authenticates via OIDC trusted publishing (no token). Requires the
       # id-token: write permission above and the trusted publisher configured on
       # npmjs.com for this repo + workflow (publish.yml) + environment (release).

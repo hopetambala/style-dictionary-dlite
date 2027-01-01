@@ -38,6 +38,9 @@ jobs:
       - name: Build both workspaces and demo pages
         run: npm run build:preview
 
+      - name: Check style policy across sources, dependencies and generated assets
+        run: node --import tsx scripts/verify/style-policy.ts dist lib preview-dist
+
       - name: Test types, token and MCP contracts, CLI and npm tarball
         run: |
           npm run test:types
