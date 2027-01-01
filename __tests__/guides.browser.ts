@@ -43,7 +43,7 @@ test('switching brands updates the homepage, both guides and the live token samp
   await page.getByRole('navigation', { name: 'Products' }).getByText('CLI').click();
   await expect(page.locator('h1')).toHaveCSS('font-family', /Space Grotesk/);
   await page.locator('.logo').click();
-  await expect(page.locator('#brand')).toHaveText('Sneaks');
+  await expect(page.locator('.specimen .card-name')).toHaveText('Sneaks');
   await page.getByRole('button', { name: 'Reset to dLite' }).click();
   await expect(page.locator('h1')).toHaveCSS('font-family', /Newsreader/);
 });

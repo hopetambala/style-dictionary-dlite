@@ -39,7 +39,7 @@ test('homepage cards use each brand surface with readable lettering', async ({ p
   for (const { path, label } of brands) {
     if (!path.endsWith('/default')) continue;
     await page.getByRole('button', { name: 'Show ' + label, exact: true }).click();
-    await expect(card.locator('#brand')).toHaveText(label);
+    await expect(card.locator('.card-name')).toHaveText(label);
     const colors = semanticColors(readFileSync(`dist/web/${path}/variables.css`, 'utf8'));
     const { fills: [background], label: ink } = await renderedColors(card);
     expect(background, label).toBe(colors.brand);

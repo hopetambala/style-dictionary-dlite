@@ -1,5 +1,14 @@
 .showcase { width: 100%; max-width: 630px; margin: auto; container-type: inline-size }
-.deck { aspect-ratio: 600/430; position: relative; isolation: isolate; --ink: #191915; color: var(--ink) }
+.deck {
+  aspect-ratio: 600/430;
+  position: relative;
+  isolation: isolate;
+  --ink: #191915;
+  color: var(--ink);
+  --front: translate(0, 0) rotate(-7deg);
+  --middle: translate(4.5cqw, -2.87cqw) rotate(2deg);
+  --rear: translate(8cqw, -5.02cqw) rotate(11deg);
+}
 .deck::before {
   content: '';
   position: absolute;
@@ -10,6 +19,8 @@
   mask-image: radial-gradient(closest-side, black 55%, transparent 100%);
 }
 .sheet {
+  top: 17%;
+  left: 6%;
   width: 80%;
   aspect-ratio: 1.54;
   position: absolute;
@@ -27,8 +38,8 @@
   mix-blend-mode: multiply;
   pointer-events: none;
 }
-.back { background: #ab95ff; transform: rotate(11deg); top: 10%; left: 14% }
-.middle { background: #7adac0; transform: rotate(2deg); top: 13%; left: 10.5% }
+.back { background: #ab95ff; transform: var(--rear); z-index: 1 }
+.middle { background: #7adac0; transform: var(--middle); z-index: 2 }
 .back::before, .middle::before {
   content: '';
   position: absolute;
@@ -37,21 +48,27 @@
   border-radius: 1.3cqw;
 }
 .specimen {
-  top: 17%;
-  left: 6%;
+  z-index: 3;
+  background-color: var(--card);
+  color: var(--card-ink);
+  transform: var(--front);
+  transition: transform .28s;
+}
+.face {
+  display: none;
+  position: absolute;
+  inset: 0;
   padding: 3.9cqw 4.5cqw;
   background-color: var(--card);
   color: var(--card-ink);
   text-align: left;
-  display: grid;
   grid-template-rows: auto 1fr auto;
-  transform: rotate(-7deg);
-  transition: transform .28s;
 }
-.edition, .typeface, #palette, #serial { display: flex; align-items: center }
+.specimen .face { display: grid }
+.edition, .typeface, .palette, .serial { display: flex; align-items: center }
 .edition { justify-content: space-between; font-size: 3.5cqw }
-#serial, #font { font: bold 2.25cqw/1 var(--mono); letter-spacing: .065em; text-transform: uppercase }
-#serial::before {
+.serial, .card-font { font: bold 2.25cqw/1 var(--mono); letter-spacing: .065em; text-transform: uppercase }
+.serial::before {
   content: '';
   width: 3.8cqw;
   aspect-ratio: 1;
@@ -60,18 +77,18 @@
   mask: url(./art/mark.svg) center/cover;
 }
 .identity { align-self: center; padding-bottom: 1.65cqw; font-weight: 700; font-family: var(--face), serif }
-#brand { font-size: var(--size); line-height: .99; letter-spacing: -.033em; margin-left: -.038em; display: block; max-width: 42cqw }
-#palette { gap: 1cqw; margin-top: 3.2cqw }
-#palette span { width: 5.6cqw; height: 5.6cqw; border: max(1px,.29cqw) solid; border-radius: 50% }
-#illustration { position: absolute; width: 41%; top: 12%; right: 2.2% }
-[data-brand="operation-santa"] #illustration { width: 35%; top: 19%; right: 5% }
+.card-name { font-size: var(--size); line-height: .99; letter-spacing: -.033em; margin-left: -.038em; display: block; max-width: 42cqw }
+.palette { gap: 1cqw; margin-top: 3.2cqw }
+.palette span { width: 5.6cqw; height: 5.6cqw; border: max(1px,.29cqw) solid; border-radius: 50% }
+.illustration { position: absolute; width: 41%; top: 12%; right: 2.2% }
+[data-card="operation-santa"] .illustration { width: 35%; top: 19%; right: 5% }
 /* Trace the dark artwork with the card's ink on dark brand surfaces. */
-:is([data-brand="sneaks"], [data-brand="altadena-bagel-co"]) #illustration {
+:is([data-card="sneaks"], [data-card="altadena-bagel-co"]) .illustration {
   filter: drop-shadow(1px 0) drop-shadow(-1px 0) drop-shadow(0 1px) drop-shadow(0 -1px);
 }
 .typeface { border-top: .22cqw solid; gap: 1.7cqw; padding-top: 1.8cqw }
 .typeface b { font: 700 4.4cqw/1 var(--face), serif; letter-spacing: -.05em }
-#font { font-size: 2cqw }
+.card-font { font-size: 2cqw }
 .typeface::after {
   content: '';
   height: 4.2cqw;
@@ -99,9 +116,45 @@
 @media (prefers-reduced-motion: no-preference) {
   .specimen:hover { transform: rotate(-5deg) translateY(-1.5cqw) }
   .specimen.deal { animation: deal .32s ease-out }
-  /* Let the expanding circle reach the card before it tilts into place. */
-  .switching-brand .specimen.deal { animation-delay: .12s; animation-fill-mode: backwards }
   @keyframes deal { from { transform: rotate(0deg) translate(2cqw, -2cqw) } }
+
+  /* Next lifts the front sheet over the others and tucks it behind them.
+     Previous runs all three paths in reverse, pulling the rear sheet out. */
+  .deck[data-turn] { --turn-duration: .64s }
+  .deck[data-turn] .sheet {
+    animation-duration: var(--turn-duration);
+    animation-timing-function: ease-in-out;
+    animation-fill-mode: both;
+    transition: none;
+  }
+  .deck[data-turn="previous"] .sheet { animation-direction: reverse }
+  [data-turn="next"] .back, [data-turn="previous"] .specimen { animation-name: shuffle }
+  [data-turn="next"] .specimen, [data-turn="previous"] .middle { animation-name: advance }
+  [data-turn="next"] .middle, [data-turn="previous"] .back { animation-name: lift }
+  [data-turn="next"] .back .face, [data-turn="previous"] .middle .face {
+    display: grid;
+    animation: cover var(--turn-duration) both;
+  }
+  @keyframes shuffle {
+    0% { transform: var(--front); z-index: 4 }
+    48% { z-index: 4 }
+    49% { transform: translate(-5cqw, -29.5cqw) rotate(-4deg) rotateX(60deg) scale(.92); z-index: 0 }
+    100% { transform: var(--rear); z-index: 0 }
+  }
+  @keyframes advance {
+    from { transform: var(--middle) }
+    49% { transform: translate(7cqw, 9cqw) rotate(-4deg) scale(.91) }
+    to { transform: var(--front) }
+  }
+  @keyframes lift {
+    from { transform: var(--rear) }
+    49% { transform: translate(11cqw, 8cqw) rotate(-4deg) scale(.91) }
+    to { transform: var(--middle) }
+  }
+  @keyframes cover {
+    0%, 82% { opacity: 1 }
+    100% { opacity: 0 }
+  }
 
   /* Reveal a fully painted theme from the control that selected it. */
   :root.switching-brand, .switching-brand * { transition: none }
