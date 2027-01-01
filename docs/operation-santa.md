@@ -4,19 +4,19 @@
 
 ## Desktop dependency
 
-The first published version with Operation Santa is **0.6.1**. The extended color roles, floating shadow and macOS stylesheet are in the local **0.6.2-opsanta.0** preview. Install that archive through a relative file dependency and commit the app lockfile with the archive so the integrity hash pins the exact build. The preview number applies to the archive only. The release workflow still assigns the next registry version.
+Pin **style-dictionary-dlite-tokens@0.6.2** for the shared map, print, website and development icon colors, floating shadow and macOS stylesheet. Version 0.6.1 introduced the base brand.
 
-After an approved release, verify all five desktop exports in the published tarball. Set `DLITE_VERSION` to that exact release number and run these commands in the app.
+Run these commands in the app to replace the local preview with the registry package.
 
 ```sh
-npm install --save-dev --save-exact "style-dictionary-dlite-tokens@${DLITE_VERSION:?Set the verified release number}"
+npm install --save-dev --save-exact style-dictionary-dlite-tokens@0.6.2
 npm run tokens
 git diff -- apps/desktop/src/brand/generated
 npm test
 npm run build
 ```
 
-Remove the temporary archive when the app uses the registry pin. Commit the dependency, lockfile and reviewed generated files together. The release workflow assigns the version on merge, so another release can change the next available number.
+Remove the temporary archive when the app uses the registry pin. Commit the dependency, lockfile and reviewed generated files together.
 
 ## Package exports
 
