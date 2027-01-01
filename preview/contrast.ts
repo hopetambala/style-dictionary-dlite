@@ -1,3 +1,4 @@
+import { bindBrand } from './brand';
 import {
   AA_MIN,
   SURFACES,
@@ -12,6 +13,8 @@ import {
  * with rendered specimens and a pair matrix (live ratios + AA/AAA badges).
  * Uses the same pair list and math as the vitest gate.
  */
+
+bindBrand();
 
 const base: string = (import.meta as any).env?.BASE_URL ?? '/';
 const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;

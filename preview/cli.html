@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>dLite CLI — Documentation</title>
+  <meta name="description" content="Install dLite, scaffold a brand or component, compile CSS and React Native files, and run checks in CI.">
+  <link rel="icon" href="./art/mark.svg">
+  <link rel="license" href="./fonts/Newsreader-OFL.txt" title="Newsreader font license">
+  <link rel="license" href="./fonts/SourceSerif4-OFL.txt" title="Source Serif 4 font license">
+  <link rel="stylesheet" href="./site.css">
+  <link rel="stylesheet" href="./docs.css">
+  <script type="module" src="./docs.ts"></script>
+</head>
+<body>
+  <header class="masthead">
+    <a href="./" class="logo"><span class="mark" aria-hidden="true"></span>dLite</a>
+    <nav aria-label="Products">
+      <a href="./design-system.html">Design System</a>
+      <a href="./cli.html" aria-current="page">CLI</a>
+      <a href="./#mcp">MCP</a>
+    </nav>
+    <button type="button" id="search" aria-label="Search docs">
+      <svg aria-hidden="true" width="18" height="18" viewBox="0 0 20 20" stroke="currentColor" stroke-width="2" fill="none"><circle cx="8" cy="8" r="6"/><path d="m13 13 5 5"/></svg>
+      <span>Search docs</span><kbd>⌘ K</kbd>
+    </button>
+  </header>
+  <div class="layout">
+    <aside>
+      <label class="picker"><select aria-label="Site brand" id="theme"><option value="">dLite default</option></select></label>
+      <select aria-label="Jump to section" id="jump"></select>
+      <nav aria-label="On this page" id="contents"></nav>
+      <div class="resources">
+        <a href="./catalog.html">Token catalog <span class="arrow external" aria-hidden="true"></span></a>
+        <a href="./contrast.html">Contrast report <span class="arrow external" aria-hidden="true"></span></a>
+      </div>
+    </aside>
+    <main>
+      <div class="intro">
+        <p class="eyebrow">Documentation</p>
+        <h1>dLite <em>CLI</em></h1>
+        <img src="./art/cli.svg" width="88" height="80" alt="">
+        <p class="lede">Turn one brand file into CSS and typed React Native values. Check the output and catch contrast problems before you ship.</p>
+      </div>
+
+      <section id="install" data-group="Getting started">
+        <h2>Install the CLI</h2>
+        <p>Use Node.js 22 or newer and npm. In your app directory, install the package that contains both the design system and the <code>dlite-tokens</code> executable, along with its Style Dictionary peer.</p>
+        <pre><code>npm install style-dictionary-dlite-tokens "style-dictionary@^5.3.3"</code></pre>
+        <p>Check which commands your installed version supports. Version 0.5.4 added scaffolding, <code>check</code> and <code>lint</code>. If you only see <code>build</code>, update the package.</p>
+        <pre><code>npx dlite-tokens --version
+npx dlite-tokens --help
+npx dlite-tokens scaffold brand --help</code></pre>
+        <p>Use <code>-v</code> for the version or <code>-h</code> for help. Working in a dLite checkout? Run <code>npm ci</code> and <code>npm run build</code>, then replace <code>npx dlite-tokens</code> with <code>npm run dlite --</code>.</p>
+      </section>
+
+      <section id="quickstart">
+        <h2>Build your first brand</h2>
+        <p>Pick a new name to update the commands and paths throughout this guide. Copy the block into your terminal to create a light and dark theme, compile both platforms and verify the files.</p>
+        <label class="project">Brand name <input id="project" value="acme" spellcheck="false" autocapitalize="off" autocomplete="off" aria-describedby="name-tip"></label>
+        <p id="name-tip" role="status">Use lowercase letters, numbers and single hyphens. Start with a letter.</p>
+        <pre id="workflow"><code>npx dlite-tokens scaffold brand acme --out brand
+npx dlite-tokens build --brand brand/acme.tokens.json --out brand/generated
+npx dlite-tokens check --brand brand/acme.tokens.json --out brand/generated
+npx dlite-tokens lint --css brand/generated/web/acme/default/variables.css
+npx dlite-tokens lint --css brand/generated/web/acme/default/variables.dark.css</code></pre>
+        <p>Expect a matching build and two passing contrast checks with the default template. Edit <code>brand/acme.tokens.json</code> and repeat from <code>build</code> to regenerate the files. Run the scaffold step only once.</p>
+      </section>
+
+      <section id="commands" data-group="Reference">
+        <h2>Command reference</h2>
+        <p>Every command accepts <code>--help</code>. Supply required paths as flags or set them in <a href="#config">project configuration</a>. Scaffold names are always positional arguments.</p>
+        <table>
+          <thead><tr><th>Command</th><th>Required inputs</th><th>Result</th></tr></thead>
+          <tbody><!-- command rows --></tbody>
+        </table>
+      </section>
+      <!-- command guides -->
+
+      <section id="config" data-group="Project setup">
+        <h2>Configuration</h2>
+        <p>Save <code>dlite.config.json</code> in your working directory. Each key is an exact command name. Option names omit the dashes. All sections are validated, so a typo in one can stop another command.</p>
+        <pre data-file="dlite.config.json"><code>{
+  "build": {
+    "brand": "brand/acme.tokens.json",
+    "out": "brand/generated"
+  },
+  "lint": {
+    "css": "brand/generated/web/acme/default/variables.css"
+  },
+  "scaffold brand": { "out": "brand" },
+  "scaffold component": { "out": "src/components" }
+}</code></pre>
+        <p>Paths in the file resolve from its directory. Paths passed on the command line resolve from the current directory and override the file. <code>check</code> inherits <code>build</code> values, then applies its own section and finally any flags.</p>
+        <pre><code>npx dlite-tokens build
+npx dlite-tokens check
+npx dlite-tokens lint
+npx dlite-tokens lint --css brand/generated/web/acme/default/variables.dark.css</code></pre>
+        <p>Use <code>--config</code> to select a different file. If you move the file into a subdirectory, adjust its paths accordingly.</p>
+        <pre><code>npx dlite-tokens build --config ./dlite.config.json</code></pre>
+      </section>
+
+      <section id="ci">
+        <h2>Continuous integration</h2>
+        <p>If you commit generated files, verify them <strong>before</strong> rebuilding. Otherwise a fresh build would hide a stale commit. With the configuration above, run these commands in a CI step that stops on failure.</p>
+        <pre><code>npm ci
+npx dlite-tokens check
+npx dlite-tokens lint
+npx dlite-tokens lint --css brand/generated/web/acme/default/variables.dark.css</code></pre>
+        <p>If your CI generates everything from scratch, replace <code>check</code> with <code>build</code> and keep both lint commands.</p>
+      </section>
+
+      <section id="errors">
+        <h2>Exit codes &amp; errors</h2>
+        <table>
+          <thead><tr><th>Exit</th><th>Meaning</th><th>What to check</th></tr></thead>
+          <tbody>
+            <tr><td>0</td><td>Success</td><td>Look in the selected output directory.</td></tr>
+            <tr><td>1</td><td>Build, file or check failure</td><td>Read the failing path, token or contrast pair. A scaffold target may already exist.</td></tr>
+            <tr><td>2</td><td>Usage error</td><td>Check command names, arguments, flags, templates and config keys with <code>--help</code>.</td></tr>
+          </tbody>
+        </table>
+        <p>For “nothing to build”, make sure a theme has a <code>modes</code> object. For “already used by dLite”, choose a unique brand name or extend the existing brand from a new key.</p>
+      </section>
+      <a class="next" href="./design-system.html">Use your tokens in the Design System <span class="arrow" aria-hidden="true"></span></a>
+    </main>
+  </div>
+  <footer>
+    <span><a href="./">← Back to dLite</a></span>
+    <a href="https://www.npmjs.com/package/style-dictionary-dlite-tokens">npm</a>
+    <a href="https://github.com/hopetambala/style-dictionary-dlite">GitHub</a>
+  </footer>
+  <dialog aria-label="Search documentation">
+    <form method="dialog">
+      <input type="search" aria-label="Search both guides" placeholder="Search both guides…" autofocus>
+      <button>Close</button>
+    </form>
+    <div id="results"></div>
+  </dialog>
+</body>
+</html>

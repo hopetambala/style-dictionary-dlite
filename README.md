@@ -9,9 +9,11 @@
     <a href="https://github.com/hopetambala/style-dictionary-dlite/actions/workflows/pages.yml"><img src="https://github.com/hopetambala/style-dictionary-dlite/actions/workflows/pages.yml/badge.svg" alt="Preview deployment status"></a>
   </p>
   <p>
-    <strong><a href="https://hopetambala.github.io/style-dictionary-dlite/">Explore the token catalog</a></strong>
+    <strong><a href="https://hopetambala.github.io/style-dictionary-dlite/">Explore dLite</a></strong>
+    · <a href="https://hopetambala.github.io/style-dictionary-dlite/design-system.html">Design System docs</a>
+    · <a href="https://hopetambala.github.io/style-dictionary-dlite/catalog.html">Token catalog</a>
     · <a href="https://hopetambala.github.io/style-dictionary-dlite/contrast.html">Compare contrast</a>
-    · <a href="#dlite-cli">CLI guide</a>
+    · <a href="https://hopetambala.github.io/style-dictionary-dlite/cli.html">CLI docs</a>
     · <a href="https://github.com/hopetambala/style-dictionary-dlite/issues/new?labels=bug">Report a bug</a>
     · <a href="https://github.com/hopetambala/style-dictionary-dlite/issues/new?labels=enhancement">Request a feature</a>
   </p>
@@ -304,7 +306,13 @@ npm run dlite -- --help
 npm run preview
 ```
 
-Open [the local preview](http://localhost:5173/style-dictionary-dlite/) to switch brands, themes and modes. Run `npm run build` again after editing token files.
+Open [the local homepage](http://localhost:5173/style-dictionary-dlite/) to try a brand across the site. The [Design System guide](http://localhost:5173/style-dictionary-dlite/design-system.html) and [CLI reference](http://localhost:5173/style-dictionary-dlite/cli.html) share search and remember the brand for this tab. Use the [token catalog](http://localhost:5173/style-dictionary-dlite/catalog.html) to switch brands, themes and modes. Run `npm run build` again after editing token files.
+
+### Keeping CLI documentation current
+
+When adding, renaming or removing a command in `cli/src/registry.ts`, update the matching entry in `preview/commands.ts` in the same change. Each guide includes the result, an explanation and a runnable example covering its options. Vite builds the reference table and sections from these entries and the compiled registry. A mismatch fails the preview build.
+
+Run `npm run build:preview` after editing the registry. Use `npm test -- __tests__/command-guides.test.ts` to check coverage and `npm run test:browser -- guides.browser.ts` to check the rendered guides.
 
 ### Build commands
 
@@ -318,13 +326,13 @@ npx playwright install --only-shell chromium
 npm run test:browser
 ```
 
-The preview build compiles both workspaces, generates `dist/` and writes the two demo pages to `preview-dist/`. Tests cover generated files, the packed npm consumer, the CLI and the release workflow. Playwright checks both pages under the GitHub Pages base path. Install Chromium once per Playwright version.
+The preview build compiles both workspaces, generates `dist/` and writes the homepage, both documentation guides, token catalog and contrast report to `preview-dist/`. Tests cover generated files, the packed npm consumer, the CLI and the release workflow. Playwright checks all five pages under the GitHub Pages base path. Install Chromium once per Playwright version.
 
 Use `npm run clean` to remove `lib/` and `dist/`. Run `npm run test:update` only for intentional snapshot changes and review the diff. Include a regression test with bug fixes and use a Conventional Commit title for your PR.
 
 ### Releasing
 
-On `main`, Pages deploys `preview-dist/`. The release workflow checks commits since the last tag for `feat`, `fix`, `perf`, `revert` or breaking changes. A squash merge uses the PR title. Documentation-only changes wait for the next qualifying release.
+On `main`, Pages deploys `preview-dist/`. After each deployment, a read-only job verifies the public homepage and every uploaded file against the SHA-256 hashes recorded during that build. This also runs for documentation-only changes. The release workflow checks commits since the last tag for `feat`, `fix`, `perf`, `revert` or breaking changes. A squash merge uses the PR title. Documentation-only changes wait for the next qualifying release.
 
 During 0.x, `feat` bumps the patch version and `feat!` bumps the minor version. A `Release-As: x.y.z` footer can specify a higher version. The workflow updates the [changelog](https://github.com/hopetambala/style-dictionary-dlite/blob/main/CHANGELOG.md), tags the release and publishes only the root package. Keep the lockfile committed so CI uses the reviewed Style Dictionary version.
 
@@ -334,7 +342,7 @@ After npm publishes and GitHub receives the tag, the [release workflow](https://
 
 - **npm** installs `latest` in a fresh app, checks the version, tarball integrity and provenance against the release, and compares every installed file with the rebuilt package. It exercises the CLI, JavaScript API, React Native exports and a Vite app in Chromium.
 - **Compatibility** compares the previous npm version with the new one, including the Operation Santa fixture and brands extending each bundled brand. Removed paths fail verification. Added files and changed values appear in the report. Vite's content-hashed filenames may change.
-- **Pages** waits for the deployment from the same push, compares every file in `preview-dist/` with its live URL and runs the browser suite on both production pages. A separate pass loads both pages without mocking requests.
+- **Pages** waits for the deployment from the same push, compares every file in `preview-dist/` with its live URL and runs the browser suite on all five production pages. A separate pass loads them without mocking requests.
 
 Open the job summary for counts and download the `release-verification` artifact for file hashes, differences and browser screenshots. Artifacts last 30 days. Registry and CDN updates can take several minutes. If verification fails after retries, check the reported version, deployment and failing paths. **Rerun only the failed verification job** once the issue clears. The package is already public. A code fix needs a new release.
 

@@ -17,6 +17,8 @@ concurrency:
 jobs:
   build:
     runs-on: ubuntu-latest
+    outputs:
+      files: ${{ steps.manifest.outputs.files }}
     steps:
       - uses: actions/checkout@v4
 
@@ -31,6 +33,14 @@ jobs:
       - name: Build the same preview tested in PRs
         run: npm run build:preview
 
+      - name: Record the files going to Pages
+        id: manifest
+        run: |
+          node --import tsx --input-type=module >> "$GITHUB_OUTPUT" <<'NODE'
+          import { hashes } from './scripts/verify/report.ts';
+          console.log('files=' + JSON.stringify(hashes('preview-dist')));
+          NODE
+
       - name: Upload pages artifact
         uses: actions/upload-pages-artifact@v3
         with:
@@ -39,6 +49,8 @@ jobs:
   deploy:
     needs: build
     runs-on: ubuntu-latest
+    outputs:
+      url: ${{ steps.deployment.outputs.page_url }}
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
@@ -46,3 +58,30 @@ jobs:
       - name: Deploy to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v4
+
+  verify:
+    needs: [build, deploy]
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Check the public homepage and every uploaded file
+        env:
+          SITE_URL: ${{ needs.deploy.outputs.url }}
+          FILES: ${{ needs.build.outputs.files }}
+        run: |
+          node --experimental-strip-types --input-type=module <<'NODE'
+          import { verifyFiles } from './scripts/verify/checks.ts';
+          import { summary } from './scripts/verify/report.ts';
+          const site = new URL(process.env.SITE_URL);
+          if (!site.pathname.endsWith('/')) site.pathname += '/';
+          const files = JSON.parse(process.env.FILES);
+          await verifyFiles({ ...files, './': files['index.html'] }, file =>
+            fetch(new URL(file, site), { cache: 'no-store', signal: AbortSignal.timeout(15_000) }));
+          summary(`[GitHub Pages](${site}) matched the homepage and all ${Object.keys(files).length} uploaded files.`);
+          NODE

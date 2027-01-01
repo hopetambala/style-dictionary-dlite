@@ -1,0 +1,263 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>dLite Design System — Documentation</title>
+  <meta name="description" content="Use theme tokens and component classes on the web, import typed React Native values and build a custom brand.">
+  <link rel="icon" href="./art/mark.svg">
+  <link rel="license" href="./fonts/Newsreader-OFL.txt" title="Newsreader font license">
+  <link rel="license" href="./fonts/SourceSerif4-OFL.txt" title="Source Serif 4 font license">
+  <link rel="stylesheet" href="./site.css">
+  <link rel="stylesheet" href="./docs.css">
+  <script type="module" src="./docs.ts"></script>
+</head>
+<body>
+  <header class="masthead">
+    <a href="./" class="logo"><span class="mark" aria-hidden="true"></span>dLite</a>
+    <nav aria-label="Products">
+      <a href="./design-system.html" aria-current="page">Design System</a>
+      <a href="./cli.html">CLI</a>
+      <a href="./#mcp">MCP</a>
+    </nav>
+    <button type="button" id="search" aria-label="Search docs">
+      <svg aria-hidden="true" width="18" height="18" viewBox="0 0 20 20" stroke="currentColor" stroke-width="2" fill="none"><circle cx="8" cy="8" r="6"/><path d="m13 13 5 5"/></svg>
+      <span>Search docs</span><kbd>⌘ K</kbd>
+    </button>
+  </header>
+  <div class="layout">
+    <aside>
+      <label class="picker"><select aria-label="Site brand" id="theme"><option value="">dLite default</option></select></label>
+      <select aria-label="Jump to section" id="jump"></select>
+      <nav aria-label="On this page" id="contents"></nav>
+      <div class="resources">
+        <a href="./catalog.html">Token catalog <span class="arrow external" aria-hidden="true"></span></a>
+        <a href="./contrast.html">Contrast report <span class="arrow external" aria-hidden="true"></span></a>
+      </div>
+    </aside>
+    <main>
+      <div class="intro">
+        <p class="eyebrow">Documentation</p>
+        <h1>Design <em>System</em></h1>
+        <img src="./art/system.svg" width="88" height="80" alt="">
+        <p class="lede">Keep the same token names across brands. Change the theme to give your components a new palette, typeface and shape.</p>
+      </div>
+      <section id="preview" data-group="Getting started">
+        <h2>Try a token</h2>
+        <p>Change the site brand or switch the sample to dark mode. Watch how the value of <code>--tk-dlite-semantic-color-action-primary</code> changes while its name stays the same.</p>
+        <div class="demo">
+          <div class="demo-bar">
+            <span id="demo-title"></span>
+            <div role="group" aria-label="Sample mode">
+              <button aria-pressed="true">Light</button>
+              <button aria-pressed="false">Dark</button>
+            </div>
+          </div>
+          <div class="sample">
+            <div><strong>Primary action</strong><output id="value"></output></div>
+            <button class="cl-dlite-btn cl-dlite-btn-primary" id="sample-copy">Copy token</button>
+          </div>
+        </div>
+        <p>The default examples use Puente. Open the <a href="./catalog.html" data-catalog>token catalog</a> to compare the full palette, spacing, type scale, corners and shadows.</p>
+      </section>
+      <section id="install">
+        <h2>Installation</h2>
+        <p>Run this in your app with Node.js 22 or newer. The npm package ships compiled themes, a JavaScript compiler and the <a href="./cli.html">dLite CLI</a>. You can use a bundled theme immediately.</p>
+        <pre><code>npm install style-dictionary-dlite-tokens "style-dictionary@^5.3.3"</code></pre>
+        <p>Choose <a href="#web">web</a> for CSS or <a href="#react-native">React Native</a> for typed JavaScript. To start with your own identity, <a href="./cli.html#quickstart">scaffold a brand</a>.</p>
+      </section>
+      <section id="tokens">
+        <h2>How tokens resolve</h2>
+        <p>A primitive holds a raw value. A semantic token assigns it a job. For example, a brand can point its primary action at a blue palette step today and an orange one tomorrow. Your button still reads <code>action-primary</code>.</p>
+        <table>
+          <thead><tr><th>Layer</th><th>Example</th><th>Purpose</th></tr></thead>
+          <tbody>
+            <tr><td>Primitive</td><td><code>primitive.color.blue.600</code></td><td>One palette value</td></tr>
+            <tr><td>Semantic</td><td><code>color.action-primary</code></td><td>The main action</td></tr>
+            <tr><td>Global</td><td><code>{global}</code></td><td>Shared defaults for new brands</td></tr>
+            <tr><td>Brand</td><td><code>puente/default</code></td><td>Overrides for a theme and mode</td></tr>
+          </tbody>
+        </table>
+        <p>Style Dictionary resolves references at build time. The CSS name uses kebab case and the native property uses camel case. Dimensions such as <code>spacing-400</code> become <code>1rem</code> on the web and <code>16</code> in React Native.</p>
+      </section>
+      <section id="web" data-group="Platforms">
+        <h2>Web</h2>
+        <p>In a bundler that accepts CSS imports, load the variables for one mode and then the layers your app needs. Switch the sample above to update these imports.</p>
+        <pre data-file="src/main.js"><code data-example>import 'style-dictionary-dlite-tokens/web/puente/default/variables.css';
+import 'style-dictionary-dlite-tokens/web/puente/default/reset.css';
+import 'style-dictionary-dlite-tokens/web/puente/default/components.css';</code></pre>
+        <pre data-file="HTML"><code>&lt;button type="button" class="cl-dlite-btn cl-dlite-btn-primary"&gt;
+  Save changes
+&lt;/button&gt;</code></pre>
+        <h3>Choose your CSS layers</h3>
+        <table>
+          <thead><tr><th>File</th><th>Use it for</th></tr></thead>
+          <tbody>
+            <tr><td><code>variables.css</code></td><td>Light mode custom properties. Replace with <code>variables.dark.css</code> for dark mode.</td></tr>
+            <tr><td><code>reset.css</code></td><td>Global element styles and bundled font faces</td></tr>
+            <tr><td><code>utilities.css</code></td><td>Layout helpers like <code>.cl-dlite-flex</code></td></tr>
+            <tr><td><code>primitives.css</code></td><td>Single values like <code>.cl-dlite-prim-font-bold</code></td></tr>
+            <tr><td><code>semantics.css</code></td><td>Role-based classes like <code>.cl-dlite-sem-p-400</code></td></tr>
+            <tr><td><code>components.css</code></td><td>Buttons, inputs, badges, cards, tables and toggles</td></tr>
+          </tbody>
+        </table>
+        <p>To skip the global reset, import <code>fonts/fonts.css</code> from the same theme. Check which faces it includes. For example, Puente bundles Plus Jakarta Sans. Supply Source Serif 4 for its body text and Source Code Pro for code.</p>
+      </section>
+      <section id="components">
+        <h2>Style a component</h2>
+        <p>Use a semantic variable when a value depends on the theme. This order summary picks up its background, text, spacing and radius from the active stylesheet.</p>
+        <pre data-file="order-card.css"><code>.order-card {
+  background: var(--tk-dlite-semantic-color-surface-base);
+  color: var(--tk-dlite-semantic-color-text-primary);
+  padding: var(--tk-dlite-semantic-spacing-400);
+  border-radius: var(--tk-dlite-semantic-border-radius-lg);
+}</code></pre>
+        <p>Generate the matching HTML and CSS with the <a href="./cli.html#scaffold-component">component scaffold</a>. Add your own markup and event handlers. Component classes supply styling only.</p>
+        <pre><code>npx dlite-tokens scaffold component order-card --out src/components</code></pre>
+      </section>
+      <section id="react-native">
+        <h2>React Native</h2>
+        <p>Each theme exports <code>light</code>, <code>dark</code> and a <code>tokens</code> object containing both. Follow the device color scheme and fall back to light if the OS returns no preference.</p>
+        <pre data-file="OrderSummary.tsx"><code data-example>import { Text, useColorScheme, View } from 'react-native';
+import { tokens } from 'style-dictionary-dlite-tokens/rn/puente/default';
+
+export function OrderSummary() {
+  const mode = useColorScheme() === 'dark' ? 'dark' : 'light';
+  const t = tokens[mode];
+
+  return (
+    &lt;View style={{
+      backgroundColor: t.tkDliteSemanticColorSurfaceBase,
+      padding: t.tkDliteSemanticSpacing400,
+    }}&gt;
+      &lt;Text style={{ color: t.tkDliteSemanticColorTextPrimary }}&gt;
+        Your order
+      &lt;/Text&gt;
+    &lt;/View&gt;
+  );
+}</code></pre>
+        <p>For a single mode, import its named export directly. The package provides TypeScript declarations for each path. Register the font files in your app before using the font family names.</p>
+        <pre data-file="JavaScript"><code data-example>import { dark } from 'style-dictionary-dlite-tokens/rn/puente/default/dark';
+
+const text = dark.tkDliteSemanticColorTextPrimary;</code></pre>
+      </section>
+      <section id="themes" data-group="Customization">
+        <h2>Brands, themes &amp; modes</h2>
+        <p>Altadena Bagel Co, Kooky, Puente, Sneaks and Survivor each have a default theme. Survivor also ships <code>survivor/jungle</code> and <code>survivor/winter-holiday</code>. Every theme includes light and dark modes.</p>
+        <p>Read the manifest to build your own picker. The <code>brands</code> array has one entry per theme. Use <code>label</code> for display and <code>path</code> to select the files.</p>
+        <pre data-file="themes.mjs"><code>import catalog from 'style-dictionary-dlite-tokens/web/manifest.json'
+  with { type: 'json' };
+
+export const themes = catalog.brands.map(({ path, label }) =&gt; ({
+  label,
+  light: path + '/variables.css',
+  dark: path + '/variables.dark.css',
+}));</code></pre>
+        <p>For runtime switching on the web, serve the package’s <code>web/</code> tree from a public directory. Use the same link for both modes because both stylesheets set properties on <code>:root</code>. When changing brands, switch the font and component layers too.</p>
+        <pre data-file="HTML"><code data-example>&lt;link id="variables" rel="stylesheet" href="/web/puente/default/variables.css"&gt;</code></pre>
+        <pre data-file="JavaScript"><code>import { themes } from './themes.mjs';
+
+function setTheme(theme, mode) {
+  document.querySelector('#variables').href = '/web/' + theme[mode];
+}
+
+setTheme(themes.find(t =&gt; t.label === 'Survivor Jungle'), 'dark');</code></pre>
+      </section>
+      <section id="custom-brand">
+        <h2>Customize a brand</h2>
+        <p>Use the CLI to <a href="./cli.html#scaffold-brand">create a brand</a> or save the complete example below. <code>$extends</code> accepts <code>{global}</code> or a bundled brand such as <code>{puente}</code>. Give your new brand a unique name.</p>
+        <pre data-file="brand/acme.tokens.json"><code>{
+  "acme": {
+    "$extends": "{global}",
+    "themes": {
+      "default": {
+        "modes": {
+          "light": {
+            "color": {
+              "$type": "color",
+              "action-primary": {
+                "$value": "{primitive.color.blue.700}",
+                "$extensions": {
+                  "mode": { "dark": "{primitive.color.blue.300}" }
+                }
+              }
+            }
+          },
+          "dark": {}
+        }
+      }
+    }
+  }
+}</code></pre>
+        <p>The light override selects blue 700. The inline mode extension picks blue 300 for dark. An explicit override inside <code>modes.dark</code> wins over the inline value. Add a sibling of <code>default</code> under <code>themes</code> for another variation.</p>
+        <pre><code>npx dlite-tokens build --brand brand/acme.tokens.json --out brand/generated</code></pre>
+        <p>Use the <a href="./cli.html#build">generated files</a> directly from your project. Check the foreground against both new button colors with <a href="./cli.html#lint">lint</a>.</p>
+      </section>
+      <section id="api">
+        <h2>JavaScript API</h2>
+        <p>Run the same build in a Node.js module when you need to integrate with a build script. Paths resolve from the working directory. Set <code>quiet</code> to suppress progress output.</p>
+        <pre data-file="build-brand.mjs"><code>import { buildBrand } from 'style-dictionary-dlite-tokens';
+
+const { brands, outDir } = await buildBrand({
+  brandFile: './brand/acme.tokens.json',
+  outDir: './brand/generated',
+  quiet: true,
+});
+
+console.log(brands, outDir);</code></pre>
+        <pre><code>node build-brand.mjs</code></pre>
+        <p>The result lists the top-level brands and the absolute output path. Existing generated files are replaced. Custom builds omit fonts and leave the bundled manifest unchanged.</p>
+      </section>
+      <section id="accessibility" data-group="Patterns">
+        <h2>Accessibility</h2>
+        <p>Keep control boundaries distinct from decorative dividers. Use <code>color-border-control</code> for inputs and <code>color-border</code> for separators. Pair focus ring tokens with visible keyboard focus.</p>
+        <pre data-file="CSS"><code>button {
+  min-height: var(--tk-dlite-semantic-sizing-target-comfortable);
+}
+
+button:focus-visible {
+  outline: var(--tk-dlite-semantic-focus-ring-width) solid
+    var(--tk-dlite-semantic-color-focus-ring);
+  outline-offset: var(--tk-dlite-semantic-focus-ring-offset);
+}</code></pre>
+        <p>dLite checks text pairs at 4.5:1 and non-text pairs at 3:1. Check each theme and mode in the <a href="./contrast.html">contrast report</a>. Some bundled pairs fall below these thresholds. Test the combinations you use in context.</p>
+      </section>
+      <section id="layout">
+        <h2>Layout &amp; motion</h2>
+        <p>Use <code>web/breakpoints.json</code> in JavaScript or process <code>web/custom-media.css</code> with a custom media plugin. The <code>sm</code>, <code>md</code>, <code>lg</code> and <code>xl</code> breakpoints start at 640, 768, 1024 and 1280 pixels. A down query ends 0.02 pixels below its breakpoint.</p>
+        <pre data-file="CSS"><code>@import 'style-dictionary-dlite-tokens/web/custom-media.css';
+
+@media (--tk-dlite-bp-md-up) {
+  .orders {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: var(--tk-dlite-semantic-spacing-400);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .order-card {
+    transition: background-color
+      var(--tk-dlite-semantic-motion-duration-quick)
+      var(--tk-dlite-semantic-motion-easing-standard);
+  }
+}</code></pre>
+        <p>The quick duration is <code>0.15s</code> in CSS and <code>150</code> milliseconds in the native property <code>tkDliteSemanticMotionDurationQuick</code>.</p>
+      </section>
+      <a class="next" href="./cli.html">Build a custom brand with the CLI <span class="arrow" aria-hidden="true"></span></a>
+    </main>
+  </div>
+  <footer>
+    <span><a href="./">← Back to dLite</a></span>
+    <a href="https://www.npmjs.com/package/style-dictionary-dlite-tokens">npm</a>
+    <a href="https://github.com/hopetambala/style-dictionary-dlite">GitHub</a>
+  </footer>
+  <dialog aria-label="Search documentation">
+    <form method="dialog">
+      <input type="search" aria-label="Search both guides" placeholder="Search both guides…" autofocus>
+      <button>Close</button>
+    </form>
+    <div id="results"></div>
+  </dialog>
+</body>
+</html>

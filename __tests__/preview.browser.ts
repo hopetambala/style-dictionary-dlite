@@ -7,7 +7,7 @@ const { brands }: { brands: { path: string; label: string }[] } =
 test.beforeEach(async ({ page }) => {
   // Exercise the bundled assets without depending on Google Fonts in CI.
   await page.route('https://fonts.googleapis.com/**', route => route.fulfill({ contentType: 'text/css', body: '' }));
-  await page.goto('./');
+  await page.goto('./catalog.html');
   await expect(page.locator('#brand-signature .chip')).toBeVisible();
 });
 

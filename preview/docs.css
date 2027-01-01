@@ -1,0 +1,187 @@
+:root { --code-bg: #20201e; --round: min(var(--radius), 12px) }
+.masthead a[aria-current] { color: var(--accent) }
+#search, .code-bar, .demo-bar, .sample, .next, dialog form, #results a, .resources a {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+#search {
+  border: 1px solid var(--line);
+  font-size: .9em;
+  padding: 8px 12px;
+  border-radius: var(--round);
+}
+#search:hover { border-color: var(--accent) }
+kbd { font: .8rem var(--mono); color: var(--muted) }
+.layout {
+  display: grid;
+  grid-template-columns: clamp(200px, 20vw, 270px) minmax(0, 800px);
+  gap: clamp(36px, 6.4vw, 105px);
+  padding: clamp(32px, 4.1vw, 66px) 0;
+  align-items: start;
+  border-bottom: 1px solid;
+}
+aside {
+  position: sticky;
+  top: 24px;
+  max-height: calc(100dvh - 48px);
+  overflow-y: auto;
+  scrollbar-width: thin;
+  padding: 4px clamp(14px, 2.45vw, 42px) 4px 4px;
+  margin: -4px;
+  border-right: 1px solid var(--line);
+}
+select, input { font: inherit; color: inherit; background: transparent; min-width: 0 }
+select, .project input {
+  border: 1px solid var(--line);
+  padding: 10px;
+  border-radius: var(--round);
+  font-size: .9rem;
+  width: 100%;
+}
+select {
+  appearance: none; cursor: pointer; font-weight: 700;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='9' viewBox='0 0 14 9'%3E%3Cpath d='m2 2 5 5 5-5' stroke='%23191915' stroke-width='1.8' fill='none'/%3E%3C/svg%3E") no-repeat right 10px center;
+  padding-right: 28px;
+}
+select:focus-visible, input:focus-visible, aside a:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px }
+.picker { position: relative; display: block }
+.picker::before {
+  position: absolute; content: ''; left: 13px; top: calc(50% - 6px);
+  height: 12px; width: 12px; border-radius: 50%;
+  background: var(--primary, var(--accent)); pointer-events: none;
+}
+#theme { padding-left: 34px }
+#contents { display: block; font-size: .935rem }
+#jump { display: none }
+#contents strong {
+  display: block;
+  font: 700 .72rem/1.4 var(--mono);
+  letter-spacing: .07em;
+  text-transform: uppercase;
+  margin: 26px 0 8px;
+}
+#contents a {
+  display: block; padding: 6px 10px;
+  color: var(--muted); border-radius: var(--round);
+}
+#contents a:hover, .resources a:hover { color: var(--accent) }
+#contents [aria-current] { background: var(--tint); color: var(--accent); font-weight: 700 }
+.resources { border-top: 1px solid var(--line); margin-top: 22px; padding-top: 13px }
+.resources a { font-size: .9rem; font-weight: 700; padding: 6px 0 }
+.resources .arrow, .next .arrow { color: var(--accent) }
+.intro { position: relative; padding-bottom: 35px }
+.intro img { position: absolute; top: 20px; right: 0; width: 13%; max-width: 102px }
+.intro h1 {
+  font-size: clamp(3rem, 5.55vw, 5.25rem);
+  margin: .42em 0 .17em;
+  max-width: 85%;
+}
+[data-brand] .intro h1 { font-size: clamp(2.4rem, 4.65vw, 4.4rem); margin-bottom: .34em }
+.intro .lede { max-width: 37em; margin: 0; padding: 0 }
+main { line-height: 1.65; overflow-wrap: anywhere; font-size: 1.04rem }
+main section { border-top: 1px solid var(--line); padding-block: 34px 40px; scroll-margin-top: 12px }
+main section:first-of-type { border-color: var(--ink) }
+main section > * + :not(pre) { margin: 16px 0 0 }
+main section h3 { margin-top: 24px; font-size: 1.18rem; letter-spacing: -.03em }
+main section a { color: var(--accent); font-weight: 700; text-decoration: underline; text-underline-offset: 3px }
+main section a:hover { color: var(--ink) }
+main section[data-command] h2 { font: 700 1.65rem var(--mono); letter-spacing: -.05em; text-transform: none }
+ul { padding-left: 1.3rem }
+li + li { margin-top: .6em }
+li::marker { color: var(--accent) }
+code { font: .89em/1.5 var(--mono); letter-spacing: -.015em }
+:not(pre) > code {
+  border-radius: 4px; background: var(--tint); color: var(--ink);
+  padding: .12em .3em; box-decoration-break: clone;
+}
+.code-bar {
+  font: 700 .76rem/1.3 var(--mono); letter-spacing: .02em;
+  color: #e3e0d8; background: var(--code-bg);
+  border-radius: var(--round) var(--round) 0 0; border-bottom: 1px solid #ffffff30;
+  padding: 6px 10px 6px 20px;
+}
+.code-bar button {
+  display: flex; align-items: center; gap: 6px;
+  font: 700 .8rem/1 Inter, sans-serif; border-radius: 5px; padding: 10px;
+}
+.code-bar button::before {
+  content: ''; border: 1px solid; border-radius: 2px; width: 8px; height: 10px;
+  box-shadow: -3px 3px 0 -1px var(--code-bg), -3px 3px; margin: -2px 3px 0 0;
+}
+.code-bar button:hover { background: #ffffff26 }
+.code-bar button:focus-visible { outline: 2px solid white; outline-offset: 0 }
+pre {
+  margin: 0; padding: 17px 20px; background: var(--code-bg); color: #fffdf6;
+  border-radius: 0 0 var(--round) var(--round); white-space: pre-wrap; tab-size: 2;
+  line-height: 1.5;
+}
+pre code { font-size: .885rem }
+table { border-collapse: collapse; width: 100%; text-align: left; font-size: .94rem }
+th, td { padding: 10px 14px; border-bottom: 1px solid var(--line); vertical-align: top }
+th { background: var(--tint) }
+.project { display: flex; align-items: center; gap: 20px; font-weight: 700 }
+.project input { width: min(250px, 55%); font-family: var(--mono); font-weight: 400 }
+#name-tip { font-size: .88rem; margin-top: 6px; color: var(--muted) }
+.project:has([aria-invalid=true]) + #name-tip { color: #ac2216 }
+.demo { border: 1px solid var(--line); border-radius: var(--round); overflow: hidden }
+.demo-bar { background: var(--tint); font-size: .9rem; padding: 10px 18px; font-weight: 700 }
+.demo-bar div { display: flex; border-radius: var(--round); padding: 3px; background: var(--paper) }
+.demo-bar button { font-size: .825rem; padding: 6px 12px; border-radius: var(--round) }
+.demo-bar button[aria-pressed=true] { background: var(--ink); color: var(--paper) }
+.sample {
+  padding: 26px 20px; background: var(--tk-dlite-semantic-color-surface-base);
+  color: var(--tk-dlite-semantic-color-text-primary);
+  font: 1.2rem var(--tk-dlite-semantic-typography-font-heading, Inter), sans-serif;
+}
+.sample button { font: 700 1rem var(--tk-dlite-semantic-typography-font-heading, Inter), sans-serif }
+.sample output { display: flex; gap: 7px; font: .95rem var(--mono); margin-top: 8px }
+.sample output::before { content: ''; width: 16px; height: 16px; background: var(--tk-dlite-semantic-color-action-primary); border-radius: 50% }
+.next { border-top: 1px solid; font-size: 1.15rem; font-weight: 700; padding-top: 24px }
+.next:hover { color: var(--accent) }
+dialog {
+  width: min(90vw, 610px); border: 1px solid; border-radius: 15px;
+  background: var(--ground, var(--paper)); color: var(--ink); padding: 0;
+  box-shadow: 0 25px 90px #0003;
+}
+dialog::backdrop { background: #18171570 }
+dialog form { padding: 16px 22px; border-bottom: 1px solid var(--line) }
+dialog input { flex: 1; border: none; font-size: 1.15rem; padding: 8px 4px }
+dialog button { font-size: .9rem; font-weight: 700 }
+#results { height: min(52dvh, 460px); overflow: auto; padding: 12px }
+#results a { padding: 12px 14px; border-radius: 7px; font-weight: 700 }
+#results small { font-weight: 400 }
+#results a:is(:focus, :hover) { background: var(--tint); color: var(--accent) }
+@media (max-width: 940px) {
+  kbd { display: none }
+  .intro img { top: 10px }
+  .intro .eyebrow { justify-content: start }
+  .intro .eyebrow::before { display: block }
+}
+@media (max-width: 780px) {
+  .layout { display: block; padding-top: 0 }
+  aside {
+    max-height: none; display: flex; gap: 10px; margin: 0; padding: 12px 3px;
+    top: 0; border: 0; border-bottom: 1px solid var(--line); z-index: 1;
+    background: var(--ground, var(--paper)); overflow: visible;
+  }
+  #contents, .resources, #search span { display: none }
+  #search { border: none; padding: 4px }
+  #jump { display: block }
+  #jump, .picker { flex: 1 1 50%; min-width: 0 }
+  select { font-size: .825rem; padding: 9px 24px 9px 6px; background-position: right 6px center }
+  .intro { padding-top: 34px; padding-bottom: 24px }
+  .intro img { top: 40px }
+  .intro h1 { font-size: min(11.4vw, 4.5rem) }
+  [data-brand] .intro h1 { font-size: min(9.1vw, 4.1rem) }
+  main section { padding: 28px 0; scroll-margin-top: 70px }
+  main { font-size: 1rem }
+  .code-bar, pre { padding-inline: 12px }
+  pre code { font-size: .8rem }
+  table { font-size: .82rem }
+  td, th { padding: 9px 7px }
+  .sample { padding: 20px 14px; font-size: 1rem }
+  .demo-bar { padding: 8px 12px; font-size: .8rem }
+  .sample button, .demo-bar button { font-size: .8rem; padding: 7px 10px }
+}

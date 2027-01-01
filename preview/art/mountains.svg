@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 220 234" stroke="#191915" stroke-width="3.8" stroke-linejoin="round" stroke-linecap="round" fill="#fffbed">
+  <defs>
+    <pattern id="dots" width="4" height="4" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1.15" fill="#191915" stroke="none"/></pattern>
+    <path id="pine" d="M0 0 14 33h-7l13 23h-9l15 23H4v14h-8V79h-22l15-23h-9l13-23h-7Z"/>
+  </defs>
+  <circle cx="114" cy="92" r="60" fill="#ff8b42"/>
+  <path d="M55 90a59 59 0 0 0 118 0" fill="url(#dots)" stroke="none"/>
+  <path d="m35 158 61-98 66 105-43 21Z"/>
+  <path d="m63 113 21-14 12 10 11-23 12 17-22-40Z"/>
+  <path d="m96 109 11-23 53 80-33-6Z" fill="url(#dots)"/>
+  <path d="m70 175 72-78 50 77-71 10Z"/>
+  <path d="m117 124 16-3 6 8 8-12 14 10-19-30Z"/>
+  <path d="m140 129 8-12 38 58-33 2Z" fill="url(#dots)"/>
+  <path d="M20 186q48-46 113-5 31-24 67-9L107 207Z" fill="#191915"/>
+  <use href="#pine" transform="translate(36 88)" fill="#191915"/>
+  <use href="#pine" transform="translate(65 119) scale(.72)"/>
+  <use href="#pine" transform="translate(181 103) scale(.95)" fill="#191915"/>
+  <path d="m31 193 62 5m93-7-83 17m60-4-41 8m-60-4 17 2M112 61q8-1 13 7 3-8 12-8m-1-17q8-1 13 6 3-8 11-8" fill="none"/>
+  <path d="M32 38q2 14 12 16-10 2-12 16-1-14-11-16 10-2 11-16Zm161 14q2 10 9 11-7 1-9 11-1-10-8-11 7-1 8-11Z" fill="#191915" stroke-width="1.4"/>
+</svg>
