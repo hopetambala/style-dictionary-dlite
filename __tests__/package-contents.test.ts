@@ -96,6 +96,7 @@ describe('npm pack contents', () => {
   test.each([
     'operation-santa/default/variables.css',
     'operation-santa/default/variables.dark.css',
+    'operation-santa/default/macos.css',
     'custom-media.css',
     'breakpoints.json',
   ])('desktop can resolve the exact packaged web/%s bytes', file => {

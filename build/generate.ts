@@ -1,6 +1,7 @@
 import StyleDictionary from 'style-dictionary';
 import fs from 'node:fs';
 import path from 'node:path';
+import type { MacOSOverlay } from './formats/css-macos.ts';
 import type { TokenTree } from './types.ts';
 import { resolveExtends, extractTokens, discoverThemes } from './tokens.ts';
 import './transforms/index.ts';
@@ -33,11 +34,12 @@ export async function buildWeb(resolved: TokenTree, brandNames: string[], distDi
 
       const tokens = extractTokens(resolved, brandName, theme, mode, primitives);
 
+      const macos = (tokens.$extensions as TokenTree | undefined)?.['org.dlite.macos'] as MacOSOverlay | undefined;
       const sd = new StyleDictionary({
         tokens,
         usesDtcg: true,
         log: { verbosity: quiet ? 'silent' : 'default' },
-        platforms: webPlatform(brandName, theme, mode, distDir),
+        platforms: webPlatform(brandName, theme, mode, distDir, macos),
       } as any);
 
       await sd.buildAllPlatforms();

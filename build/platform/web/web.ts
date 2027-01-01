@@ -1,7 +1,8 @@
+import type { MacOSOverlay } from '../../formats/css-macos.ts';
 import { PACKAGED_FONT_BRANDS } from '../../fonts.ts';
 
 /** @param distDir absolute output root; files land under `<distDir>/web/`. */
-export function webPlatform(brandName: string, theme: string, mode: string, distDir: string) {
+export function webPlatform(brandName: string, theme: string, mode: string, distDir: string, macos?: MacOSOverlay) {
   // Opt in only the themes whose component colors have been audited together.
   const semanticControls = ['kooky', 'sneaks', 'survivor', 'operation-santa'].includes(brandName);
   return {
@@ -16,6 +17,7 @@ export function webPlatform(brandName: string, theme: string, mode: string, dist
         },
         ...(mode === 'light'
           ? [
+              ...(macos ? [{ destination: 'macos.css', format: 'css/macos', options: { macos } }] : []),
               {
                 destination: 'reset.css',
                 format: 'css/reset',

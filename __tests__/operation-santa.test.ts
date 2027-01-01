@@ -1,5 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { expect, test } from 'vitest';
+import { nativeTokenName } from '../build/names.ts';
 import { AA_MIN, contrastRatio, semanticColors } from '../build/a11y/contrast.ts';
 
 // Frozen four-file baseline from operation-santa v0.4.26 (the old external
@@ -20,7 +21,8 @@ for (const file of ['variables.css', 'variables.dark.css']) {
     const previous = baseline('opsanta/default/' + file);
     const next = current('operation-santa/default/' + file);
     const dark = file === 'variables.dark.css';
-    expect(declarations(next)).toEqual({
+    // Keep every historical declaration covered while allowing new roles.
+    expect(declarations(next)).toMatchObject({
       ...declarations(previous),
       'semantic-color-text-on-feedback': dark ? '#1a1917' : '#ffffff',
       ...(dark && {
@@ -32,6 +34,16 @@ for (const file of ['variables.css', 'variables.dark.css']) {
     });
   });
 
+  test(`Operation Santa ${file} matches the native color exports including alpha`, async () => {
+    const mode = file === 'variables.dark.css' ? 'dark' : 'light';
+    const { tokens } = await import('../dist/rn/operation-santa/default/index.js');
+    const native: Record<string, unknown> = tokens[mode];
+    const colors = semanticColors(current('operation-santa/default/' + file));
+    for (const [name, value] of Object.entries(colors)) {
+      expect(native[nativeTokenName('tk-dlite-semantic-color-' + name)], name).toBe(value);
+    }
+  });
+
   test(`Operation Santa ${file} keeps app-specific text readable`, () => {
     const colors = semanticColors(current('operation-santa/default/' + file));
     const check = (fg: string, bg: string) => {
@@ -41,6 +53,10 @@ for (const file of ['variables.css', 'variables.dark.css']) {
     check('letter-ink', 'letter-paper');
     check('map-pin', 'map-ground');
     check('map-pin', 'map-street');
+    check('street-text', 'street-land');
+    check('street-text', 'street-road');
+    check('print-green', 'print-table-fill');
+    for (const kind of ['standard', 'short', 'special', 'north-pole']) check('marker-paper', 'assignment-' + kind);
     for (let route = 1; route <= 10; route++) check('text-on-primary', 'route-' + route);
   });
 
@@ -61,3 +77,26 @@ for (const file of ['variables.css', 'variables.dark.css']) {
     }
   });
 }
+
+test('street layers adapt to the screen while marker, icon and printed colors stay fixed', () => {
+  const light = semanticColors(current('operation-santa/default/variables.css'));
+  const dark = semanticColors(current('operation-santa/default/variables.dark.css'));
+  const layers = ['land', 'road', 'park', 'campus', 'freeway', 'edge', 'text', 'water'];
+  expect(layers.map(name => light['street-' + name])).toEqual([
+    '#efeee9', '#ffffff', '#bbe7ce', '#f6ead4', '#95aac8', '#d2dadd', '#445463', '#8ed1ee',
+  ]);
+  expect(layers.map(name => dark['street-' + name])).toEqual([
+    '#252a31', '#424951', '#203f33', '#3a3326', '#647790', '#303740', '#e6edf5', '#365871',
+  ]);
+  for (const role of ['rim', 'ink', 'highlight', 'link']) {
+    expect(dark['route-' + role]).not.toBe(light['route-' + role]);
+  }
+  for (const [name, value] of Object.entries(light)) {
+    if (/^(print|assignment|dev-icon|marker|site)-/.test(name)) expect(dark[name], name).toBe(value);
+  }
+  expect(light).toMatchObject({
+    'assignment-standard': '#204a87', 'assignment-short': '#8f4310', 'assignment-special': '#67389b',
+    'assignment-north-pole': '#93293f', 'print-green': '#214c3e', 'print-table-fill': '#e9eee6',
+    'assignment-shadow': '#00000055', 'site-cursor': '#191a19', 'site-action-highlight': '#ffffff33',
+  });
+});
