@@ -96,3 +96,28 @@ test('guides only reference known commands and valid sections', async ({ page })
     if (pages.includes(link.split('#')[0])) expect(targets.has(link), link).toBe(true);
   }
 });
+
+test('CLI guide shows MCP release, copyable hosted setup and local permissions', async ({ page }) => {
+  const url = 'https://dlite-mcp.vercel.app/mcp';
+  await page.setViewportSize({ width: 375, height: 812 });
+  await page.goto('./cli.html');
+  const install = page.locator('#install');
+  await expect(install).toContainText('0.5.5');
+  await expect(install).toContainText('style-dictionary-dlite-tokens@latest');
+  await install.getByRole('link', { name: 'hosted MCP setup' }).click();
+  await expect(page).toHaveURL(/cli\.html#mcp$/);
+  const setup = page.locator('#mcp');
+  await expect(setup.locator('pre code').first()).toHaveText(url);
+  await page.context().grantPermissions(['clipboard-write', 'clipboard-read']);
+  await setup.getByRole('button', { name: 'Copy' }).first().click();
+  expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(url);
+  await expect(setup.getByRole('link', { name: 'Claude.ai connectors' })).toHaveAttribute('href', 'https://claude.ai/settings/connectors');
+  for (const phrase of ['No sign-in', 'Streamable HTTP', 'codex mcp add dlite --url ' + url,
+    'claude mcp add --transport http dlite ' + url, 'dlite_list_themes', 'dlite_find_tokens', 'dlite_contrast']) {
+    await expect(setup).toContainText(phrase);
+  }
+  const cursor = await setup.locator('pre[data-file=".cursor/mcp.json"] code').innerText();
+  expect(JSON.parse(cursor)).toEqual({ mcpServers: { dlite: { type: 'http', url } } });
+  await expect(page.locator('#local-mcp')).toContainText('--allow-write');
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(375);
+});

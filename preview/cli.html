@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>dLite CLI — Documentation</title>
-  <meta name="description" content="Install dLite, scaffold a brand or component, compile CSS and React Native files, and run checks in CI.">
+  <meta name="description" content="Install the dLite CLI, build and check design tokens, or connect Claude.ai, Codex and Cursor to the hosted MCP catalog.">
   <link rel="icon" href="./art/mark.svg">
   <link rel="license" href="./fonts/Newsreader-OFL.txt" title="Newsreader font license">
   <link rel="license" href="./fonts/SourceSerif4-OFL.txt" title="Source Serif 4 font license">
@@ -40,17 +40,18 @@
         <p class="eyebrow">Documentation</p>
         <h1>dLite <em>CLI</em></h1>
         <img src="./art/cli.svg" width="88" height="80" alt="">
-        <p class="lede">Turn one brand file into CSS and typed React Native values. Check the output and catch contrast problems before you ship.</p>
+        <p class="lede">Build CSS and React Native tokens from one brand file. Check contrast in your terminal or look up tokens from your assistant.</p>
       </div>
 
       <section id="install" data-group="Getting started">
         <h2>Install the CLI</h2>
-        <p>Use Node.js 22 or newer and npm. In your app directory, install the package that contains both the design system and the <code>dlite-tokens</code> executable, along with its Style Dictionary peer.</p>
-        <pre><code>npm install style-dictionary-dlite-tokens "style-dictionary@^5.3.3"</code></pre>
-        <p>Check which commands your installed version supports. Version 0.5.4 added scaffolding, <code>check</code> and <code>lint</code>. If you only see <code>build</code>, update the package.</p>
+        <p><a href="https://www.npmjs.com/package/style-dictionary-dlite-tokens/v/0.5.5">dLite 0.5.5</a> adds theme discovery, token search, contrast reports and the MCP server. To use the catalog without installing anything, skip to <a href="#mcp">hosted MCP setup</a>.</p>
+        <p>Use Node.js 22.12 or newer and npm. Run this in your app directory to install or update the CLI and its Style Dictionary peer.</p>
+        <pre><code>npm install style-dictionary-dlite-tokens@latest "style-dictionary@^5.3.3"</code></pre>
+        <p>Check your installed version and list the bundled themes. If your version is older than <code>0.5.5</code>, run the update above first.</p>
         <pre><code>npx dlite-tokens --version
-npx dlite-tokens --help
-npx dlite-tokens scaffold brand --help</code></pre>
+npx dlite-tokens list themes
+npx dlite-tokens mcp --help</code></pre>
         <p>Use <code>-v</code> for the version or <code>-h</code> for help. Working in a dLite checkout? Run <code>npm ci</code> and <code>npm run build</code>, then replace <code>npx dlite-tokens</code> with <code>npm run dlite --</code>.</p>
       </section>
 
@@ -68,8 +69,45 @@ npx dlite-tokens lint --css brand/generated/web/acme/default/variables.dark.css<
       </section>
 
       <section id="mcp" data-group="Assistant setup">
-        <h2>Use dLite with an assistant</h2>
-        <p>Try the <a href="./mcp.html#playground">tool playground</a> or <a href="./mcp.html#connect">connect an MCP client</a> to use these commands from Codex, Claude or Cursor.</p>
+        <h2>Hosted MCP setup</h2>
+        <p>Use this Streamable HTTP URL to search the public dLite catalog. No npm install, account or API key is needed for the server.</p>
+        <pre data-file="MCP server URL"><code>https://dlite-mcp.vercel.app/mcp</code></pre>
+        <h3>Claude.ai</h3>
+        <p>Open <a href="https://claude.ai/settings/connectors">Claude.ai connectors</a> and choose <strong>+ Add</strong> → <strong>Add custom connector</strong>. Paste the URL, click <strong>Continue</strong>, name it <strong>dLite</strong> and select <strong>No sign-in</strong>. Click <strong>Add</strong> and enable dLite in your chat. On a managed workspace, an administrator may need to add the connector first.</p>
+        <h3>Codex</h3>
+        <p>Register dLite from the terminal, then check the server list. Open a new session to use it.</p>
+        <pre><code>codex mcp add dlite --url https://dlite-mcp.vercel.app/mcp
+codex mcp list</code></pre>
+        <h3>Cursor</h3>
+        <p>Merge the <code>dlite</code> entry into your project’s <code>.cursor/mcp.json</code> or use <code>~/.cursor/mcp.json</code> for all projects. Keep your existing servers. Reload Cursor and enable dLite in MCP settings.</p>
+        <pre data-file=".cursor/mcp.json"><code>{
+  "mcpServers": {
+    "dlite": {
+      "type": "http",
+      "url": "https://dlite-mcp.vercel.app/mcp"
+    }
+  }
+}</code></pre>
+        <h3>Claude Code</h3>
+        <pre><code>claude mcp add --transport http dlite https://dlite-mcp.vercel.app/mcp
+claude mcp list</code></pre>
+        <h3>VS Code and other MCP clients</h3>
+        <p>In VS Code, run <strong>MCP: Add Server</strong> from the Command Palette and select <strong>HTTP</strong>. In other clients, add a remote server and choose <strong>Streamable HTTP</strong>. Paste the URL above, name it <code>dlite</code> and leave authentication off. Clients that only launch local commands can use <a href="#local-mcp">local MCP setup</a>.</p>
+        <h3>Check the connection</h3>
+        <p>Look for three read-only tools, <code>dlite_list_themes</code>, <code>dlite_find_tokens</code> and <code>dlite_contrast</code>. Try this prompt and compare the answer with the <a href="./mcp.html#playground">tool playground</a>.</p>
+        <pre data-file="Test prompt"><code>Use dLite to find the Puente primary button color and its label color. Does the label meet AA contrast in both light and dark modes?</code></pre>
+      </section>
+
+      <section id="local-mcp">
+        <h2>Local MCP setup</h2>
+        <p>The hosted catalog cannot access your files. To check a project, install the CLI above and add the optional MCP dependencies. Run the configuration command for your client in the project directory.</p>
+        <pre><code>npm install -D @modelcontextprotocol/server@^2.6.0 zod@^4.6.7</code></pre>
+        <pre><code>npx dlite-tokens mcp config codex --root .
+npx dlite-tokens mcp config claude --root .
+npx dlite-tokens mcp config cursor --root .
+npx dlite-tokens mcp config vscode --root .
+npx dlite-tokens mcp config generic --root .</code></pre>
+        <p>Merge the printed settings into your <a href="./mcp.html#connect">client configuration</a>. If you already use the hosted server, give the local entry a different name. The <code>--root .</code> option adds project checks and linting. Append <code>--allow-write</code> only in a trusted project to enable builds and scaffolding.</p>
       </section>
 
       <section id="commands" data-group="Reference">
