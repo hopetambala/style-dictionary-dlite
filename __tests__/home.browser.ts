@@ -29,6 +29,49 @@ test('the hero links to the npm package and copies its install command', async (
   expect(await page.evaluate(() => navigator.clipboard.readText())).toBe('npm i ' + name);
 });
 
+test('the brand reveal starts at the chosen control and cleans up after a switch', async ({ page }) => {
+  const santa = page.getByRole('button', { name: 'Show Operation Santa' });
+  const reveal = await santa.evaluate((button: HTMLButtonElement) => new Promise(resolve => {
+    const rect = button.getBoundingClientRect();
+    const root = document.documentElement;
+    function started(event: AnimationEvent) {
+      if (event.animationName !== 'spread-theme') return;
+      document.removeEventListener('animationstart', started);
+      const style = getComputedStyle(root, event.pseudoElement);
+      resolve({
+        target: event.pseudoElement,
+        duration: style.animationDuration,
+        x: Math.abs(parseFloat(style.getPropertyValue('--origin-x')) - rect.left - rect.width / 2) < 0.1,
+        y: Math.abs(parseFloat(style.getPropertyValue('--origin-y')) - rect.top - rect.height / 2) < 0.1,
+      });
+    }
+    document.addEventListener('animationstart', started);
+    button.click();
+  }));
+  expect(reveal).toEqual({ target: '::view-transition-new(root)', duration: '0.55s', x: true, y: true });
+  await expect(page.locator('html')).toHaveAttribute('data-brand', 'operation-santa');
+  await expect(page.locator('html')).not.toHaveClass(/switching-brand/);
+  await page.getByRole('button', { name: 'Next brand' }).evaluate((button: HTMLButtonElement) => {
+    button.click();
+    button.click();
+  });
+  await expect(page.locator('#brand')).toHaveText('Kooky');
+  await expect(page.locator('html')).not.toHaveClass(/switching-brand/);
+});
+
+test('reduced motion and browsers without view transitions switch immediately', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  const next = page.getByRole('button', { name: 'Next brand' });
+  const advance = () => next.evaluate((button: HTMLButtonElement) => {
+    button.click();
+    return [document.documentElement.dataset.brand, document.documentElement.classList.contains('switching-brand')];
+  });
+  expect(await advance()).toEqual(['puente', false]);
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await page.evaluate(() => { Object.defineProperty(document, 'startViewTransition', { value: undefined }); });
+  expect(await advance()).toEqual(['altadena-bagel-co', false]);
+});
+
 test('illustrated cards link to the matching brand in the catalog', async ({ page }) => {
   const card = page.locator('.specimen');
   const next = page.getByRole('button', { name: 'Next brand' });

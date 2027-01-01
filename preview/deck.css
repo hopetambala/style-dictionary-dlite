@@ -100,6 +100,22 @@
   .specimen:hover { transform: rotate(-5deg) translateY(-1.5cqw) }
   .specimen.deal { animation: deal .32s ease-out }
   @keyframes deal { from { transform: rotate(0deg) translate(2cqw, -2cqw) } }
+
+  /* Reveal a fully painted theme from the control that selected it. */
+  :root.switching-brand, .switching-brand * { transition: none }
+  .switching-brand::view-transition { pointer-events: none }
+  .switching-brand::view-transition-old(root),
+  .switching-brand::view-transition-new(root) {
+    animation: none;
+    mix-blend-mode: normal;
+  }
+  .switching-brand::view-transition-new(root) {
+    animation: spread-theme .55s cubic-bezier(.4, 0, .2, 1) both;
+  }
+  @keyframes spread-theme {
+    from { clip-path: circle(0 at var(--origin-x) var(--origin-y)) }
+    to { clip-path: circle(145vmax at var(--origin-x) var(--origin-y)) }
+  }
 }
 @media (max-width: 850px) {
   .showcase { max-width: 510px }
