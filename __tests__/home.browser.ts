@@ -55,21 +55,77 @@ test('the brand reveal starts at the chosen control and cleans up after a switch
     button.click();
     button.click();
   });
-  await expect(page.locator('#brand')).toHaveText('Kooky');
+  await expect(page.locator('.specimen .card-name')).toHaveText('Kooky');
   await expect(page.locator('html')).not.toHaveClass(/switching-brand/);
 });
 
-test('reduced motion and browsers without view transitions switch immediately', async ({ page }) => {
+test('the arrows move the same sheets through the stack during the circular reveal', async ({ page }) => {
+  const deck = page.locator('.deck');
+  await expect(deck.locator('.specimen')).not.toHaveClass(/deal/);
+  for (const [name, brand, forward] of [
+    ['Next brand', 'Puente', true],
+    ['Previous brand', 'Kooky', false],
+    ['Previous brand', 'Survivor', false],
+    ['Next brand', 'Kooky', true],
+  ] as const) {
+    const motion = await page.getByRole('button', { name, exact: true }).evaluate((button: HTMLButtonElement) => {
+      const deck = document.querySelector<HTMLElement>('.deck')!;
+      const positions = ['.specimen', '.middle', '.back'];
+      const sheets = positions.map(selector => deck.querySelector(selector)!);
+      return new Promise(resolve => {
+        function started(event: AnimationEvent) {
+          if (event.animationName !== 'shuffle') return;
+          deck.removeEventListener('animationstart', started);
+          // Sample actual stacking order on either side of the crossing.
+          const animations = deck.getAnimations({ subtree: true });
+          const front = getComputedStyle(deck.querySelector('.specimen')!);
+          function order(progress: number) {
+            for (const a of animations) {
+              const { delay = 0, duration } = a.effect!.getTiming();
+              a.currentTime = delay + progress * Number(duration);
+            }
+            const depth = sheets.map(sheet => Number(getComputedStyle(sheet).zIndex));
+            return [0, 1, 2].sort((a, b) => depth[b] - depth[a]);
+          }
+          resolve({
+            reveal: getComputedStyle(document.documentElement, '::view-transition-new(root)').animationName,
+            deal: [front.animationName.split(',')[0], front.animationDuration, front.animationTimingFunction],
+            moving: sheets.indexOf(event.target as Element),
+            before: order(.2),
+            faces: Array.from(deck.querySelectorAll('.face')).filter(face => face.checkVisibility()).length,
+            after: order(.8),
+            positions: positions.map(selector => sheets.indexOf(deck.querySelector(selector)!)),
+          });
+        }
+        deck.addEventListener('animationstart', started);
+        button.click();
+      });
+    });
+    const result = forward ? [1, 2, 0] : [2, 0, 1];
+    expect(motion, name).toEqual({
+      reveal: 'spread-theme', deal: ['deal', '0.32s', 'ease-out'],
+      moving: forward ? 0 : 2, before: [0, 1, 2], faces: 2, after: result, positions: result,
+    });
+    await expect(deck).not.toHaveAttribute('data-turn');
+    await expect(page.locator('html')).not.toHaveClass(/switching-brand/);
+    await expect(deck.getByRole('link')).toHaveAccessibleName('Explore ' + brand + ' tokens');
+    await expect(deck.locator('.face:visible')).toHaveCount(1);
+  }
+});
+
+test('reduced motion skips both animations and older browsers still deal the card', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   const next = page.getByRole('button', { name: 'Next brand' });
   const advance = () => next.evaluate((button: HTMLButtonElement) => {
     button.click();
-    return [document.documentElement.dataset.brand, document.documentElement.classList.contains('switching-brand')];
+    const root = document.documentElement;
+    const card = document.querySelector('.back')!;
+    return [root.dataset.brand, root.classList.contains('switching-brand'), getComputedStyle(card).animationName.includes('shuffle')];
   });
-  expect(await advance()).toEqual(['puente', false]);
+  expect(await advance()).toEqual(['puente', false, false]);
   await page.emulateMedia({ reducedMotion: 'no-preference' });
   await page.evaluate(() => { Object.defineProperty(document, 'startViewTransition', { value: undefined }); });
-  expect(await advance()).toEqual(['altadena-bagel-co', false]);
+  expect(await advance()).toEqual(['altadena-bagel-co', false, true]);
 });
 
 test('illustrated cards link to the matching brand in the catalog', async ({ page }) => {
@@ -85,7 +141,7 @@ test('illustrated cards link to the matching brand in the catalog', async ({ pag
   for (const { label, path } of defaults) {
     await page.getByRole('button', { name: 'Show ' + label, exact: true }).click();
     await expect(card).toHaveAttribute('href', './catalog.html?brand=' + path);
-    await expect(card.locator('#brand')).toHaveText(label);
+    await expect(card.locator('.card-name')).toHaveText(label);
     await card.locator('img').evaluate((img: HTMLImageElement) => img.decode());
   }
   await card.click();
@@ -100,8 +156,8 @@ test('Operation Santa uses its brand and label tokens on the front card', async 
   const card = page.locator('.specimen');
   const rgb = (hex: string) => 'rgb(' + hex.slice(1).match(/../g)!.map(n => parseInt(n, 16)).join(', ') + ')';
   await expect(card).toHaveCSS('background-color', rgb(light.tkDliteSemanticColorBrand));
-  await expect(card.locator('#brand')).toHaveCSS('color', rgb(light.tkDliteSemanticColorTextOnBrand));
-  await expect(card.locator('#font')).toHaveText('Plus Jakarta Sans');
+  await expect(card.locator('.card-name')).toHaveCSS('color', rgb(light.tkDliteSemanticColorTextOnBrand));
+  await expect(card.locator('.card-font')).toHaveText('Plus Jakarta Sans');
   await card.click();
   await expect(page.locator('#brand-select')).toHaveValue('operation-santa/default');
 });
