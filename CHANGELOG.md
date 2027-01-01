@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented in this file. See [commit-and-tag-version](https://github.com/absolute-version/commit-and-tag-version) for commit guidelines.
 
+## [0.5.6](https://github.com/hopetambala/style-dictionary-dlite/compare/v0.5.5...v0.5.6) (2027-01-01)
+
+
+### Bug Fixes
+
+* **tokens:** meet contrast thresholds for Kooky and all Survivor themes ([7122d6e](https://github.com/hopetambala/style-dictionary-dlite/commit/7122d6e52e1da18012d7144159d74c442713bbbd))
+
 ## [0.5.5](https://github.com/hopetambala/style-dictionary-dlite/compare/v0.5.4...v0.5.5) (2027-01-01)
 
 
