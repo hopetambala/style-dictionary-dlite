@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented in this file. See [commit-and-tag-version](https://github.com/absolute-version/commit-and-tag-version) for commit guidelines.
 
+## [0.5.5](https://github.com/hopetambala/style-dictionary-dlite/compare/v0.5.4...v0.5.5) (2027-01-01)
+
+
+### Features
+
+* **mcp:** expose dLite tokens and project tools to MCP clients ([#23](https://github.com/hopetambala/style-dictionary-dlite/issues/23)) ([0e55a57](https://github.com/hopetambala/style-dictionary-dlite/commit/0e55a5721d022a0721a7d0d3de12055db3fe8c33))
+
 ## [0.5.4](https://github.com/hopetambala/style-dictionary-dlite/compare/v0.5.3...v0.5.4) (2026-12-31)
 
 
