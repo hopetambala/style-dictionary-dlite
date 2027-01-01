@@ -32,7 +32,41 @@ async function renderedColors(element: Locator, surfaces: string[] = []) {
   }, surfaces);
 }
 
-for (const theme of ['kooky/default', 'sneaks/default', 'survivor/default', 'survivor/jungle', 'survivor/winter-holiday']) {
+test('homepage cards use each brand surface with readable lettering', async ({ page }) => {
+  const { brands } = JSON.parse(readFileSync('dist/web/manifest.json', 'utf8'));
+  await page.goto('./');
+  const card = page.locator('.specimen');
+  for (const { path, label } of brands) {
+    if (!path.endsWith('/default')) continue;
+    await page.getByRole('button', { name: 'Show ' + label, exact: true }).click();
+    await expect(card.locator('#brand')).toHaveText(label);
+    const colors = semanticColors(readFileSync(`dist/web/${path}/variables.css`, 'utf8'));
+    const { fills: [background], label: ink } = await renderedColors(card);
+    expect(background, label).toBe(colors.brand);
+    expect(contrastRatio(ink, background), label).toBeGreaterThanOrEqual(AA_MIN.text);
+    expect(ink, label).toBe(colors['text-on-brand']);
+  }
+});
+
+test('catalog radius labels use the primary action pair at full opacity', async ({ page }) => {
+  await page.route('https://fonts.googleapis.com/**', route => route.fulfill({ contentType: 'text/css', body: '' }));
+  await page.goto('./catalog.html?brand=puente/default');
+  const sample = page.locator('.radius-sample').first();
+  for (const mode of ['light', 'dark']) {
+    await page.selectOption('#mode-select', mode);
+    await expect(page.locator('#brand-signature .chip')).toHaveText(`puente / default / ${mode}`);
+    const file = mode === 'light' ? 'variables.css' : 'variables.dark.css';
+    const colors = semanticColors(readFileSync(`dist/web/puente/default/${file}`, 'utf8'));
+    await expect(sample).toHaveCSS('opacity', '1');
+    const { fills: [fill] } = await renderedColors(sample);
+    const { label } = await renderedColors(sample.locator('span'), [fill]);
+    expect(fill).toBe(colors['action-primary']);
+    expect(label).toBe(colors['text-on-primary']);
+    expect(contrastRatio(label, fill)).toBeGreaterThanOrEqual(AA_MIN.text);
+  }
+});
+
+for (const theme of ['operation-santa/default', 'kooky/default', 'sneaks/default', 'survivor/default', 'survivor/jungle', 'survivor/winter-holiday']) {
   for (const mode of ['light', 'dark']) {
     test(`${theme} ${mode} renders readable buttons and visible control boundaries`, async ({ page }) => {
       const css = (file: string) => readFileSync(`dist/web/${theme}/${file}.css`, 'utf8');

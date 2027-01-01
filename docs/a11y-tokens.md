@@ -107,4 +107,21 @@ Sneaks keeps pure red (`#ff0000`) for dark links, primary buttons and focus ring
 | Dark | Link | Raised | 1 | 4.07:1 | 4.52:1 |
 | Dark | Danger message | Raised | 1 | 4.46:1 | 7.79:1 |
 
-Light secondary text uses neutral 700 to stay distinct from tertiary text at neutral 600. The web components now use semantic colors for primary hover, control borders, focus indicators and badges. The contrast tests check every theme in the manifest in light and dark mode, covering 55 pairs per mode and 770 in total across seven themes.
+Light secondary text uses neutral 700 to stay distinct from tertiary text at neutral 600. The web components now use semantic colors for primary hover, control borders, focus indicators and badges. In 0.5.7 the contrast tests covered 55 pairs per mode and 770 in total across seven themes.
+
+## Text on brand surfaces
+
+Use `text-on-brand` for labels on `brand` and `text-on-primary` for labels on `action-primary`. The shared contrast check requires at least 4.5:1 for both pairs. The tests cover 56 pairs per mode across eight packaged themes, including the legacy Winter Holiday theme. That gives 896 checks in light and dark mode. [Operation Santa](operation-santa.md) also checks its route numbers, map pins, letter text and feedback labels.
+
+In light mode, Kooky and Survivor default use neutral 900 (`#161616`) for `text-on-brand`. White text fell below 4.5:1 on both backgrounds. The brand colors, dark modes and Survivor’s Jungle and Winter Holiday themes are unchanged.
+
+## Puente butter yellow
+
+Use `color-brand` (butter yellow `#ffe680`) as a background in both modes. It matches `color-secondary`. Never use butter yellow for text, icons or control borders on white. The contrast is only 1.24:1.
+
+| Foreground on butter yellow | Contrast | Guidance |
+| --- | ---: | --- |
+| `#161616` (`color-text-on-brand`) | 14.5:1 | Use for body text and labels. |
+| `#0a46b6` | 6.6:1 | Prefer this blue for text. |
+| `#1b5fdb` | 4.55:1 | Barely passes AA for normal text. |
+| `#3d80fc` | 2.97:1 | Fails for both text and controls. |

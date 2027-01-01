@@ -93,6 +93,7 @@ export const CONTRAST_PAIRS: ContrastPair[] = [
   ...TEXT_ON_SURFACES.flatMap((fg) =>
     SURFACES.map((bg) => ({ fg, bg, kind: 'text' as const, role: fg.startsWith('feedback') ? 'Status text' : fg === 'muted' ? 'Muted text (.text-muted)' : 'Body text' })),
   ),
+  { fg: 'text-on-brand', bg: 'brand', kind: 'text', role: 'Text on brand surfaces' },
   ...['action-primary', 'action-primary-hover', 'action-primary-active'].map((bg) => ({
     fg: 'text-on-primary',
     bg,

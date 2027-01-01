@@ -29,6 +29,49 @@ test('the hero links to the npm package and copies its install command', async (
   expect(await page.evaluate(() => navigator.clipboard.readText())).toBe('npm i ' + name);
 });
 
+test('the brand reveal starts at the chosen control and cleans up after a switch', async ({ page }) => {
+  const santa = page.getByRole('button', { name: 'Show Operation Santa' });
+  const reveal = await santa.evaluate((button: HTMLButtonElement) => new Promise(resolve => {
+    const rect = button.getBoundingClientRect();
+    const root = document.documentElement;
+    function started(event: AnimationEvent) {
+      if (event.animationName !== 'spread-theme') return;
+      document.removeEventListener('animationstart', started);
+      const style = getComputedStyle(root, event.pseudoElement);
+      resolve({
+        target: event.pseudoElement,
+        duration: style.animationDuration,
+        x: Math.abs(parseFloat(style.getPropertyValue('--origin-x')) - rect.left - rect.width / 2) < 0.1,
+        y: Math.abs(parseFloat(style.getPropertyValue('--origin-y')) - rect.top - rect.height / 2) < 0.1,
+      });
+    }
+    document.addEventListener('animationstart', started);
+    button.click();
+  }));
+  expect(reveal).toEqual({ target: '::view-transition-new(root)', duration: '0.55s', x: true, y: true });
+  await expect(page.locator('html')).toHaveAttribute('data-brand', 'operation-santa');
+  await expect(page.locator('html')).not.toHaveClass(/switching-brand/);
+  await page.getByRole('button', { name: 'Next brand' }).evaluate((button: HTMLButtonElement) => {
+    button.click();
+    button.click();
+  });
+  await expect(page.locator('#brand')).toHaveText('Kooky');
+  await expect(page.locator('html')).not.toHaveClass(/switching-brand/);
+});
+
+test('reduced motion and browsers without view transitions switch immediately', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  const next = page.getByRole('button', { name: 'Next brand' });
+  const advance = () => next.evaluate((button: HTMLButtonElement) => {
+    button.click();
+    return [document.documentElement.dataset.brand, document.documentElement.classList.contains('switching-brand')];
+  });
+  expect(await advance()).toEqual(['puente', false]);
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await page.evaluate(() => { Object.defineProperty(document, 'startViewTransition', { value: undefined }); });
+  expect(await advance()).toEqual(['altadena-bagel-co', false]);
+});
+
 test('illustrated cards link to the matching brand in the catalog', async ({ page }) => {
   const card = page.locator('.specimen');
   const next = page.getByRole('button', { name: 'Next brand' });
@@ -51,6 +94,18 @@ test('illustrated cards link to the matching brand in the catalog', async ({ pag
   await expect(page.getByRole('link', { name: 'Explore tokens', exact: true })).toBeVisible();
 });
 
+test('Operation Santa uses its brand and label tokens on the front card', async ({ page }) => {
+  const { light } = await import('../dist/rn/operation-santa/default/light.js');
+  await page.getByRole('button', { name: 'Show Operation Santa' }).click();
+  const card = page.locator('.specimen');
+  const rgb = (hex: string) => 'rgb(' + hex.slice(1).match(/../g)!.map(n => parseInt(n, 16)).join(', ') + ')';
+  await expect(card).toHaveCSS('background-color', rgb(light.tkDliteSemanticColorBrand));
+  await expect(card.locator('#brand')).toHaveCSS('color', rgb(light.tkDliteSemanticColorTextOnBrand));
+  await expect(card.locator('#font')).toHaveText('Plus Jakarta Sans');
+  await card.click();
+  await expect(page.locator('#brand-select')).toHaveValue('operation-santa/default');
+});
+
 test('mobile product navigation opens MCP setup and keeps the CLI quickstart accessible', async ({ page }) => {
   await page.setViewportSize({ width: 375, height: 812 });
   await expect(page.locator('body')).toBeVisible();
@@ -64,6 +119,8 @@ test('mobile product navigation opens MCP setup and keeps the CLI quickstart acc
   await page.locator('.logo').click();
   await page.getByRole('link', { name: 'Get the CLI' }).click();
   await expect(page.getByRole('heading', { name: 'dLite CLI' })).toBeVisible();
+  // The static heading appears before the guide hydrates its controls and examples.
+  await expect(page.getByRole('button', { name: 'Copy' }).first()).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(375);
   await page.context().grantPermissions(['clipboard-write', 'clipboard-read']);
   await page.getByRole('button', { name: 'Copy' }).first().click();

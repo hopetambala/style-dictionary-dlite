@@ -45,10 +45,11 @@ async function text(url: string): Promise<string> {
   return res.text();
 }
 
-async function load(): Promise<Combo[]> {
-  const manifest = JSON.parse(await text(base + 'web/manifest.json')) as { brands: { path: string; label: string }[] };
+async function load(requested: string | null) {
+  const manifest = JSON.parse(await text(base + 'web/manifest.json')) as { brands: { path: string; label: string; replacedBy?: string }[] };
   const combos: Combo[] = [];
-  for (const { path, label } of manifest.brands) {
+  for (const { path, label, replacedBy } of manifest.brands) {
+    if (replacedBy) continue;
     const [brand, theme] = path.split('/');
     for (const mode of ['light', 'dark'] as const) {
       const file = mode === 'light' ? 'variables.css' : 'variables.dark.css';
@@ -60,7 +61,8 @@ async function load(): Promise<Combo[]> {
       }
     }
   }
-  return combos;
+  const selected = manifest.brands.find(b => b.path === requested);
+  return { combos, preferred: selected?.replacedBy ?? selected?.path };
 }
 
 function withFallbacks(colors: Record<string, string>) {
@@ -157,8 +159,8 @@ function panel(c: Combo): { html: string; fails: number } {
           ${surfaceRows(['text-primary', 'text-secondary', 'text-tertiary', 'muted', 'text-link', 'feedback-success', 'feedback-warning', 'feedback-danger', 'feedback-info'])}
           <tr class="group"><td colspan="5">Controls, focus and fills · need ${AA_MIN['non-text']}:1</td></tr>
           ${surfaceRows(['border-control', 'focus-ring', 'action-primary'])}
-          <tr class="group"><td colspan="5">Button labels and status badges · need ${AA_MIN.text}:1</td></tr>
-          ${pairRows(results.filter((r) => r.fg === 'text-on-primary' || /^feedback-\w+-fg$/.test(r.fg)))}
+          <tr class="group"><td colspan="5">Brand text, button labels and status badges · need ${AA_MIN.text}:1</td></tr>
+          ${pairRows(results.filter((r) => r.fg === 'text-on-brand' || r.fg === 'text-on-primary' || /^feedback-\w+-fg$/.test(r.fg)))}
         </tbody>
       </table>
     </div>
@@ -191,7 +193,8 @@ function render(combos: Combo[]) {
 
 (async () => {
   try {
-    const combos = await load();
+    const params = new URLSearchParams(location.search);
+    const { combos, preferred } = await load(params.get('brand'));
     const sel = $<HTMLSelectElement>('brand');
     const seen = new Set<string>();
     for (const c of combos) {
@@ -203,8 +206,7 @@ function render(combos: Combo[]) {
       o.textContent = c.label;
       sel.append(o);
     }
-    const params = new URLSearchParams(location.search);
-    if (params.get('brand')) sel.value = params.get('brand')!;
+    if (preferred) sel.value = preferred;
     if (params.get('fails') === '1') $<HTMLInputElement>('fails').checked = true;
     sel.addEventListener('change', () => render(combos));
     $('fails').addEventListener('change', () => render(combos));

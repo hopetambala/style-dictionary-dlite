@@ -52,7 +52,7 @@
                 "$extensions": { "mode": { "dark": "{primitive.color.neutral.300}" } }
               },
               "text-on-brand": {
-                "$value": "{primitive.color.white}",
+                "$value": "{primitive.color.neutral.900}",
                 "$extensions": { "mode": { "dark": "{primitive.color.neutral.900}" } }
               },
               "text-on-primary": {

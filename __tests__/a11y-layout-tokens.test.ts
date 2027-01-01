@@ -1,6 +1,7 @@
 import { describe, test, expect } from 'vitest';
 import fs from 'node:fs';
 import path from 'node:path';
+import { contrastRatio, semanticColors } from '../build/a11y/contrast.ts';
 
 /**
  * Contract for the Phase 0 layout and accessibility tokens:
@@ -65,15 +66,33 @@ describe('new global tokens exist in every brand and mode', () => {
       test(`${bt}/${file}`, () => {
         const css = read(bt, file);
         for (const n of names) expect(cssVar(css, n), n).toBeDefined();
-        expect(cssVar(css, 'tk-dlite-semantic-focus-ring-width')).toBe('2px');
+        const santa = bt === 'operation-santa/default';
+        expect(cssVar(css, 'tk-dlite-semantic-focus-ring-width')).toBe(santa ? '3px' : '2px');
         expect(cssVar(css, 'tk-dlite-semantic-focus-ring-offset')).toBe('2px');
         expect(cssVar(css, 'tk-dlite-semantic-sizing-target-min')).toBe('24px');
         expect(cssVar(css, 'tk-dlite-semantic-sizing-target-comfortable')).toBe('44px');
         expect(cssVar(css, 'tk-dlite-semantic-color-text-link')).toBe(
-          cssVar(css, 'tk-dlite-semantic-color-action-primary'),
+          santa ? (file === 'variables.css' ? '#2c6a4f' : '#7fc4a2') : cssVar(css, 'tk-dlite-semantic-color-action-primary'),
         );
       });
     }
+  }
+});
+
+describe('Puente color roles', () => {
+  const descriptions = {
+    primary: 'Base interactive color. This is not the signature brand color; use brand for that. For buttons, use action-primary.',
+    brand: "Butter yellow, Puente's signature color. Use it for surfaces such as banners and highlights, never for text, icons or control borders. Pair it with text-on-brand. For buttons, use action-primary, which is blue.",
+    'action-primary': 'Fill for main buttons. Pair it with text-on-primary. For links, use text-link.',
+  };
+  for (const file of ['variables.css', 'variables.dark.css']) {
+    test(`${file} explains interactive, signature and button colors beside their variables`, () => {
+      const lines = read('puente', 'default', file).split('\n');
+      for (const [name, description] of Object.entries(descriptions)) {
+        const line = lines.find(line => line.includes(`--tk-dlite-semantic-color-${name}:`));
+        expect(line, name).toContain(`; /** ${description} */`);
+      }
+    });
   }
 });
 
@@ -109,6 +128,15 @@ describe('puente contrast values (Phase 0 table)', () => {
     },
   };
   for (const [file, vars] of Object.entries(expected)) {
+    test(`${file} keeps Puente brand text readable and yellow-500 available as an accent`, () => {
+      const css = read('puente', 'default', file);
+      const colors = semanticColors(css);
+      expect(colors.brand).toBe('#ffe680');
+      expect(colors['text-on-brand']).toBe('#161616');
+      expect(contrastRatio(colors['text-on-brand'], colors.brand)).toBeGreaterThanOrEqual(4.5);
+      expect(cssVar(css, 'tk-dlite-primitive-color-yellow-500')).toBe('#f3c409');
+    });
+
     test(file, () => {
       const css = read('puente', 'default', file);
       for (const [n, v] of Object.entries(vars)) expect(cssVar(css, `tk-dlite-semantic-${n}`), n).toBe(v);
@@ -122,6 +150,13 @@ describe('other brands keep their own primary in new derived tokens', () => {
       if (!fs.existsSync(path.join(DIST_WEB, bt, file))) continue;
       test(`${bt}/${file}`, () => {
         const css = read(bt, file);
+        if (bt === 'operation-santa/default') {
+          const light = file === 'variables.css';
+          expect(cssVar(css, 'tk-dlite-semantic-color-focus-ring')).toBe(light ? '#9a7a2e' : '#d4b26a');
+          expect(cssVar(css, 'tk-dlite-semantic-color-action-primary-hover')).toBe(light ? '#173d2c' : '#20865a');
+          expect(cssVar(css, 'tk-dlite-semantic-color-action-primary-active')).toBe(light ? '#123024' : '#428051');
+          return;
+        }
         expect(cssVar(css, 'tk-dlite-semantic-color-focus-ring')).toBe(
           cssVar(css, 'tk-dlite-semantic-color-action-primary'),
         );

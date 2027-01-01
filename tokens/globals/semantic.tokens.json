@@ -3,6 +3,7 @@
     "color": {
       "$type": "color",
       "primary": {
+        "$description": "Base interactive color. This is not the signature brand color; use brand for that. For buttons, use action-primary.",
         "$value": "{primitive.color.blue.500}",
         "$extensions": {
           "mode": {
@@ -11,9 +12,11 @@
         }
       },
       "secondary": {
+        "$description": "Supporting accent color. Check its contrast before using it for text, icons or borders.",
         "$value": "{primitive.color.yellow.200}"
       },
       "brand": {
+        "$description": "Signature brand color for surfaces such as banners and highlights. Pair it with text-on-brand. For buttons, use action-primary.",
         "$value": "{primitive.color.yellow.500}"
       },
       "background": {
@@ -124,6 +127,7 @@
         }
       },
       "text-on-brand": {
+        "$description": "Text and icons on a brand background.",
         "$value": "{primitive.color.neutral.900}",
         "$extensions": {
           "mode": {
@@ -132,6 +136,7 @@
         }
       },
       "text-on-primary": {
+        "$description": "Text and icons on an action-primary background.",
         "$value": "{primitive.color.white}",
         "$extensions": {
           "mode": {
@@ -140,6 +145,7 @@
         }
       },
       "action-primary": {
+        "$description": "Fill for main buttons. Pair it with text-on-primary. For links, use text-link.",
         "$value": "{primitive.color.blue.600}",
         "$extensions": {
           "mode": {

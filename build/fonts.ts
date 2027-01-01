@@ -20,6 +20,8 @@ export type BrandFontConfig = {
   filePrefix: string;
   formats: FontFormat[];
   faces: FontFace[];
+  /** Copy these files for existing consumers without declaring them in fonts.css. */
+  legacyFiles?: string[];
   /** License file in assets/fonts/licenses/, copied next to the fonts in dist. */
   license?: string;
 };
@@ -41,7 +43,7 @@ export const BRAND_FONT_CONFIGS: Record<string, BrandFontConfig[]> = {
       ],
     },
   ],
-  puente: [
+  'operation-santa': [
     {
       family: 'Plus Jakarta Sans',
       filePrefix: 'PlusJakartaSans',
@@ -52,6 +54,25 @@ export const BRAND_FONT_CONFIGS: Record<string, BrandFontConfig[]> = {
         { suffix: 'Regular', weight: 400, style: 'normal' },
         { suffix: 'Bold', weight: 700, style: 'normal' },
       ],
+      license: 'PlusJakartaSans-OFL.txt',
+    },
+  ],
+  puente: [
+    {
+      family: 'Roboto',
+      filePrefix: 'Roboto',
+      formats: [
+        { extension: 'woff2', format: 'woff2' },
+      ],
+      faces: [
+        { suffix: 'Regular', weight: 400, style: 'normal' },
+        { suffix: 'Medium', weight: 500, style: 'normal' },
+        { suffix: 'SemiBold', weight: 600, style: 'normal' },
+        { suffix: 'Bold', weight: 700, style: 'normal' },
+      ],
+      license: 'Roboto-OFL.txt',
+      // Deprecated Puente font paths remain available for direct imports.
+      legacyFiles: ['PlusJakartaSans-Regular.woff2', 'PlusJakartaSans-Bold.woff2'],
     },
   ],
   survivor: [

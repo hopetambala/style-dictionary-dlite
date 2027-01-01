@@ -45,6 +45,8 @@ Type declarations (`.d.ts`) provide full autocomplete and type-checking in TypeS
 
 Dimension values (spacing, radii, font sizes) are converted to numbers (rem → px at base 16) so they can be used directly in React Native styles without parsing.
 
+Font family tokens provide only a name. Puente uses Roboto for headings and body text. Your app must load Roboto at weights 400, 500, 600 and 700. iOS does not include Roboto.
+
 ## Usage
 
 ### Basic — with `useColorScheme`
@@ -90,12 +92,12 @@ function MyButton() {
   return (
     <Pressable
       style={{
-        backgroundColor: t.tkDliteSemanticColorPrimary,
+        backgroundColor: t.tkDliteSemanticColorActionPrimary,
         borderRadius: t.tkDliteSemanticBorderRadiusMd,
         padding: 12,
       }}
     >
-      <Text style={{ color: t.tkDliteSemanticColorTextOnBrand }}>
+      <Text style={{ color: t.tkDliteSemanticColorTextOnPrimary }}>
         Press me
       </Text>
     </Pressable>
@@ -133,7 +135,8 @@ const styles = StyleSheet.create({
 | `puente`   | `default`        |
 | `survivor` | `default`        |
 | `survivor` | `jungle`         |
-| `survivor` | `winter-holiday` |
+| `operation-santa` | `default` |
+| `survivor` | `winter-holiday` (legacy) |
 
 ## Naming convention
 
@@ -150,6 +153,6 @@ All token objects are fully typed in the generated `.d.ts` files, so you get aut
 import type { Tokens } from 'style-dictionary-dlite-tokens/rn/puente/default';
 
 function getButtonStyle(t: Tokens) {
-  return { backgroundColor: t.tkDliteSemanticColorPrimary };
+  return { backgroundColor: t.tkDliteSemanticColorActionPrimary };
 }
 ```

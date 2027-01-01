@@ -59,11 +59,18 @@ Once imported, reference tokens as CSS custom properties:
 
 ```css
 .button {
-  background-color: var(--tk-dlite-semantic-color-primary);
+  background-color: var(--tk-dlite-semantic-color-action-primary);
   border-radius: var(--tk-dlite-semantic-border-radius-md);
-  color: var(--tk-dlite-semantic-color-text-on-brand);
+  color: var(--tk-dlite-semantic-color-text-on-primary);
 }
 ```
+
+| Color token | Use |
+| --- | --- |
+| `brand` | Signature surfaces such as banners and highlights |
+| `primary` | Base interactive color |
+| `action-primary` | Main button fills |
+| `text-link` | Links |
 
 ### Breakpoints
 
@@ -129,7 +136,8 @@ Use `color-border-control` for anything a user has to find to operate (inputs, c
 | `puente`   | `default`        |
 | `survivor` | `default`        |
 | `survivor` | `jungle`         |
-| `survivor` | `winter-holiday` |
+| `operation-santa` | `default` |
+| `survivor` | `winter-holiday` (legacy) |
 
 ## Naming convention
 

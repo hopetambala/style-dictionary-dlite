@@ -55,7 +55,10 @@ if (builtFontBrands.length > 0 && !fs.existsSync(fontSourceDir)) {
 for (const [brandName, fontConfigs] of Object.entries(BRAND_FONT_CONFIGS)) {
   if (!resolved[brandName]) continue;
 
-  const requiredFiles = fontConfigs.flatMap(expectedFontFiles);
+  const requiredFiles = fontConfigs.flatMap((config) => [
+    ...expectedFontFiles(config),
+    ...(config.legacyFiles ?? []),
+  ]);
   const missingFiles = requiredFiles.filter((fileName) => !fs.existsSync(path.join(fontSourceDir, fileName)));
   if (missingFiles.length > 0) {
     throw new Error(

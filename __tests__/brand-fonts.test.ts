@@ -8,7 +8,8 @@ const DIST_RN = path.resolve('dist/rn');
 /**
  * Brand → heading font mapping contract:
  *   Kooky    → Recoleta
- *   Puente   → Plus Jakarta Sans
+ *   Operation Santa → Plus Jakarta Sans
+ *   Puente   → Roboto
  *   Survivor → Fraunces
  *   Sneaks   → Space Grotesk
  *   Altadena Bagel Co. → Barlow Condensed
@@ -16,7 +17,8 @@ const DIST_RN = path.resolve('dist/rn');
 const BRAND_HEADING_FONTS: Record<string, string> = {
   'altadena-bagel-co': 'Barlow Condensed',
   kooky: 'Recoleta',
-  puente: 'Plus Jakarta Sans',
+  'operation-santa': 'Plus Jakarta Sans',
+  puente: 'Roboto',
   survivor: 'Fraunces',
   sneaks: 'Space Grotesk',
 };
@@ -24,7 +26,8 @@ const BRAND_HEADING_FONTS: Record<string, string> = {
 /**
  * Brand → body font mapping contract:
  *   Kooky    → Recoleta  (same as heading)
- *   Puente   → Source Serif 4  (global default)
+ *   Operation Santa → Plus Jakarta Sans
+ *   Puente   → Roboto  (same as heading)
  *   Survivor → Source Serif 4  (global default)
  *   Sneaks   → Inter
  *   Altadena Bagel Co. → Barlow
@@ -32,7 +35,8 @@ const BRAND_HEADING_FONTS: Record<string, string> = {
 const BRAND_BODY_FONTS: Record<string, string> = {
   'altadena-bagel-co': 'Barlow',
   kooky: 'Recoleta',
-  puente: 'Source Serif 4',
+  'operation-santa': 'Plus Jakarta Sans',
+  puente: 'Roboto',
   survivor: 'Source Serif 4',
   sneaks: 'Inter',
 };
@@ -77,7 +81,7 @@ describe('Web: heading font CSS variable', () => {
         test(`${brand}/${theme}/${variant} heading is "${expectedFont}"`, () => {
           const css = fs.readFileSync(filePath, 'utf-8');
           const value = extractCSSVar(css, '--tk-dlite-semantic-typography-font-heading');
-          expect(value).toBe(expectedFont);
+          expect(value?.split(',')[0].replaceAll('"', '')).toBe(expectedFont);
         });
       }
     }
@@ -104,7 +108,7 @@ describe('Web: body font CSS variable', () => {
         test(`${brand}/${theme}/${variant} body font is "${expectedFont}"`, () => {
           const css = fs.readFileSync(filePath, 'utf-8');
           const value = extractCSSVar(css, '--tk-dlite-semantic-typography-font-body');
-          expect(value).toBe(expectedFont);
+          expect(value?.split(',')[0].replaceAll('"', '')).toBe(expectedFont);
         });
       }
     }
@@ -115,6 +119,16 @@ describe('Web: body font CSS variable', () => {
 // 2. Web @font-face declarations match the brand's heading font
 // ────────────────────────────────────────────────
 describe('Web: @font-face declarations', () => {
+  test('Puente declares only Roboto at all four weights', () => {
+    const css = fs.readFileSync(path.join(DIST_WEB, 'puente', 'default', 'fonts', 'fonts.css'), 'utf-8');
+    expect(css).not.toContain('Plus Jakarta Sans');
+    expect(css).not.toContain('PlusJakartaSans');
+    const faces = css.match(/@font-face\s*\{[^}]+\}/g) ?? [];
+    expect(faces).toHaveLength(4);
+    for (const face of faces) expect(face).toContain("font-family: 'Roboto'");
+    for (const weight of [400, 500, 600, 700]) expect(css).toContain(`font-weight: ${weight};`);
+  });
+
   for (const [brand, expectedFont] of Object.entries(BRAND_HEADING_FONTS)) {
     const brandDir = path.join(DIST_WEB, brand);
     if (!fs.existsSync(brandDir)) continue;
@@ -132,7 +146,7 @@ describe('Web: @font-face declarations', () => {
         expect(css).toContain(`font-family: '${expectedFont}'`);
         // Ensure it does NOT declare a different brand's heading font
         for (const [otherBrand, otherFont] of Object.entries(BRAND_HEADING_FONTS)) {
-          if (otherBrand === brand) continue;
+          if (otherBrand === brand || otherFont === expectedFont) continue;
           expect(css).not.toContain(`font-family: '${otherFont}'`);
         }
       });
@@ -156,7 +170,11 @@ describe('Web: font asset files exist', () => {
       'Recoleta-Regular.woff2', 'Recoleta-Medium.woff2', 'Recoleta-Bold.woff2', 'Recoleta-Black.woff2',
       'Recoleta-Regular.ttf', 'Recoleta-Medium.ttf', 'Recoleta-Bold.ttf', 'Recoleta-Black.ttf',
     ],
+    'operation-santa': ['PlusJakartaSans-Regular.woff2', 'PlusJakartaSans-Bold.woff2', 'PlusJakartaSans-OFL.txt'],
     puente: [
+      'Roboto-Regular.woff2', 'Roboto-Medium.woff2', 'Roboto-SemiBold.woff2', 'Roboto-Bold.woff2',
+      'Roboto-OFL.txt',
+      // Deprecated files remain available to existing consumers.
       'PlusJakartaSans-Regular.woff2', 'PlusJakartaSans-Bold.woff2',
     ],
     survivor: [
@@ -309,15 +327,10 @@ describe('Source tokens: heading font values', () => {
     expect(brandLevel ?? themeLevel).toBe('Recoleta');
   });
 
-  test('puente tokens set heading to Plus Jakarta Sans', () => {
+  test('puente tokens set heading and body to Roboto', () => {
     const raw = JSON.parse(fs.readFileSync('tokens/brands/puente.tokens.json', 'utf-8'));
-    const brandLevel = raw.puente?.typography?.['font-heading']?.['$value'];
-    const themeLevel = raw.puente?.themes?.default?.modes?.light?.typography?.['font-heading']?.['$value'];
-    // Puente can also inherit from global — but explicit is preferred
-    const globalRaw = JSON.parse(fs.readFileSync('tokens/globals/semantic.tokens.json', 'utf-8'));
-    const globalDefault = globalRaw.semantic?.typography?.['font-heading']?.['$value'];
-    const effective = brandLevel ?? themeLevel ?? globalDefault;
-    expect(effective).toBe('Plus Jakarta Sans');
+    expect(raw.puente.typography['font-heading'].$value).toBe('Roboto');
+    expect(raw.puente.typography['font-body'].$value).toBe('Roboto');
   });
 
   test('survivor tokens override heading to Fraunces', () => {

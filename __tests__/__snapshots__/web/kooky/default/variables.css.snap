@@ -255,7 +255,7 @@
   --tk-dlite-semantic-color-text-primary: #161616;
   --tk-dlite-semantic-color-text-secondary: #464646;
   --tk-dlite-semantic-color-text-tertiary: #6e6e6e;
-  --tk-dlite-semantic-color-text-on-brand: #ffffff;
+  --tk-dlite-semantic-color-text-on-brand: #161616;
   --tk-dlite-semantic-color-text-on-primary: #ffffff;
   --tk-dlite-semantic-color-action-primary: #136565;
   --tk-dlite-semantic-color-action-primary-hover: #976500;

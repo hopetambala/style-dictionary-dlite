@@ -251,7 +251,7 @@ export const light = {
   "tkDliteSemanticColorTextPrimary": "#362e22",
   "tkDliteSemanticColorTextSecondary": "#4d4230",
   "tkDliteSemanticColorTextTertiary": "#6b5c42",
-  "tkDliteSemanticColorTextOnBrand": "#ffffff",
+  "tkDliteSemanticColorTextOnBrand": "#161616",
   "tkDliteSemanticColorTextOnPrimary": "#ffffff",
   "tkDliteSemanticColorActionPrimary": "#b2530a",
   "tkDliteSemanticColorActionPrimaryHover": "#8f4008",
