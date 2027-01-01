@@ -4,7 +4,10 @@
     "typography": {
       "$type": "fontFamily",
       "font-heading": {
-        "$value": "Plus Jakarta Sans"
+        "$value": "Roboto"
+      },
+      "font-body": {
+        "$value": "Roboto"
       }
     },
     "themes": {
@@ -13,6 +16,10 @@
           "light": {
             "color": {
               "$type": "color",
+              "brand": {
+                "$value": "{primitive.color.yellow.200}",
+                "$description": "Butter yellow is Puente's brand color. Use it for surfaces and never for text."
+              },
               "feedback-danger": {
                 "$value": "{primitive.color.red.700}",
                 "$description": "Dark is red-400 so error text clears 4.5:1 on surface-raised and surface-sunken (red-500 was 4.46:1). Set here, not in semantic, because Sneaks and Survivor inherit the semantic value.",

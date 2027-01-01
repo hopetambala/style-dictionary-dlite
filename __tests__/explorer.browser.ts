@@ -73,7 +73,7 @@ test('playground explorer supports keyboard comparison, token search and copyabl
   await app.getByLabel('Compare with').selectOption('survivor/jungle');
   await expect(app.locator('.sample-card')).toHaveCount(2);
   await expect(app.locator('.sample-card').last()).toContainText('Survivor Jungle');
-  await expect(app.locator('.sample-card').first()).toContainText('Plus Jakarta Sans');
+  await expect(app.locator('.sample-card').first()).toContainText('Roboto');
   await page.context().grantPermissions(['clipboard-write','clipboard-read']);
   const read = () => page.evaluate(() => navigator.clipboard.readText());
   const token = cli('find', 'tokens', '--theme', 'puente/default', '--mode', 'dark', '--query', 'action-primary').tokens[0];

@@ -28,8 +28,8 @@ test('switching brands updates the homepage, both guides and the live token samp
   const next = page.getByRole('button', { name: 'Next brand' });
   await next.click();
   await expect(root).toHaveAttribute('data-brand', 'puente');
-  await expect(page.locator('h1')).toHaveCSS('font-family', /Plus Jakarta Sans/);
-  await expect(page.locator('.logo')).toHaveCSS('font-family', /Plus Jakarta Sans/);
+  await expect(page.locator('h1')).toHaveCSS('font-family', /Roboto/);
+  await expect(page.locator('.logo')).toHaveCSS('font-family', /Roboto/);
   await expect(page.locator('.primary')).toHaveCSS('background-color', 'rgb(27, 95, 219)');
   await page.getByRole('link', { name: 'Design System docs' }).click();
   await expect(page.locator('#theme')).toHaveValue('puente');

@@ -45,6 +45,8 @@ Type declarations (`.d.ts`) provide full autocomplete and type-checking in TypeS
 
 Dimension values (spacing, radii, font sizes) are converted to numbers (rem → px at base 16) so they can be used directly in React Native styles without parsing.
 
+Font family tokens provide only a name. Puente uses Roboto for headings and body text. Your app must load Roboto at weights 400, 500, 600 and 700. iOS does not include Roboto.
+
 ## Usage
 
 ### Basic — with `useColorScheme`

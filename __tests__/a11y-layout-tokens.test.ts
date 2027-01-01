@@ -1,6 +1,7 @@
 import { describe, test, expect } from 'vitest';
 import fs from 'node:fs';
 import path from 'node:path';
+import { contrastRatio, semanticColors } from '../build/a11y/contrast.ts';
 
 /**
  * Contract for the Phase 0 layout and accessibility tokens:
@@ -109,6 +110,15 @@ describe('puente contrast values (Phase 0 table)', () => {
     },
   };
   for (const [file, vars] of Object.entries(expected)) {
+    test(`${file} keeps Puente brand text readable and yellow-500 available as an accent`, () => {
+      const css = read('puente', 'default', file);
+      const colors = semanticColors(css);
+      expect(colors.brand).toBe('#ffe680');
+      expect(colors['text-on-brand']).toBe('#161616');
+      expect(contrastRatio(colors['text-on-brand'], colors.brand)).toBeGreaterThanOrEqual(4.5);
+      expect(cssVar(css, 'tk-dlite-primitive-color-yellow-500')).toBe('#f3c409');
+    });
+
     test(file, () => {
       const css = read('puente', 'default', file);
       for (const [n, v] of Object.entries(vars)) expect(cssVar(css, `tk-dlite-semantic-${n}`), n).toBe(v);

@@ -1,10 +1,12 @@
 @font-face { font-family: Recoleta; font-weight: 700; font-display: swap; src: url(../assets/fonts/Recoleta-Black.woff2) }
 @font-face { font-family: 'Barlow Condensed'; font-weight: 700; font-display: swap; src: url(../assets/fonts/BarlowCondensed-ExtraBold.woff2) }
 @font-face { font-family: 'Plus Jakarta Sans'; font-weight: 700; font-display: swap; src: url(../assets/fonts/PlusJakartaSans-Bold.woff2) }
+@font-face { font-family: Roboto; font-weight: 700; font-display: swap; src: url(../assets/fonts/Roboto-Bold.woff2) }
 @font-face { font-family: 'Space Grotesk'; font-weight: 700; font-display: swap; src: url(../assets/fonts/SpaceGrotesk-Bold.woff2) }
 @font-face { font-family: Fraunces; font-weight: 700; font-display: swap; src: url(../assets/fonts/Fraunces-Bold.woff2) }
 
 @font-face { font-family: Recoleta; src: url(../assets/fonts/Recoleta-Regular.woff2); font-display: swap }
+@font-face { font-family: Roboto; font-weight: 400; font-display: swap; src: url(../assets/fonts/Roboto-Regular.woff2) }
 @font-face { font-family: Barlow; src: url(../assets/fonts/Barlow-Regular.woff2); font-display: swap }
 @font-face { font-family: Barlow; src: url(../assets/fonts/Barlow-Bold.woff2); font-weight: 700; font-display: swap }
 @font-face { font-family: 'Source Serif 4'; src: url(./fonts/source-serif-4.woff2); font-display: swap }

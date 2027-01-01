@@ -108,3 +108,14 @@ Sneaks keeps pure red (`#ff0000`) for dark links, primary buttons and focus ring
 | Dark | Danger message | Raised | 1 | 4.46:1 | 7.79:1 |
 
 Light secondary text uses neutral 700 to stay distinct from tertiary text at neutral 600. The web components now use semantic colors for primary hover, control borders, focus indicators and badges. The contrast tests check every theme in the manifest in light and dark mode, covering 55 pairs per mode and 770 in total across seven themes.
+
+## Puente butter yellow
+
+Use `color-brand` (butter yellow `#ffe680`) as a background in both modes. It matches `color-secondary`. Never use butter yellow for text, icons or control borders on white. The contrast is only 1.24:1.
+
+| Foreground on butter yellow | Contrast | Guidance |
+| --- | ---: | --- |
+| `#161616` (`color-text-on-brand`) | 14.5:1 | Use for body text and labels. |
+| `#0a46b6` | 6.6:1 | Prefer this blue for text. |
+| `#1b5fdb` | 4.55:1 | Barely passes AA for normal text. |
+| `#3d80fc` | 2.97:1 | Fails for both text and controls. |

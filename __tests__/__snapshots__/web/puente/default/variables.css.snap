@@ -240,7 +240,7 @@
   --tk-dlite-primitive-shadow-400: 0px 8px 24px -4px #00000033;
   --tk-dlite-semantic-color-primary: #3d80fc;
   --tk-dlite-semantic-color-secondary: #ffe680;
-  --tk-dlite-semantic-color-brand: #f3c409;
+  --tk-dlite-semantic-color-brand: #ffe680; /** Butter yellow is Puente's brand color. Use it for surfaces and never for text. */
   --tk-dlite-semantic-color-background: #f7f7f7;
   --tk-dlite-semantic-color-foreground: #161616;
   --tk-dlite-semantic-color-muted: #6e6e6e;
@@ -294,8 +294,8 @@
   --tk-dlite-semantic-z-index-dropdown: 100;
   --tk-dlite-semantic-z-index-overlay: 999;
   --tk-dlite-semantic-z-index-modal: 1000;
-  --tk-dlite-semantic-typography-font-heading: Plus Jakarta Sans;
-  --tk-dlite-semantic-typography-font-body: Source Serif 4;
+  --tk-dlite-semantic-typography-font-heading: Roboto;
+  --tk-dlite-semantic-typography-font-body: Roboto;
   --tk-dlite-semantic-typography-font-mono: Source Code Pro;
   --tk-dlite-semantic-typography-size-100: 0.625rem;
   --tk-dlite-semantic-typography-size-200: 0.75rem;
