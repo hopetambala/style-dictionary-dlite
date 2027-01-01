@@ -145,6 +145,7 @@
     /* ── Semantic color grid ── */
     .semantic-grid {
       display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+      align-items: start;
       gap: 0.75rem;
     }
     .semantic-card {
@@ -172,6 +173,13 @@
       font-family: var(--tk-dlite-semantic-typography-font-mono);
       font-size: 0.6rem; color: var(--tk-dlite-semantic-color-text-secondary);
       word-break: break-all;
+    }
+    .semantic-card .description {
+      margin-top: 0.5rem;
+      font-size: 0.8125rem;
+      line-height: 1.45;
+      color: var(--tk-dlite-semantic-color-text-secondary);
+      overflow-wrap: anywhere;
     }
 
     /* ── Spacing ── */
@@ -343,10 +351,10 @@
   // ── Parse all CSS custom properties from loaded CSS text ──
   function parseVarsFromCSS(cssText) {
     const vars = {};
-    const re = /--([\w-]+)\s*:\s*([^;]+)/g;
-    let m;
-    while ((m = re.exec(cssText)) !== null) {
-      vars[`--${m[1]}`] = m[2].trim();
+    // Style Dictionary writes the optional description beside the declaration.
+    const declaration = /^\s*(--[\w-]+)\s*:\s*([^;]+);(?:[ \t]*\/\*\*(.*?)\*\/)?/gm;
+    for (const [, name, value, description] of cssText.matchAll(declaration)) {
+      vars[name] = { value: value.trim(), description: description?.trim() };
     }
     return vars;
   }
@@ -373,10 +381,10 @@
     const radiusPrefix = '--tk-dlite-semantic-border-radius-';
     const elevationPrefix = '--tk-dlite-semantic-elevation-';
 
-    for (const [varName, value] of Object.entries(vars)) {
+    for (const [varName, { value, description }] of Object.entries(vars)) {
       if (varName.startsWith(semColorPrefix)) {
         const name = varName.slice(semColorPrefix.length);
-        result.semanticColors.push({ name, varName, value });
+        result.semanticColors.push({ name, varName, value, description });
       } else if (varName.startsWith(primColorPrefix)) {
         const rest = varName.slice(primColorPrefix.length);
         // "blue-500" → palette=blue, shade=500; "white" → palette=_singles, shade=white
@@ -498,7 +506,7 @@
   function renderSemanticColors() {
     const grid = document.getElementById('semantic-grid');
     grid.innerHTML = '';
-    for (const { name, varName } of currentData.semanticColors) {
+    for (const { name, varName, description } of currentData.semanticColors) {
       const value = getVar(varName);
       const card = document.createElement('div');
       card.className = 'semantic-card';
@@ -512,6 +520,12 @@
           <div class="name">${name}</div>
           <div class="var-name">${varName}</div>
         </div>`;
+      if (description) {
+        const note = document.createElement('p');
+        note.className = 'description';
+        note.textContent = description;
+        card.querySelector('.info').appendChild(note);
+      }
       grid.appendChild(card);
     }
   }

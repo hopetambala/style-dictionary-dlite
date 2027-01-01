@@ -56,6 +56,29 @@ test('the preview renders every bundled theme in light and dark', async ({ page 
   await expect(page.locator('#toast')).toHaveText(`Copied: ${await card.locator('.var-name').textContent()}`);
 });
 
+test('semantic color cards explain Puente roles and clear them on a brand switch', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 800 });
+  await page.selectOption('#brand-select', 'puente/default');
+  const description = (name: string) => page.locator('.semantic-card')
+    .filter({ has: page.getByText(name, { exact: true }) }).locator('.description');
+  for (const mode of ['light', 'dark']) {
+    await page.selectOption('#mode-select', mode);
+    await expectTheme(page, 'puente/default', mode);
+    await expect(description('brand')).toContainText("Butter yellow, Puente's signature color.");
+    await expect(description('primary')).toContainText('Base interactive color.');
+    await expect(description('brand')).toBeVisible();
+    await expect(description('primary')).toBeVisible();
+    await expect(description('background')).toHaveCount(0);
+  }
+  await page.context().grantPermissions(['clipboard-write']);
+  await description('brand').click();
+  await expect(page.locator('#toast')).toHaveText('Copied: --tk-dlite-semantic-color-brand');
+  await page.selectOption('#brand-select', 'kooky/default');
+  await expectTheme(page, 'kooky/default', 'dark');
+  await expect(description('brand')).toHaveCount(0);
+  await expect(description('primary')).toHaveCount(0);
+});
+
 test('a failed stylesheet keeps the previous theme intact and can be retried', async ({ page }) => {
   await page.route('**/variables.dark.css', route => route.fulfill({ status: 503 }), { times: 1 });
   await page.selectOption('#mode-select', 'dark');

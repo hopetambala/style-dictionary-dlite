@@ -18,7 +18,7 @@
               "$type": "color",
               "brand": {
                 "$value": "{primitive.color.yellow.200}",
-                "$description": "Butter yellow is Puente's brand color. Use it for surfaces and never for text."
+                "$description": "Butter yellow, Puente's signature color. Use it for surfaces such as banners and highlights, never for text, icons or control borders. Pair it with text-on-brand. For buttons, use action-primary, which is blue."
               },
               "feedback-danger": {
                 "$value": "{primitive.color.red.700}",

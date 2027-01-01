@@ -78,6 +78,23 @@ describe('new global tokens exist in every brand and mode', () => {
   }
 });
 
+describe('Puente color roles', () => {
+  const descriptions = {
+    primary: 'Base interactive color. This is not the signature brand color; use brand for that. For buttons, use action-primary.',
+    brand: "Butter yellow, Puente's signature color. Use it for surfaces such as banners and highlights, never for text, icons or control borders. Pair it with text-on-brand. For buttons, use action-primary, which is blue.",
+    'action-primary': 'Fill for main buttons. Pair it with text-on-primary. For links, use text-link.',
+  };
+  for (const file of ['variables.css', 'variables.dark.css']) {
+    test(`${file} explains interactive, signature and button colors beside their variables`, () => {
+      const lines = read('puente', 'default', file).split('\n');
+      for (const [name, description] of Object.entries(descriptions)) {
+        const line = lines.find(line => line.includes(`--tk-dlite-semantic-color-${name}:`));
+        expect(line, name).toContain(`; /** ${description} */`);
+      }
+    });
+  }
+});
+
 describe('puente contrast values (Phase 0 table)', () => {
   const expected: Record<string, Record<string, string>> = {
     'variables.css': {

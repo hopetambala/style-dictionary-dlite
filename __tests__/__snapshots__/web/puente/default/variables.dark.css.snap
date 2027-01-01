@@ -238,9 +238,9 @@
   --tk-dlite-primitive-shadow-200: 0px 2px 4px -1px #0000001a;
   --tk-dlite-primitive-shadow-300: 0px 4px 8px -2px #00000026;
   --tk-dlite-primitive-shadow-400: 0px 8px 24px -4px #00000033;
-  --tk-dlite-semantic-color-primary: #70a1fc;
-  --tk-dlite-semantic-color-secondary: #ffe680;
-  --tk-dlite-semantic-color-brand: #ffe680; /** Butter yellow is Puente's brand color. Use it for surfaces and never for text. */
+  --tk-dlite-semantic-color-primary: #70a1fc; /** Base interactive color. This is not the signature brand color; use brand for that. For buttons, use action-primary. */
+  --tk-dlite-semantic-color-secondary: #ffe680; /** Supporting accent color. Check its contrast before using it for text, icons or borders. */
+  --tk-dlite-semantic-color-brand: #ffe680; /** Butter yellow, Puente's signature color. Use it for surfaces such as banners and highlights, never for text, icons or control borders. Pair it with text-on-brand. For buttons, use action-primary, which is blue. */
   --tk-dlite-semantic-color-background: #161616;
   --tk-dlite-semantic-color-foreground: #f7f7f7;
   --tk-dlite-semantic-color-muted: #c4c4c4;
@@ -255,9 +255,9 @@
   --tk-dlite-semantic-color-text-primary: #f7f7f7;
   --tk-dlite-semantic-color-text-secondary: #d4d4d4;
   --tk-dlite-semantic-color-text-tertiary: #a5a5a5;
-  --tk-dlite-semantic-color-text-on-brand: #161616;
-  --tk-dlite-semantic-color-text-on-primary: #161616;
-  --tk-dlite-semantic-color-action-primary: #70a1fc;
+  --tk-dlite-semantic-color-text-on-brand: #161616; /** Text and icons on a brand background. */
+  --tk-dlite-semantic-color-text-on-primary: #161616; /** Text and icons on an action-primary background. */
+  --tk-dlite-semantic-color-action-primary: #70a1fc; /** Fill for main buttons. Pair it with text-on-primary. For links, use text-link. */
   --tk-dlite-semantic-color-action-primary-hover: #a3c3fd;
   --tk-dlite-semantic-color-action-primary-active: #a3c3fd;
   --tk-dlite-semantic-color-action-secondary: #202020;
