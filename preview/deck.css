@@ -63,6 +63,7 @@
 #palette { gap: 1cqw; margin-top: 3.2cqw }
 #palette span { width: 5.6cqw; height: 5.6cqw; border: max(1px,.29cqw) solid; border-radius: 50% }
 #illustration { position: absolute; width: 41%; top: 12%; right: 2.2% }
+[data-brand="operation-santa"] #illustration { width: 35%; top: 19%; right: 5% }
 .typeface { border-top: .22cqw solid; gap: 1.7cqw; padding-top: 1.8cqw }
 .typeface b { font: 700 4.4cqw/1 var(--face), serif; letter-spacing: -.05em }
 #font { font-size: 2cqw }

@@ -129,7 +129,8 @@ Use `color-border-control` for anything a user has to find to operate (inputs, c
 | `puente`   | `default`        |
 | `survivor` | `default`        |
 | `survivor` | `jungle`         |
-| `survivor` | `winter-holiday` |
+| `operation-santa` | `default` |
+| `survivor` | `winter-holiday` (legacy) |
 
 ## Naming convention
 

@@ -51,6 +51,18 @@ test('illustrated cards link to the matching brand in the catalog', async ({ pag
   await expect(page.getByRole('link', { name: 'Explore tokens', exact: true })).toBeVisible();
 });
 
+test('Operation Santa uses its brand and label tokens on the front card', async ({ page }) => {
+  const { light } = await import('../dist/rn/operation-santa/default/light.js');
+  await page.getByRole('button', { name: 'Show Operation Santa' }).click();
+  const card = page.locator('.specimen');
+  const rgb = (hex: string) => 'rgb(' + hex.slice(1).match(/../g)!.map(n => parseInt(n, 16)).join(', ') + ')';
+  await expect(card).toHaveCSS('background-color', rgb(light.tkDliteSemanticColorBrand));
+  await expect(card.locator('#brand')).toHaveCSS('color', rgb(light.tkDliteSemanticColorTextOnBrand));
+  await expect(card.locator('#font')).toHaveText('Plus Jakarta Sans');
+  await card.click();
+  await expect(page.locator('#brand-select')).toHaveValue('operation-santa/default');
+});
+
 test('mobile product navigation opens MCP setup and keeps the CLI quickstart accessible', async ({ page }) => {
   await page.setViewportSize({ width: 375, height: 812 });
   await expect(page.locator('body')).toBeVisible();
@@ -64,6 +76,8 @@ test('mobile product navigation opens MCP setup and keeps the CLI quickstart acc
   await page.locator('.logo').click();
   await page.getByRole('link', { name: 'Get the CLI' }).click();
   await expect(page.getByRole('heading', { name: 'dLite CLI' })).toBeVisible();
+  // The static heading appears before the guide hydrates its controls and examples.
+  await expect(page.getByRole('button', { name: 'Copy' }).first()).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(375);
   await page.context().grantPermissions(['clipboard-write', 'clipboard-read']);
   await page.getByRole('button', { name: 'Copy' }).first().click();

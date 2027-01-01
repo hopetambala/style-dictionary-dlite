@@ -143,12 +143,12 @@ const text = dark.tkDliteSemanticColorTextPrimary;</code></pre>
       </section>
       <section id="themes" data-group="Customization">
         <h2>Brands, themes &amp; modes</h2>
-        <p>Altadena Bagel Co, Kooky, Puente, Sneaks and Survivor each have a default theme. Survivor also ships <code>survivor/jungle</code> and <code>survivor/winter-holiday</code>. Every theme includes light and dark modes.</p>
-        <p>Read the manifest to build your own picker. The <code>brands</code> array has one entry per theme. Use <code>label</code> for display and <code>path</code> to select the files.</p>
+        <p>Altadena Bagel Co, Kooky, Operation Santa, Puente, Sneaks and Survivor each have a default theme. Survivor also offers <code>survivor/jungle</code>. Every theme includes light and dark modes.</p>
+        <p>Read the manifest to build your own picker. The <code>brands</code> array has one entry per theme. Use <code>label</code> for display and <code>path</code> to select the files. Skip entries with <code>replacedBy</code> in new pickers. Existing Winter Holiday imports still work.</p>
         <pre data-file="themes.mjs"><code>import catalog from 'style-dictionary-dlite-tokens/web/manifest.json'
   with { type: 'json' };
 
-export const themes = catalog.brands.map(({ path, label }) =&gt; ({
+export const themes = catalog.brands.filter(theme =&gt; !theme.replacedBy).map(({ path, label }) =&gt; ({
   label,
   light: path + '/variables.css',
   dark: path + '/variables.dark.css',

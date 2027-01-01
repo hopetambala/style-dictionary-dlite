@@ -77,17 +77,21 @@ A primary button can be blue for Puente and red for Sneaks. Both use `--tk-dlite
 
 ### Brands and themes
 
-Open the **[brand and token catalog][catalog]** to switch between five brands, seven themes and two modes. Select a color to copy its CSS variable. The CSS links below list every generated web token, including motion, breakpoints and focus rings.
+Open the **[brand and token catalog][catalog]** to switch between six brands, seven themes and two modes. Select a color to copy its CSS variable. The CSS links below list every generated web token, including motion, breakpoints and focus rings.
 
 | Theme in the catalog | Import path | All CSS variables |
 | --- | --- | --- |
 | [Altadena Bagel Co](https://hopetambala.github.io/style-dictionary-dlite/catalog.html?brand=altadena-bagel-co/default) | `altadena-bagel-co/default` | [Light](https://hopetambala.github.io/style-dictionary-dlite/web/altadena-bagel-co/default/variables.css) · [Dark](https://hopetambala.github.io/style-dictionary-dlite/web/altadena-bagel-co/default/variables.dark.css) |
 | [Kooky](https://hopetambala.github.io/style-dictionary-dlite/catalog.html?brand=kooky/default) | `kooky/default` | [Light](https://hopetambala.github.io/style-dictionary-dlite/web/kooky/default/variables.css) · [Dark](https://hopetambala.github.io/style-dictionary-dlite/web/kooky/default/variables.dark.css) |
+| [Operation Santa](https://hopetambala.github.io/style-dictionary-dlite/catalog.html?brand=operation-santa/default) | `operation-santa/default` | [Light](https://hopetambala.github.io/style-dictionary-dlite/web/operation-santa/default/variables.css) · [Dark](https://hopetambala.github.io/style-dictionary-dlite/web/operation-santa/default/variables.dark.css) |
 | [Puente](https://hopetambala.github.io/style-dictionary-dlite/catalog.html?brand=puente/default) | `puente/default` | [Light](https://hopetambala.github.io/style-dictionary-dlite/web/puente/default/variables.css) · [Dark](https://hopetambala.github.io/style-dictionary-dlite/web/puente/default/variables.dark.css) |
 | [Sneaks](https://hopetambala.github.io/style-dictionary-dlite/catalog.html?brand=sneaks/default) | `sneaks/default` | [Light](https://hopetambala.github.io/style-dictionary-dlite/web/sneaks/default/variables.css) · [Dark](https://hopetambala.github.io/style-dictionary-dlite/web/sneaks/default/variables.dark.css) |
 | [Survivor](https://hopetambala.github.io/style-dictionary-dlite/catalog.html?brand=survivor/default) | `survivor/default` | [Light](https://hopetambala.github.io/style-dictionary-dlite/web/survivor/default/variables.css) · [Dark](https://hopetambala.github.io/style-dictionary-dlite/web/survivor/default/variables.dark.css) |
 | [Survivor Jungle](https://hopetambala.github.io/style-dictionary-dlite/catalog.html?brand=survivor/jungle) | `survivor/jungle` | [Light](https://hopetambala.github.io/style-dictionary-dlite/web/survivor/jungle/variables.css) · [Dark](https://hopetambala.github.io/style-dictionary-dlite/web/survivor/jungle/variables.dark.css) |
-| [Survivor Winter Holiday](https://hopetambala.github.io/style-dictionary-dlite/catalog.html?brand=survivor/winter-holiday) | `survivor/winter-holiday` | [Light](https://hopetambala.github.io/style-dictionary-dlite/web/survivor/winter-holiday/variables.css) · [Dark](https://hopetambala.github.io/style-dictionary-dlite/web/survivor/winter-holiday/variables.dark.css) |
+
+[**Operation Santa**](docs/operation-santa.md) brings the Pasadena Jaycees’ volunteer app to the catalog. It uses forest green for actions, crimson for errors and gold for focus on warm paper. Plus Jakarta Sans carries the interface and Georgia sets children’s letters. Dark mode adjusts the green button states for contrast on raised panels.
+
+Operation Santa replaces Survivor Winter Holiday in the picker. Existing `survivor/winter-holiday` imports keep their original colors. The manifest’s `replacedBy` field points to the new catalog entry.
 
 [Compare contrast across themes][contrast] or [use the manifest to build a theme picker][themes].
 

@@ -24,6 +24,18 @@ export type BrandFontConfig = {
   license?: string;
 };
 
+const plusJakartaSans: BrandFontConfig = {
+  family: 'Plus Jakarta Sans',
+  filePrefix: 'PlusJakartaSans',
+  formats: [
+    { extension: 'woff2', format: 'woff2' },
+  ],
+  faces: [
+    { suffix: 'Regular', weight: 400, style: 'normal' },
+    { suffix: 'Bold', weight: 700, style: 'normal' },
+  ],
+};
+
 export const BRAND_FONT_CONFIGS: Record<string, BrandFontConfig[]> = {
   kooky: [
     {
@@ -41,19 +53,8 @@ export const BRAND_FONT_CONFIGS: Record<string, BrandFontConfig[]> = {
       ],
     },
   ],
-  puente: [
-    {
-      family: 'Plus Jakarta Sans',
-      filePrefix: 'PlusJakartaSans',
-      formats: [
-        { extension: 'woff2', format: 'woff2' },
-      ],
-      faces: [
-        { suffix: 'Regular', weight: 400, style: 'normal' },
-        { suffix: 'Bold', weight: 700, style: 'normal' },
-      ],
-    },
-  ],
+  puente: [plusJakartaSans],
+  'operation-santa': [{ ...plusJakartaSans, license: 'PlusJakartaSans-OFL.txt' }],
   survivor: [
     {
       family: 'Fraunces',

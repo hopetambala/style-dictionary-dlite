@@ -1,7 +1,7 @@
 {
-  "opsanta": {
+  "operation-santa": {
     "$extends": "{global}",
-    "$description": "Operation Santa (Pasadena Jaycees). Forest, crimson and gold on warm paper, from the product brand guide. Hexes live here so screens use dLite names instead of a second token file.",
+    "$description": "Operation Santa by the Pasadena Jaycees. The desktop app and dLite catalog share this brand.",
     "typography": {
       "$type": "fontFamily",
       "font-heading": {
@@ -766,6 +766,17 @@
                   "hex": "#4d5a66"
                 },
                 "$description": "Route 10 swatch. White route numbers sit on it at 4.5:1. The number, not the color, identifies the route."
+              },
+              "text-on-feedback": {
+                "$value": {
+                  "colorSpace": "srgb",
+                  "components": [
+                    1.0,
+                    1.0,
+                    1.0
+                  ],
+                  "hex": "#ffffff"
+                }
               }
             }
           },
@@ -952,11 +963,11 @@
                 "$value": {
                   "colorSpace": "srgb",
                   "components": [
-                    0.1843,
-                    0.4784,
-                    0.3529
+                    0.1961,
+                    0.502,
+                    0.3686
                   ],
-                  "hex": "#2f7a5a"
+                  "hex": "#32805e"
                 }
               },
               "secondary": {
@@ -985,33 +996,34 @@
                 "$value": {
                   "colorSpace": "srgb",
                   "components": [
-                    0.1843,
-                    0.4784,
-                    0.3529
+                    0.1961,
+                    0.502,
+                    0.3686
                   ],
-                  "hex": "#2f7a5a"
-                }
+                  "hex": "#32805e"
+                },
+                "$description": "Forest adjusted for dLite buttons. The fill clears 3:1 on raised panels and 4.5:1 against white labels."
               },
               "action-primary-hover": {
                 "$value": {
                   "colorSpace": "srgb",
                   "components": [
-                    0.1608,
-                    0.4196,
-                    0.3098
+                    0.1255,
+                    0.5255,
+                    0.3529
                   ],
-                  "hex": "#296b4f"
+                  "hex": "#20865a"
                 }
               },
               "action-primary-active": {
                 "$value": {
                   "colorSpace": "srgb",
                   "components": [
-                    0.1373,
-                    0.3608,
-                    0.2667
+                    0.2588,
+                    0.502,
+                    0.3176
                   ],
-                  "hex": "#235c44"
+                  "hex": "#428051"
                 }
               },
               "action-secondary": {
@@ -1243,6 +1255,17 @@
                     0.7608
                   ],
                   "hex": "#a9dcc2"
+                }
+              },
+              "text-on-feedback": {
+                "$value": {
+                  "colorSpace": "srgb",
+                  "components": [
+                    0.102,
+                    0.098,
+                    0.0902
+                  ],
+                  "hex": "#1a1917"
                 }
               }
             },

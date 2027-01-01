@@ -4,7 +4,8 @@ import { readFileSync } from 'node:fs';
 // The regular suite simulates failed and delayed requests. This pass leaves
 // every live request alone, including fonts, and records each rendered page.
 test('all dLite pages load without request or page errors', async ({ page }, info) => {
-  const { brands } = JSON.parse(readFileSync('dist/web/manifest.json', 'utf8'));
+  const manifest = JSON.parse(readFileSync('dist/web/manifest.json', 'utf8'));
+  const brands = manifest.brands.filter((b: { replacedBy?: string }) => !b.replacedBy);
   const errors: string[] = [];
   page.on('pageerror', error => errors.push(error.message));
   page.on('requestfailed', request => errors.push(`${request.url()} ${request.failure()?.errorText}`));

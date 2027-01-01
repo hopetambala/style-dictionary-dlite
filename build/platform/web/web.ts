@@ -3,7 +3,7 @@ import { PACKAGED_FONT_BRANDS } from '../../fonts.ts';
 /** @param distDir absolute output root; files land under `<distDir>/web/`. */
 export function webPlatform(brandName: string, theme: string, mode: string, distDir: string) {
   // Opt in only the themes whose component colors have been audited together.
-  const semanticControls = ['kooky', 'sneaks', 'survivor'].includes(brandName);
+  const semanticControls = ['kooky', 'sneaks', 'survivor', 'operation-santa'].includes(brandName);
   return {
     web: {
       brandName,

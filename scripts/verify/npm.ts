@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { writeExternalBrand } from '../../__tests__/fixtures/external-brand.ts';
 import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
 import os from 'node:os';
@@ -35,7 +36,7 @@ function install(dir: string, version: string, extra: string[] = []) {
 
 function buildConsumer(cwd: string, version: string, current = false) {
   fs.cpSync('scripts/verify/consumer', cwd, { recursive: true });
-  fs.copyFileSync('__tests__/fixtures/opsanta.tokens.json', path.join(cwd, 'opsanta.tokens.json'));
+  writeExternalBrand(path.join(cwd, 'opsanta.tokens.json'));
   execFileSync(process.execPath, ['verify.mjs', version, ...(current ? ['--current'] : [])], { cwd, stdio: 'inherit' });
   execFileSync('./node_modules/.bin/vite', ['build'], { cwd, stdio: 'inherit' });
 }

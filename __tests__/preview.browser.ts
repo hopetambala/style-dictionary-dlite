@@ -2,8 +2,9 @@ import { expect, test, type Locator, type Page } from '@playwright/test';
 import { existsSync, readFileSync } from 'node:fs';
 import { CONTRAST_PAIRS } from '../build/a11y/contrast.ts';
 
-const { brands }: { brands: { path: string; label: string }[] } =
+const manifest: { brands: { path: string; label: string; replacedBy?: string }[] } =
   JSON.parse(readFileSync('dist/web/manifest.json', 'utf8'));
+const brands = manifest.brands.filter(b => !b.replacedBy);
 
 test.beforeEach(async ({ page }) => {
   // Exercise the bundled assets without depending on Google Fonts in CI.
@@ -36,6 +37,18 @@ async function expectTheme(page: Page, path: string, mode: string) {
     expect(fonts).toBe('');
   }
 }
+
+test('Winter Holiday bookmarks open Operation Santa and the picker shows only the new entry', async ({ page }) => {
+  await page.goto('./catalog.html?brand=survivor/winter-holiday');
+  await expectTheme(page, 'operation-santa/default', 'light');
+  await expect(page.locator('#brand-signature .hero')).toHaveText('Operation Santa');
+  await expect(page.getByRole('option', { name: 'Survivor Winter Holiday' })).toHaveCount(0);
+  await expect(page.locator('html')).toHaveCSS('--tk-dlite-semantic-color-action-primary', '#1f4d38');
+  await expect(page.locator('html')).toHaveCSS('--tk-dlite-semantic-color-background', '#f7f6f2');
+  await page.goto('./contrast.html?brand=survivor/winter-holiday');
+  await expect(page.locator('#brand')).toHaveValue('operation-santa/default');
+  await expect(page.getByRole('article')).toHaveCount(2);
+});
 
 test('the preview renders every bundled theme in light and dark', async ({ page }) => {
   await expect(page.locator('#brand-select option')).toHaveText(brands.map(b => b.label));

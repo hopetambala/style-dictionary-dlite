@@ -32,7 +32,7 @@ async function renderedColors(element: Locator, surfaces: string[] = []) {
   }, surfaces);
 }
 
-for (const theme of ['kooky/default', 'sneaks/default', 'survivor/default', 'survivor/jungle', 'survivor/winter-holiday']) {
+for (const theme of ['operation-santa/default', 'kooky/default', 'sneaks/default', 'survivor/default', 'survivor/jungle', 'survivor/winter-holiday']) {
   for (const mode of ['light', 'dark']) {
     test(`${theme} ${mode} renders readable buttons and visible control boundaries`, async ({ page }) => {
       const css = (file: string) => readFileSync(`dist/web/${theme}/${file}.css`, 'utf8');

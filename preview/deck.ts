@@ -17,11 +17,12 @@ function show(index: number) {
 
 function render(index: number) {
   current = index;
-  const { name, slug, tokens, art, paper, size, accent } = brands[current];
+  const { name, slug, tokens, art, paper, size, ink, accent } = brands[current];
   const face = tokens.tkDliteSemanticTypographyFontHeading;
   card.href = './catalog.html?brand=' + slug + '/default';
   card.setAttribute('aria-label', 'Explore ' + name + ' tokens');
   card.style.setProperty('--card', paper);
+  card.style.color = ink ?? '';
   card.style.setProperty('--face', face);
   card.style.setProperty('--size', size + 'cqw');
   document.getElementById('serial')!.textContent = 'Brand no. ' + String(current + 1).padStart(2, '0');

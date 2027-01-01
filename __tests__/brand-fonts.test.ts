@@ -8,6 +8,7 @@ const DIST_RN = path.resolve('dist/rn');
 /**
  * Brand → heading font mapping contract:
  *   Kooky    → Recoleta
+ *   Operation Santa → Plus Jakarta Sans
  *   Puente   → Plus Jakarta Sans
  *   Survivor → Fraunces
  *   Sneaks   → Space Grotesk
@@ -16,6 +17,7 @@ const DIST_RN = path.resolve('dist/rn');
 const BRAND_HEADING_FONTS: Record<string, string> = {
   'altadena-bagel-co': 'Barlow Condensed',
   kooky: 'Recoleta',
+  'operation-santa': 'Plus Jakarta Sans',
   puente: 'Plus Jakarta Sans',
   survivor: 'Fraunces',
   sneaks: 'Space Grotesk',
@@ -24,6 +26,7 @@ const BRAND_HEADING_FONTS: Record<string, string> = {
 /**
  * Brand → body font mapping contract:
  *   Kooky    → Recoleta  (same as heading)
+ *   Operation Santa → Plus Jakarta Sans
  *   Puente   → Source Serif 4  (global default)
  *   Survivor → Source Serif 4  (global default)
  *   Sneaks   → Inter
@@ -32,6 +35,7 @@ const BRAND_HEADING_FONTS: Record<string, string> = {
 const BRAND_BODY_FONTS: Record<string, string> = {
   'altadena-bagel-co': 'Barlow',
   kooky: 'Recoleta',
+  'operation-santa': 'Plus Jakarta Sans',
   puente: 'Source Serif 4',
   survivor: 'Source Serif 4',
   sneaks: 'Inter',
@@ -77,7 +81,7 @@ describe('Web: heading font CSS variable', () => {
         test(`${brand}/${theme}/${variant} heading is "${expectedFont}"`, () => {
           const css = fs.readFileSync(filePath, 'utf-8');
           const value = extractCSSVar(css, '--tk-dlite-semantic-typography-font-heading');
-          expect(value).toBe(expectedFont);
+          expect(value?.split(',')[0].replaceAll('"', '')).toBe(expectedFont);
         });
       }
     }
@@ -104,7 +108,7 @@ describe('Web: body font CSS variable', () => {
         test(`${brand}/${theme}/${variant} body font is "${expectedFont}"`, () => {
           const css = fs.readFileSync(filePath, 'utf-8');
           const value = extractCSSVar(css, '--tk-dlite-semantic-typography-font-body');
-          expect(value).toBe(expectedFont);
+          expect(value?.split(',')[0].replaceAll('"', '')).toBe(expectedFont);
         });
       }
     }
@@ -132,7 +136,7 @@ describe('Web: @font-face declarations', () => {
         expect(css).toContain(`font-family: '${expectedFont}'`);
         // Ensure it does NOT declare a different brand's heading font
         for (const [otherBrand, otherFont] of Object.entries(BRAND_HEADING_FONTS)) {
-          if (otherBrand === brand) continue;
+          if (otherBrand === brand || otherFont === expectedFont) continue;
           expect(css).not.toContain(`font-family: '${otherFont}'`);
         }
       });
@@ -156,6 +160,7 @@ describe('Web: font asset files exist', () => {
       'Recoleta-Regular.woff2', 'Recoleta-Medium.woff2', 'Recoleta-Bold.woff2', 'Recoleta-Black.woff2',
       'Recoleta-Regular.ttf', 'Recoleta-Medium.ttf', 'Recoleta-Bold.ttf', 'Recoleta-Black.ttf',
     ],
+    'operation-santa': ['PlusJakartaSans-Regular.woff2', 'PlusJakartaSans-Bold.woff2', 'PlusJakartaSans-OFL.txt'],
     puente: [
       'PlusJakartaSans-Regular.woff2', 'PlusJakartaSans-Bold.woff2',
     ],

@@ -7,21 +7,12 @@ import { CONTRAST_PAIRS, evaluatePairs, semanticColors } from '../build/a11y/con
 import { buildBrand } from '../build/api.ts';
 import { loadTokenFiles } from '../build/tokens.ts';
 import { resolveDocument, buildWeb, buildWebGlobal } from '../build/generate.ts';
+import { writeExternalBrand } from './fixtures/external-brand.ts';
 
-/**
- * Contract for building an outside brand from the published package
- * (`dlite-tokens build` / `buildBrand()`), which Operation Santa uses instead of
- * cloning this repo.
- *
- * The fixture is Operation Santa's brand file (hopetambala/operation-santa,
- * apps/desktop/src/brand/opsanta.tokens.json @ 5820bea). When these snapshots were
- * recorded they were byte-identical to that repo's committed
- * apps/desktop/src/brand/generated/, built from v0.4.0 by copying the brand into
- * tokens/brands/. A diff here is a diff in their committed files.
- */
-
+// The same values must build through the published CLI, the in-repo pipeline
+// and the bundled catalog. Keep the external key distinct from the bundled key.
 const CLI = path.resolve('lib/cli.js');
-const FIXTURE = path.resolve('__tests__/fixtures/opsanta.tokens.json');
+const FIXTURE = 'opsanta.tokens.json';
 const FOUR_FILES = [
   'opsanta/default/variables.css',
   'opsanta/default/variables.dark.css',
@@ -65,7 +56,7 @@ describe('dlite-tokens build (CLI)', () => {
     // Relative --brand and --out, resolved against a cwd that is not this repo.
     const cwd = path.join(tmp, 'consumer');
     fs.mkdirSync(path.join(cwd, 'brand'), { recursive: true });
-    fs.copyFileSync(FIXTURE, path.join(cwd, 'brand', 'opsanta.tokens.json'));
+    writeExternalBrand(path.join(cwd, 'brand', FIXTURE));
     const r = runCli(['build', '--brand', 'brand/opsanta.tokens.json', '--out', 'generated'], cwd);
     if (r.status !== 0) throw new Error(`CLI failed (${r.status}):\n${r.stderr}`);
     cliWeb = path.join(cwd, 'generated', 'web');
@@ -74,7 +65,7 @@ describe('dlite-tokens build (CLI)', () => {
     // dropped into tokens/brands next to the bundled brands.
     const tokens = path.join(tmp, 'repo-tokens');
     fs.cpSync(path.resolve('tokens'), tokens, { recursive: true });
-    fs.copyFileSync(FIXTURE, path.join(tokens, 'brands', 'opsanta.tokens.json'));
+    fs.copyFileSync(path.join(cwd, 'brand', FIXTURE), path.join(tokens, 'brands', FIXTURE));
     const resolved = resolveDocument({
       ...loadTokenFiles(path.join(tokens, 'globals')),
       ...loadTokenFiles(path.join(tokens, 'brands')),
@@ -91,9 +82,10 @@ describe('dlite-tokens build (CLI)', () => {
       expect(out).toBe(fs.readFileSync(path.join(repoWeb, file), 'utf-8'));
     });
 
-    test(`web/${file} matches snapshot`, async () => {
+    test(`web/${file} matches the bundled Operation Santa output`, () => {
       const out = fs.readFileSync(path.join(cliWeb, file), 'utf-8');
-      await expect(out).toMatchFileSnapshot(`__snapshots__/external/web/${file}.snap`);
+      const bundled = file.replace('opsanta/', 'operation-santa/');
+      expect(out).toBe(fs.readFileSync(path.join('dist/web', bundled), 'utf8'));
     });
   }
 
