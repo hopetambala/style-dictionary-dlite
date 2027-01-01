@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented in this file. See [commit-and-tag-version](https://github.com/absolute-version/commit-and-tag-version) for commit guidelines.
 
+## [0.6.1](https://github.com/hopetambala/style-dictionary-dlite/compare/v0.6.0...v0.6.1) (2027-01-01)
+
+
+### Features
+
+* **tokens:** match Puente to its Roboto and butter yellow brand ([#28](https://github.com/hopetambala/style-dictionary-dlite/issues/28)) ([d2baa6e](https://github.com/hopetambala/style-dictionary-dlite/commit/d2baa6e8f7019f21beb9cee5fefc764941245336))
+
 ## [0.6.0](https://github.com/hopetambala/style-dictionary-dlite/compare/v0.5.7...v0.6.0) (2027-01-01)
 
 
