@@ -67,5 +67,5 @@ test('mobile product navigation opens MCP setup and keeps the CLI quickstart acc
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(375);
   await page.context().grantPermissions(['clipboard-write', 'clipboard-read']);
   await page.getByRole('button', { name: 'Copy' }).first().click();
-  expect(await page.evaluate(() => navigator.clipboard.readText())).toBe('npm install style-dictionary-dlite-tokens "style-dictionary@^5.3.3"');
+  expect(await page.evaluate(() => navigator.clipboard.readText())).toBe('npm install style-dictionary-dlite-tokens@latest "style-dictionary@^5.3.3"');
 });
