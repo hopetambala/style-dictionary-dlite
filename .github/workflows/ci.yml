@@ -54,5 +54,9 @@ jobs:
           docker build -f deploy/mcp.Dockerfile -t dlite-catalog .
           id=$(docker run -d -p 127.0.0.1:8181:8080 dlite-catalog)
           trap 'docker rm -f "$id"' EXIT
-          curl --retry 10 --retry-connrefused --retry-delay 1 --fail http://127.0.0.1:8181/healthz
+          # The Docker proxy can reset a connection before Node starts listening.
+          curl --retry 10 --retry-all-errors --retry-delay 1 --fail http://127.0.0.1:8181/healthz || {
+            docker logs "$id"
+            exit 1
+          }
           node --import tsx scripts/verify/endpoint.ts http://127.0.0.1:8181/mcp

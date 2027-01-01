@@ -1,5 +1,4 @@
 import { codeBlock } from './docs';
-import { version } from '../package.json';
 import { renderBrand, componentTemplates } from '../cli/src/templates';
 import { CONTRAST_PAIRS } from '../build/a11y/contrast';
 import { themes, loadMode } from 'virtual:dlite-playground';
@@ -70,7 +69,8 @@ function clear(message: string) {
 function result(label: string, args: object, data: object) {
   status.textContent = label;
   get('request-json').textContent = JSON.stringify({ name: tool.value, arguments: args }, null, 2);
-  get('response-json').textContent = JSON.stringify({ version, ...data }, null, 2);
+  // Pages builds before the release bot bumps the npm version. These are simulations.
+  get('response-json').textContent = JSON.stringify({ version: 'preview', ...data }, null, 2);
   payload.hidden = false;
 }
 

@@ -71,7 +71,7 @@ test('every registered tool has a working example and project checks show drift'
     await tools.selectOption(name);
     await run.click();
     await expect(page.locator('#request-json')).toContainText(name);
-    await expect(page.locator('#response-json')).toContainText('version');
+    expect(JSON.parse(await page.locator('#response-json').textContent() ?? '{}').version).toBe('preview');
   }
   await tools.selectOption('dlite_check');
   await page.getByLabel('Sample output').selectOption('edited');
